@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>遠離大型車</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<link rel="stylesheet" href="../assets/fc.css">
+<meta name="live-play" content="blind">
+<style>
+/* 交通安全・三年級：認識大型車（翻翻卡）→ 司機看得到我嗎（視野死角）→ 內輪差（轉彎動畫）→ 安全還是危險（分類）→ 挑戰 */
+.pane{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.2rem;align-items:start;margin-top:1rem}
+@media (max-width:760px){.pane{grid-template-columns:1fr}}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:.5rem;overflow:hidden}
+.fig svg{display:block;width:100%;height:auto}
+.kid{cursor:pointer}
+.kid circle.hit{fill:transparent}
+.kid .lbl{font-weight:700;font-size:16px}
+.kid.sel .hit{stroke:var(--accent);stroke-width:4}
+.kid.yes .hit{stroke:#1F8F5F;stroke-width:5}
+.kid.no .hit{stroke:#D23B47;stroke-width:5}
+.zone{fill:#D23B47;opacity:0;transition:opacity .4s}
+.showz .zone,.zone.on{opacity:.28}
+.path{fill:none;stroke-width:9;stroke-linecap:round}
+.path.f{stroke:#2C7FD0}
+.path.r{stroke:#E0453A}
+.gap{fill:#E0453A;opacity:0;transition:opacity .6s}
+.turned .gap{opacity:.25}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.6rem;font-size:.95rem}
+.legend i{display:inline-block;width:1.4rem;height:.45rem;border-radius:3px;vertical-align:middle;margin-right:.3rem}
+</style>
+</head>
+<body class="ts">
+
+<header class="k-head">
+  <div class="wrap">
+    <div class="k-kicker">交通安全｜三年級・大型車的危險</div>
+    <h1>遠離大型車</h1>
+    <p class="k-lede">公車、砂石車、垃圾車這些大型車又高又長，司機坐得高高的，有很多地方看不到；轉彎時，後輪還會往內切。了解大車的「看不到」和「內輪差」，就知道要離它們遠一點。</p>
+    <nav class="k-nav" aria-label="章節">
+      <a href="#big"><span class="no">第 1 站</span><b>路上的大型車</b><span>翻翻卡</span></a>
+      <a href="#blind"><span class="no">第 2 站</span><b>司機看得到我嗎</b><span>視野死角</span></a>
+      <a href="#turn"><span class="no">第 3 站</span><b>內輪差</b><span>轉彎動畫</span></a>
+      <a href="#sort"><span class="no">第 4 站</span><b>安全還是危險</b><span>分一分</span></a>
+    </nav>
+  </div>
+</header>
+
+<section class="k-sec" id="big">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 1 站</span><h2>路上有哪些大型車？</h2></div>
+  <p class="big">翻開卡片，想一想：這些車子為什麼比較危險？</p>
+  <div id="flipBox"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="blind">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 2 站</span><h2>司機看得到我嗎？</h2></div>
+  <p class="big">大貨車往上開，司機坐在左前方。點一個小朋友，再猜：<b>司機看得到他嗎？</b></p>
+  <div class="pane">
+   <div class="fig" id="blindFig">
+    <svg viewBox="0 0 600 440" role="img" aria-label="從上面往下看的大貨車與周圍的小朋友">
+      <rect width="600" height="440" fill="#59605C"/>
+      <g fill="#F1F1E8"><rect x="160" y="0" width="6" height="440" opacity=".5"/><rect x="434" y="0" width="6" height="440" opacity=".5"/></g>
+      <!-- 死角（紅色）：車頭正前方、右側、左側車身後段、車後方 -->
+      <path class="zone" data-z="1" d="M240 62H360V120H240z"/>
+      <path class="zone" data-z="2" d="M350 110L470 70V400H350z"/>
+      <path class="zone" data-z="3" d="M250 230L170 260V400H250z"/>
+      <path class="zone" data-z="4" d="M240 360H360V440H240z"/>
+      <!-- 大貨車 -->
+      <rect x="250" y="120" width="100" height="72" rx="12" fill="#E8A33A"/>
+      <rect x="258" y="126" width="84" height="18" rx="4" fill="#BFD9EE"/>
+      <circle cx="270" cy="160" r="10" fill="#333"/><text x="270" y="186" font-size="13" text-anchor="middle" fill="#3A2A10">司機</text>
+      <rect x="250" y="196" width="100" height="164" rx="6" fill="#B7BDB9"/>
+      <rect x="236" y="132" width="10" height="16" rx="3" fill="#444"/><rect x="354" y="132" width="10" height="16" rx="3" fill="#444"/>
+      <path d="M300 112l-12 -16h24z" fill="#FFE46B"/>
+      <!-- 小朋友 -->
+      <g class="kid" data-k="1" tabindex="0" role="button" aria-label="小朋友 1：車頭正前方很近"><circle class="hit" cx="300" cy="88" r="22"/><circle cx="300" cy="88" r="12" fill="#F2C9A0"/><text class="lbl" x="300" y="94" text-anchor="middle">1</text></g>
+      <g class="kid" data-k="2" tabindex="0" role="button" aria-label="小朋友 2：右邊車門旁"><circle class="hit" cx="390" cy="160" r="22"/><circle cx="390" cy="160" r="12" fill="#F2C9A0"/><text class="lbl" x="390" y="166" text-anchor="middle">2</text></g>
+      <g class="kid" data-k="3" tabindex="0" role="button" aria-label="小朋友 3：右邊車身中間"><circle class="hit" cx="395" cy="290" r="22"/><circle cx="395" cy="290" r="12" fill="#F2C9A0"/><text class="lbl" x="395" y="296" text-anchor="middle">3</text></g>
+      <g class="kid" data-k="4" tabindex="0" role="button" aria-label="小朋友 4：車子正後方"><circle class="hit" cx="300" cy="400" r="22"/><circle cx="300" cy="400" r="12" fill="#F2C9A0"/><text class="lbl" x="300" y="406" text-anchor="middle">4</text></g>
+      <g class="kid" data-k="5" tabindex="0" role="button" aria-label="小朋友 5：左前方，離車子遠一點"><circle class="hit" cx="150" cy="130" r="22"/><circle cx="150" cy="130" r="12" fill="#F2C9A0"/><text class="lbl" x="150" y="136" text-anchor="middle">5</text></g>
+      <g class="kid" data-k="6" tabindex="0" role="button" aria-label="小朋友 6：前面很遠的地方"><circle class="hit" cx="300" cy="26" r="22"/><circle cx="300" cy="26" r="12" fill="#F2C9A0"/><text class="lbl" x="300" y="32" text-anchor="middle">6</text></g>
+    </svg>
+   </div>
+   <div>
+    <div class="say" id="bSay" aria-live="polite"><div class="t">提示</div><p id="bText">先點圖上的一個小朋友。</p></div>
+    <div class="btnrow" id="bBtns">
+      <button class="btn" type="button" data-a="1">👀 看得到</button>
+      <button class="btn" type="button" data-a="0">🙈 看不到</button>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="bShow">顯示全部死角</button><button class="btn" type="button" id="bReset">重來</button></div>
+    <p style="margin-top:.6rem"><b id="bTally">猜對 0 / 6</b></p>
+    <p class="muted" style="margin-top:.4rem">紅色區域是司機的<b>視野死角</b>：車頭前方、兩側和車子後方都有。右邊最大，因為司機坐在左邊。</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="k-sec" id="turn">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 3 站</span><h2>內輪差：大車轉彎，後輪會往內切</h2></div>
+  <p class="big">大車往右轉的時候，<b>前輪</b>畫出大大的彎，<b>後輪</b>卻走得比較靠裡面。前輪和後輪之間的差距，就叫做「內輪差」。按「播放轉彎」看看。</p>
+  <div class="pane">
+   <div class="fig" id="turnFig">
+    <svg viewBox="0 0 520 440" role="img" aria-label="大車右轉時前輪與後輪的路線">
+      <rect width="520" height="440" fill="#59605C"/>
+      <!-- 右下角是人行道（轉角） -->
+      <path d="M340 340H520V440H340z" fill="#D9DED9"/><path d="M340 340H520" stroke="#9AA39D" stroke-width="6"/><path d="M340 340V440" stroke="#9AA39D" stroke-width="6"/>
+      <path d="M340 0H520V150H340z" fill="#D9DED9"/><path d="M340 150H520M340 0V150" stroke="#9AA39D" stroke-width="6"/>
+      <path d="M0 0H190V150H0zM0 340H190V440H0z" fill="#D9DED9"/>
+      <!-- 內輪差區域 -->
+      <path class="gap" d="M316 440V300A130 130 0 0 1 446 170H520V255H446C380 255 316 290 316 340z"/>
+      <!-- 路線 -->
+      <path class="path f" id="pF" d="M316 440V300A130 130 0 0 1 446 170H520"/>
+      <path class="path r" id="pR" d="M316 440V340C316 290 380 255 446 255H520"/>
+      <!-- 站在轉角邊緣的小朋友（危險）與退後的小朋友（安全） -->
+      <g id="kidA"><circle cx="336" cy="318" r="13" fill="#F2C9A0" stroke="#111" stroke-width="2"/><text x="336" y="323" font-size="14" text-anchor="middle" font-weight="700">A</text></g>
+      <g id="kidB"><circle cx="455" cy="410" r="13" fill="#F2C9A0" stroke="#111" stroke-width="2"/><text x="455" y="415" font-size="14" text-anchor="middle" font-weight="700">B</text></g>
+      <text x="430" y="392" font-size="15" fill="#2B342F" text-anchor="middle">人行道</text>
+    </svg>
+   </div>
+   <div>
+    <div class="legend"><span><i style="background:#2C7FD0"></i>前輪走的路</span><span><i style="background:#E0453A"></i>後輪走的路</span><span><i style="background:#E0453A;opacity:.35"></i>內輪差（危險區）</span></div>
+    <div class="btnrow" style="margin-top:.6rem"><button class="btn fill" type="button" id="tPlay">▶ 播放轉彎</button></div>
+    <div id="turnQ" style="margin-top:.8rem"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="sort">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 4 站</span><h2>安全還是危險？</h2></div>
+  <p class="big">遇到大型車時，這樣做安全嗎？</p>
+  <div id="sortBox" style="margin-top:1rem"></div>
+  <details class="teacher"><summary>老師補充資料（點開）</summary><div class="inner">
+    <ul>
+      <li>對應「國民小學交通安全教育課程架構」第二學習階段：A-II-2 了解使用交通工具的潛在危險；A-II-3 辨識各類道路環境的常見危險；Ca-II-1 學習並演練安全穿越路口的方法。</li>
+      <li>建議上課流程（約 35 分鐘）：第 1 站 5 分鐘；第 2 站視野死角 10 分鐘（先全班猜，再按「顯示全部死角」）；第 3 站內輪差 8 分鐘；第 4 站分類 6 分鐘；挑戰 6 分鐘。</li>
+      <li>內輪差：車輛轉彎時，內側前輪畫出的圓半徑較大、後輪較小，兩者軌跡的差距就是內輪差，車身越長差距越大。報導整理的參考值：大貨車約 3.5～4.5 公尺、聯結車約 6～7.5 公尺。</li>
+      <li>臺中市政府建設局的宣導建議與大車兩側保持 3 公尺以上；停等紅燈時不要靠近大車前方或兩旁。本教材的口訣「離大車 3 公尺」即依此。</li>
+      <li>視野死角：大型車前方、左右兩側與後方都有死角，右前方與右側最危險（國內車輛駕駛座在左側）。第 2 站的圖是示意，實際範圍依車型與後照鏡而不同。</li>
+      <li>交通部統計，大車視野死角與內輪差造成的事故每年約 2000 件（公視 2026 年報導）。可視班級情況簡單說明，不需要播放事故影片。</li>
+      <li>延伸活動：許多監理站會到校舉辦「大型車體驗」，讓學生坐上駕駛座，看看站在車側的同學從後照鏡「消失」。可洽各地監理站。</li>
+    </ul>
+  </div></details>
+ </div>
+</section>
+
+<section class="k-sec" id="quiz">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">挑戰</span><h2>考考你</h2></div>
+  <div id="quizBox"></div>
+ </div>
+</section>
+
+<footer class="k-foot wrap">
+  <b>資料來源</b>
+  <ol>
+    <li>交通部、靖娟兒童安全文教基金會《國民小學交通安全教育課程架構》第二學習階段學習內容。https://www.lsps.hc.edu.tw/uploads/1769996354967cZzLnpqD.pdf</li>
+    <li>8891 汽車〈大型車視野死角與內輪差〉：內輪差的定義與參考數值（引用交通安全入口網）。https://c.8891.com.tw/news/17915</li>
+    <li>臺中市政府建設局政風室：與大車兩側保持 3 公尺以上、停等時不靠近大車前方或兩旁。https://www.construction.taichung.gov.tw/media/269538/75417464045.pdf</li>
+    <li>國立屏東科技大學〈遠離大型車〉宣導教材：大型車視線死角在車前方、左右兩側、車後方。https://osa.npust.edu.tw/wp-content/uploads/2023/05/宣導教材-遠離大型車.pdf</li>
+    <li>公視新聞〈大車視線死角、內輪差造成事故 交通部統計每年約 2000 件〉。https://news.pts.org.tw/article/831830</li>
+  </ol>
+</footer>
+
+<script src="../assets/kit.js"></script>
+<script src="../assets/fc.js"></script>
+<script>
+FC.flips(document.getElementById('flipBox'),[
+  {em:'🚌',t:'公車、遊覽車',back:'車身很長，轉彎時後輪會往內切。下車後不要從車頭前面馬上穿越。'},
+  {em:'🚛',t:'砂石車、大貨車',back:'又高又重，煞車要比較長的距離才停得下來，司機也有很多看不到的地方。'},
+  {em:'🚚',t:'垃圾車、貨車',back:'常常停停開開、倒車。聽到倒車的聲音，要離得遠遠的。'},
+  {em:'🚒',t:'消防車、救護車',back:'聽到警笛聲，停在路邊讓它們先過，不要跟在旁邊跑。'}
+],{cols:2,hint:'點我翻面'});
+
+/* 第 2 站：視野死角 */
+(function(){
+  var A={
+    1:{v:0,z:1,e:'車頭正前方很近的地方，司機坐得高，往下看不到矮矮的小朋友。'},
+    2:{v:0,z:2,e:'右邊車門旁是最大的死角！司機坐在左邊，右邊又低又近的地方看不到。'},
+    3:{v:0,z:2,e:'右邊車身旁邊，後照鏡也照不到。大車一轉彎就很危險。'},
+    4:{v:0,z:4,e:'車子正後方完全看不到，大車倒車時最危險。'},
+    5:{v:1,z:0,e:'左前方、離車子遠一點，司機從車窗看得到。'},
+    6:{v:1,z:0,e:'前方遠一點的地方，司機看得到。和司機眼神交會，更安全。'}
+  };
+  var fig=document.getElementById('blindFig'), say=document.getElementById('bSay'), txt=document.getElementById('bText'), tally=document.getElementById('bTally');
+  var kids=[].slice.call(fig.querySelectorAll('.kid')), sel=null, right=0, done=0;
+  kids.forEach(function(g){
+    function pick(){
+      if(g.classList.contains('yes')||g.classList.contains('no')) return;
+      kids.forEach(function(z){z.classList.remove('sel');}); g.classList.add('sel'); sel=g;
+      say.className='say'; say.querySelector('.t').textContent='小朋友 '+g.dataset.k; txt.textContent='司機看得到他嗎？點右邊的按鈕。';
+    }
+    g.addEventListener('click',pick);
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick();}});
+  });
+  [].forEach.call(document.querySelectorAll('#bBtns .btn'),function(b){
+    b.addEventListener('click',function(){
+      if(!sel){txt.textContent='先點圖上的一個小朋友。';return;}
+      var a=A[sel.dataset.k], ok=+b.dataset.a===a.v;
+      sel.classList.remove('sel'); sel.classList.add(a.v?'yes':'no');
+      if(a.z) fig.querySelector('.zone[data-z="'+a.z+'"]').classList.add('on');
+      done++; if(ok) right++;
+      say.className='say '+(ok?'good':'bad'); say.querySelector('.t').textContent=(ok?'猜對了：':'再想想：')+(a.v?'看得到':'看不到');
+      txt.textContent=a.e; tally.textContent=(done===6?'全部猜完！':'')+'猜對 '+right+' / 6'; sel=null;
+    });
+  });
+  document.getElementById('bShow').addEventListener('click',function(){fig.classList.add('showz');});
+  document.getElementById('bReset').addEventListener('click',function(){
+    fig.classList.remove('showz'); kids.forEach(function(z){z.classList.remove('sel','yes','no');});
+    [].forEach.call(fig.querySelectorAll('.zone'),function(z){z.classList.remove('on');});
+    sel=null; right=0; done=0; tally.textContent='猜對 0 / 6'; say.className='say'; say.querySelector('.t').textContent='提示'; txt.textContent='先點圖上的一個小朋友。';
+  });
+})();
+
+/* 第 3 站：內輪差動畫 */
+(function(){
+  var fig=document.getElementById('turnFig'), ps=[document.getElementById('pF'),document.getElementById('pR')];
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function play(){
+    fig.classList.remove('turned');
+    ps.forEach(function(p){var L=p.getTotalLength();p.style.transition='none';p.style.strokeDasharray=L;p.style.strokeDashoffset=L;});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      ps.forEach(function(p,i){p.style.transition=reduce?'none':'stroke-dashoffset 2.4s ease-in-out '+(i*.4)+'s';p.style.strokeDashoffset=0;});
+      setTimeout(function(){fig.classList.add('turned');},reduce?0:2900);
+    });});
+  }
+  document.getElementById('tPlay').addEventListener('click',play);
+})();
+FC.reveal(document.getElementById('turnQ'),[
+  {q:'走下人行道、站在轉角邊邊的 A，和退到人行道裡面的 B，誰比較危險？為什麼？',a:'A 比較危險。前輪開過去了，A 以為沒事，可是後輪會往內切，壓到轉角邊邊。B 離路邊遠，比較安全。'},
+  {q:'看到大車打方向燈要轉彎，等紅綠燈的時候要站在哪裡？',a:'往人行道裡面退，離路邊、離大車至少 3 公尺，等大車轉完再走。'},
+  {q:'為什麼大車比小汽車更要小心？',a:'車身越長，內輪差越大；大車又高，司機的死角也越多。'}
+],{btn:'看答案'});
+
+KIT.sort(document.getElementById('sortBox'),{
+  bins:[{id:'safe',t:'安全的做法',d:'離大車遠一點'},{id:'danger',t:'危險的做法',d:'太靠近大車'}],
+  items:[
+    {t:'等紅綠燈時，退到人行道裡面',bin:'safe',e:'離路邊遠一點，大車轉彎也碰不到你。'},
+    {t:'和大車保持 3 公尺以上',bin:'safe',e:'3 公尺大約是 5、6 個小朋友手拉手那麼長。'},
+    {t:'看到大車打方向燈，讓它先轉彎',bin:'safe',e:'等大車轉完再走，最安全。'},
+    {t:'下公車後，等公車開走再過馬路',bin:'safe',e:'公車還在時，司機看不到車頭前面的你，對面的車也看不到你。'},
+    {t:'站在大車車頭正前方等綠燈',bin:'danger',e:'車頭前面很近的地方是死角，司機看不到你。'},
+    {t:'在大車旁邊或後面玩',bin:'danger',e:'大車兩側和後方都是死角，倒車、轉彎時很危險。'},
+    {t:'下公車後，從車頭前面跑過馬路',bin:'danger',e:'公車擋住了你，旁邊車道的車看不到你衝出來。'},
+    {t:'站在路口轉角最邊邊',bin:'danger',e:'大車轉彎時，後輪會往內切，壓到轉角邊邊。'}
+  ],
+  hint:'先點一張卡片，再點它屬於哪一邊。',
+  start:'選一張卡片：這樣做安全嗎？',
+  done:'分好了！記住：離大車 3 公尺，看不到司機，司機就看不到你。'
+});
+
+KIT.quiz(document.getElementById('quizBox'),[
+  {q:'大貨車的司機坐在左邊，哪一邊的死角最大？',o:['左邊','右邊','都一樣'],a:1,e:'右前方和右側又低又近的地方，司機最看不到。'},
+  {q:'什麼是「內輪差」？',o:['前輪和後輪轉彎時走的路不一樣','輪胎沒有氣','車子開得太快'],a:0,e:'轉彎時後輪比前輪更靠裡面，差距就是內輪差。'},
+  {q:'在路口等綠燈，旁邊有一台大車要右轉，你要怎麼做？',o:['站在轉角最邊邊','往人行道裡面退，讓大車先轉','跑到大車前面先過'],a:1,e:'退後、讓大車先轉，離大車 3 公尺以上。'},
+  {q:'下公車以後，要怎麼過馬路？',o:['從公車車頭前面跑過去','從公車後面鑽過去','等公車開走，看清楚再走斑馬線'],a:2,e:'公車會擋住你，等它開走、看清楚再過。'},
+  {q:'怎麼知道自己是不是在大車的死角裡？',o:['我看不到司機的臉，司機也看不到我','聽得到引擎聲','看得到車輪'],a:0,e:'看不到司機，司機就看不到你，要趕快離遠一點。'}
+]);
+</script>
+<script src="../assets/home-fab.js"></script>
+</body>
+</html>

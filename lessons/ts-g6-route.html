@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>安全路線與事故應變</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<link rel="stylesheet" href="../assets/fc.css">
+<meta name="live-play" content="map,call">
+<style>
+/* 交通安全・六年級：誰有路權（O/X）→ 看見危險（情境）→ 規劃上學路線（地圖＋投票）→ 遇到事故（排順序）→ 通報練習（組句子）→ 挑戰 */
+.map{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.2rem;align-items:start;margin-top:1rem}
+@media (max-width:760px){.map{grid-template-columns:1fr}}
+.map .fig{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:.5rem}
+.map svg{display:block;width:100%;height:auto}
+.rt{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.25;transition:opacity .3s}
+.rt.on{opacity:1}
+.rtA{stroke:#E0453A}.rtB{stroke:#1F8F5F}.rtC{stroke:#E8A33A}
+.ic{font-size:22px}
+.rbtn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.callf{display:grid;gap:.8rem;margin-top:1rem}
+.callf label{display:grid;gap:.25rem;font-weight:700;min-width:0}
+.callf select{width:100%;max-width:100%;font:inherit;font-weight:400;min-height:2.9rem;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);padding:.3rem .6rem}
+.callf .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.8rem}
+.script{font-size:1.25rem;line-height:1.9;background:var(--accent-soft);border-radius:16px;padding:1rem 1.2rem}
+.script b{color:var(--accent)}
+</style>
+</head>
+<body class="ts">
+
+<header class="k-head">
+  <div class="wrap">
+    <div class="k-kicker">交通安全｜六年級・路權、路線規劃與事故應變</div>
+    <h1>安全路線與事故應變</h1>
+    <p class="k-lede">快升國中了，你會越來越常自己出門。懂得路權、看得見危險、規劃安全的路線，萬一遇到交通事故也知道怎麼求助，就是一個成熟的用路人。</p>
+    <nav class="k-nav" aria-label="章節">
+      <a href="#right"><span class="no">第 1 站</span><b>誰有路權</b><span>O／X</span></a>
+      <a href="#see"><span class="no">第 2 站</span><b>看見危險</b><span>情境討論</span></a>
+      <a href="#map"><span class="no">第 3 站</span><b>規劃上學路線</b><span>地圖＋投票</span></a>
+      <a href="#acc"><span class="no">第 4 站</span><b>遇到交通事故</b><span>排順序</span></a>
+      <a href="#call"><span class="no">第 5 站</span><b>通報練習</b><span>組句子</span></a>
+    </nav>
+  </div>
+</header>
+
+<section class="k-sec" id="right">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 1 站</span><h2>誰有路權？</h2></div>
+  <p class="big">「路權」是道路上誰可以先走的規則。這些說法對嗎？</p>
+  <div id="oxBox"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="see">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 2 站</span><h2>看見危險：先想到，就能避開</h2></div>
+  <p class="big">小組讀情境，說出「危險在哪裡」和「我會怎麼做」，再點開參考答案。</p>
+  <div id="seeBox" style="margin-top:1rem"></div>
+ </div>
+</section>
+
+<section class="k-sec" id="map">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 3 站</span><h2>規劃上學路線：哪一條最安全？</h2></div>
+  <p class="big">小安從家裡走路到學校，有 3 條路可以選。點 A、B、C 看路線，再全班投票。</p>
+  <div class="map">
+   <div class="fig">
+    <svg viewBox="0 0 600 420" role="img" aria-label="小安家到學校的地圖">
+      <rect width="600" height="420" fill="#E7EDE6"/>
+      <!-- 大馬路（橫） -->
+      <rect x="0" y="180" width="600" height="56" fill="#6A716D"/>
+      <path d="M0 208H600" stroke="#F4D35E" stroke-width="3"/><path d="M0 212H600" stroke="#F4D35E" stroke-width="3"/>
+      <text x="20" y="200" font-size="14" fill="#fff">大馬路（四線道）</text>
+      <!-- 騎樓（大馬路兩旁） -->
+      <rect x="0" y="166" width="600" height="14" fill="#D8C7A6"/><rect x="0" y="236" width="600" height="14" fill="#D8C7A6"/>
+      <!-- 有號誌的斑馬線 -->
+      <g fill="#fff"><rect x="400" y="184" width="40" height="6"/><rect x="400" y="196" width="40" height="6"/><rect x="400" y="218" width="40" height="6"/><rect x="400" y="230" width="40" height="6" opacity=".9"/></g>
+      <text x="420" y="268" font-size="20" text-anchor="middle" aria-hidden="true">🚦🙋</text>
+      <!-- 小巷（直，沒有人行道） -->
+      <rect x="150" y="250" width="26" height="170" fill="#8A908C"/>
+      <rect x="150" y="0" width="26" height="166" fill="#8A908C"/>
+      <!-- 公園與天橋 -->
+      <rect x="250" y="270" width="110" height="110" rx="14" fill="#BFE0B5"/><text x="305" y="330" font-size="15" text-anchor="middle" fill="#2E5B2A">公園</text>
+      <rect x="268" y="166" width="22" height="84" fill="#A7B6C2" stroke="#6E7F8C" stroke-width="2"/><text x="300" y="160" font-size="13" fill="#3A4A55">天橋</text>
+      <!-- 加油站出入口 -->
+      <rect x="196" y="100" width="70" height="50" rx="6" fill="#F1E3B0"/><text x="231" y="130" font-size="13" text-anchor="middle" fill="#6B5420">加油站</text>
+      <!-- 工地 -->
+      <rect x="40" y="70" width="90" height="70" rx="6" fill="#F2C9A0"/><text x="85" y="100" font-size="13" text-anchor="middle" fill="#6B3E14">工地</text><text x="85" y="120" font-size="12" text-anchor="middle" fill="#6B3E14">砂石車進出</text>
+      <!-- 家與學校 -->
+      <text x="70" y="395" font-size="30" text-anchor="middle" aria-hidden="true">🏠</text><text x="70" y="414" font-size="13" text-anchor="middle">家</text>
+      <text x="520" y="50" font-size="30" text-anchor="middle" aria-hidden="true">🏫</text><text x="520" y="70" font-size="13" text-anchor="middle">學校</text>
+      <!-- 路線 -->
+      <path class="rt rtA" id="rA" d="M86 380 L163 380 L163 120 L163 40 L500 40"/>
+      <path class="rt rtB" id="rB" d="M90 392 L560 392 L560 243 L420 243 L420 173 L520 173 L520 76"/>
+      <path class="rt rtC" id="rC" d="M90 386 L250 386 L280 330 L279 250 L279 166 L231 155 L231 60 L500 52"/>
+      <text class="ic" x="163" y="215" text-anchor="middle" aria-hidden="true">⚠️</text>
+    </svg>
+   </div>
+   <div>
+    <div class="btnrow">
+      <button class="btn rbtn" type="button" data-r="A" aria-pressed="false">A 路線</button>
+      <button class="btn rbtn" type="button" data-r="B" aria-pressed="false">B 路線</button>
+      <button class="btn rbtn" type="button" data-r="C" aria-pressed="false">C 路線</button>
+    </div>
+    <div class="say" id="rSay" aria-live="polite" style="margin-top:.6rem"><div class="t">路線說明</div><p id="rText">點一條路線看看。</p></div>
+   </div>
+  </div>
+  <div id="voteBox" style="margin-top:1.2rem"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="acc">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 4 站</span><h2>遇到交通事故，怎麼辦？</h2></div>
+  <p class="big">放學時，你看到前面路口有人騎腳踏車被機車撞倒了。依照順序，你要怎麼做？</p>
+  <div id="orderBox" style="margin-top:1rem"></div>
+ </div>
+</section>
+
+<section class="k-sec" id="call">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 5 站</span><h2>通報練習：把話說清楚</h2></div>
+  <p class="big">打 119 或 110 時，對方最需要知道：<b>在哪裡、發生什麼事、有沒有人受傷、你是誰</b>。選一選，組成一段完整的通報。</p>
+  <div class="callf">
+   <div class="grid">
+    <label>打給誰<select id="cWho"><option value="119">119（受傷，需要救護車）</option><option value="110">110（報警處理事故）</option></select></label>
+    <label>地點<select id="cWhere"><option>中山路和民生路口</option><option>學校正門前面的斑馬線</option><option>文化街 25 號旁邊</option></select></label>
+    <label>附近的明顯地標<select id="cMark"><option>便利商店前面</option><option>公車站牌旁邊</option><option>郵局對面</option></select></label>
+    <label>發生什麼事<select id="cWhat"><option>一台機車撞到騎腳踏車的人</option><option>一台汽車撞到過馬路的行人</option><option>兩台機車相撞</option></select></label>
+    <label>受傷情形<select id="cHurt"><option>1 個人受傷，躺在地上，叫他會回答</option><option>1 個人受傷，叫他沒有反應</option><option>2 個人受傷，有流血</option></select></label>
+    <label>我是誰<select id="cMe"><option>我是路過的國小學生，旁邊有大人在幫忙</option><option>我是路過的國小學生，我會在這裡等</option></select></label>
+   </div>
+   <div class="script" id="cOut" aria-live="polite"></div>
+   <div id="shoutBox"></div>
+  </div>
+  <details class="teacher"><summary>老師補充資料（點開）</summary><div class="inner">
+    <ul>
+      <li>對應「國民小學交通安全教育課程架構」第三學習階段：D-III-1 認識行人與自行車有關的通行路權與道路交通規則；A-III-3 指出弱勢用路人的行為特性及其可能發生的危險；A-III-4 了解道路環境、天氣與交通的關係；D-III-3 規劃安全的上放學路線與方式；E-III-1 了解發生交通事故的處理方法與通報協助方式。</li>
+      <li>建議上課流程（約 45 分鐘）：第 1 站 8 分鐘；第 2 站小組討論 10 分鐘；第 3 站地圖＋投票 10 分鐘（可延伸為回家畫自己的上學路線圖，標出危險點）；第 4 站 7 分鐘；第 5 站兩人一組模擬通報 7 分鐘；挑戰 3 分鐘。</li>
+      <li>路權相關法規：道路交通安全規則第 103 條（汽車）與第 126 條（慢車）規定，行近行人穿越道遇行人穿越，無論有無指揮或號誌，都應暫停讓行人先行；第 133 條規定行人在行人優先區可於道路全寬通行；第 134 條規定設有行人穿越道、天橋或地下道時，不得在其 100 公尺範圍內穿越道路。</li>
+      <li>小綠人閃爍（2026 年 3 月修正號誌設置規則第 207 條）：還沒進入路口的人「避免跨入」，等下一次綠燈；已在路上的人儘速通過或停在交通島。台中市交通局提醒過路口「停、看、轉、揮、動」：停下腳步、看清號誌與車輛、轉頭確認轉彎車、向停讓的駕駛揮手並確認眼神、專心移動。</li>
+      <li>事故處理：有人受傷先打 119 叫救護車，打 110 報警，不要破壞現場；報案時說明地點、時間、車種、有無傷亡與報案人資料，並在原地等候。學生是未成年人，遇到事故不要私下和解，一定要請警察和家長處理（靖娟基金會交通安全教材包）。</li>
+      <li>第 4 站「不要移動傷者」：除非現場還有立即危險（例如可能再被車撞），否則交給救護人員處理。教學重點是「先保護自己、找大人、打電話」，不要求學生做急救處置。</li>
+      <li>第 3 站的地圖與路線是虛構的。若改用學校附近的真實地圖，請避免標出學生的住家位置。</li>
+    </ul>
+  </div></details>
+ </div>
+</section>
+
+<section class="k-sec alt" id="quiz">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">挑戰</span><h2>考考你</h2></div>
+  <div id="quizBox"></div>
+ </div>
+</section>
+
+<footer class="k-foot wrap">
+  <b>資料來源</b>
+  <ol>
+    <li>交通部、靖娟兒童安全文教基金會《國民小學交通安全教育課程架構》第三學習階段學習內容。https://www.lsps.hc.edu.tw/uploads/1769996354967cZzLnpqD.pdf</li>
+    <li>道路交通安全規則第 103、126、133、134 條修正條文。https://dches.chc.edu.tw/storage/074775/posts/314/files/道路交通安全規則部分條文修正條文.pdf</li>
+    <li>道路交通標誌標線號誌設置規則第 207 條（2026 年 3 月 11 日修正）。https://laws.gov.taipei/law/LawSearch/LawExport/FL012456?type=2</li>
+    <li>TVBS 車勁爆：台中市交通局「停、看、轉、揮、動」過路口五步驟。https://cars.tvbs.com.tw/life/320712</li>
+    <li>國立中興大學〈交通事故處理流程〉：報案應說明的資料、原地等候。https://www.osa.nchu.edu.tw/osa/arm/traffic/trans13_3.pdf</li>
+    <li>臺中市政府 FAQ：有人受傷先撥 119、不破壞現場並撥 110。https://english.taichung.gov.tw/2371193/post</li>
+    <li>靖娟基金會交通安全教材包〈遇到交通事故該怎麼辦？〉：未成年人遇事故不可私下和解。https://www.dyjh.tyc.edu.tw/uploads/neilfilefolder/13file/file/81_4_高中事故處理教學流程.pdf</li>
+  </ol>
+</footer>
+
+<script src="../assets/kit.js"></script>
+<script src="../assets/fc.js"></script>
+<script>
+KIT.ox(document.getElementById('oxBox'),[
+  {s:'汽車、機車、腳踏車開到斑馬線前，遇到有人正在過馬路，要停下來讓行人先走。',a:true,e:'道路交通安全規則規定，車輛遇行人穿越行人穿越道，不論有沒有號誌，都要暫停讓行人先通過。'},
+  {s:'行人有路權，所以過馬路時不用看車子，車子一定會停。',a:false,e:'有路權不代表安全！有些駕駛沒注意。要和駕駛眼神交會，確定車子真的停下再走。'},
+  {s:'附近 100 公尺內就有斑馬線或天橋，我還是可以從這裡直接穿越馬路。',a:false,e:'設有斑馬線、天橋或地下道時，不可以在 100 公尺範圍內任意穿越。'},
+  {s:'小綠人開始閃，我還沒走上斑馬線，應該等下一次綠燈。',a:true,e:'2026 年起規定寫得更清楚：閃爍時還沒進入的人「避免跨入」，不要用衝的。'},
+  {s:'看到拿白手杖的視障者要過馬路，車子要停下來讓他先走，我也可以禮讓他。',a:true,e:'法規特別保護攜帶白手杖或導盲犬的視障者。長輩、推嬰兒車的人也走得比較慢，我們可以禮讓。'},
+  {s:'劃有雙黃線、有分隔島的大馬路，只要沒車就可以直接走過去。',a:false,e:'劃有分向限制線、分隔島或護欄的路段不可以穿越，要走到路口的斑馬線。'}
+]);
+
+FC.reveal(document.getElementById('seeBox'),[
+  {q:'🌙 冬天傍晚六點，天已經黑了，你穿深藍色外套走路回家。',a:'危險：駕駛很難看見深色衣服。做法：穿淺色衣服、書包加反光條，走人行道，過馬路時更要確認車子停下。'},
+  {q:'🌧️ 下大雨，你撐著傘，路上很多積水。',a:'危險：雨天視線差、車子煞車距離變長，傘也會擋住你的視線。做法：把傘拿高、穿亮色雨衣，提早停在路邊，不要搶最後幾秒綠燈。'},
+  {q:'🚗 路邊停滿了車，你想從兩台車中間穿過馬路。',a:'危險：停著的車擋住你，開過來的駕駛看不到你，你也看不到他。做法：走到路口或斑馬線再過馬路。'},
+  {q:'🅿️ 你走在騎樓，前面是停車場的出入口，有一台車正在倒車出來。',a:'危險：倒車時駕駛很難看到後面的人。做法：停下來，等車子出來或駕駛示意後再走。'},
+  {q:'👵 一位阿嬤推著菜籃車，綠燈剩 8 秒才開始走斑馬線。',a:'危險：長輩走得慢，可能來不及走完。做法：你可以陪她走、提醒她停在交通島等；駕駛也要耐心等行人走完。'}
+],{btn:'看參考答案'});
+
+/* 第 3 站：路線地圖 */
+(function(){
+  var R={
+    A:{t:'A 路線（最短）',p:'走沒有人行道的小巷，經過工地門口（砂石車進出），還要在大馬路中間直接穿越，旁邊 100 公尺內就有斑馬線。最快，可是最危險！'},
+    B:{t:'B 路線（遠一點）',p:'沿著大馬路的騎樓走，到有紅綠燈和導護志工的斑馬線過馬路，再走騎樓到學校。多走幾分鐘，但每一段都有行人設施。'},
+    C:{t:'C 路線（走天橋）',p:'穿過公園、走天橋過大馬路，不用和車子搶路；但下天橋後要經過加油站的出入口，常有車子進出，要停下來看。'}
+  };
+  var btns=[].slice.call(document.querySelectorAll('.rbtn')), say=document.getElementById('rSay'), txt=document.getElementById('rText');
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.dataset.r;
+      btns.forEach(function(z){z.setAttribute('aria-pressed',String(z===b));});
+      ['A','B','C'].forEach(function(x){document.getElementById('r'+x).classList.toggle('on',x===k);});
+      say.querySelector('.t').textContent=R[k].t; txt.textContent=R[k].p;
+    });
+  });
+})();
+FC.vote(document.getElementById('voteBox'),{
+  opts:['A 路線（最短）','B 路線（斑馬線＋導護）','C 路線（天橋）'],
+  analysis:'<p><b>最安全的是 B 路線</b>：全程走騎樓，在有號誌和導護志工的斑馬線過馬路。<b>C 路線</b>也可以，但經過加油站出入口時要停、看。<b>A 路線</b>雖然最近，卻有三個危險：沒有人行道、砂石車進出、在 100 公尺內有斑馬線的地方直接穿越。</p><p style="margin-top:.5rem">規劃路線的三個問題：① 有沒有人行道、騎樓？② 過馬路的地方有沒有斑馬線、號誌、導護？③ 會不會經過大車進出、停車場、加油站出入口？<b>安全比快重要。</b></p>',
+  btn:'看分析'
+});
+
+KIT.order(document.getElementById('orderBox'),{
+  steps:[
+    {t:'先保護自己',d:'不要衝進車道，站到人行道或安全的地方。'},
+    {t:'找身邊的大人幫忙',d:'大聲請附近的大人、店家過來幫忙。'},
+    {t:'打 119、110',d:'有人受傷打 119 叫救護車，也要打 110 報警。'},
+    {t:'把事情說清楚',d:'地點、地標、發生什麼事、幾個人受傷、你是誰。'},
+    {t:'不移動傷者，在安全處等待',d:'不要搬動受傷的人（除非還有危險），在路邊等救護人員和警察來。'}
+  ],
+  hint:'依照正確順序，點下面的卡片。',
+  start:'看到事故，第一步要做什麼？',
+  done:'排好了！先保護自己、找大人、打電話、說清楚、安全等待。'
+});
+
+/* 第 5 站：通報句子 */
+(function(){
+  var ids=['cWho','cWhere','cMark','cWhat','cHurt','cMe'], out=document.getElementById('cOut');
+  function v(i){return document.getElementById(i).value;}
+  function draw(){
+    var who=v('cWho'), open=who==='119'?'你好，這裡有交通事故，有人受傷，需要救護車。':'你好，我要報案，這裡發生交通事故。';
+    out.innerHTML='📞 撥 <b>'+who+'</b>：「'+open+'地點在<b>'+v('cWhere')+'</b>，<b>'+v('cMark')+'</b>。<b>'+v('cWhat')+'</b>，<b>'+v('cHurt')+'</b>。'+v('cMe')+'。」';
+  }
+  ids.forEach(function(i){document.getElementById(i).addEventListener('change',draw);}); draw();
+})();
+FC.shout(document.getElementById('shoutBox'),['先保護自己！','找大人，打 119、110！','地點、事情、傷勢、我是誰！']);
+
+KIT.quiz(document.getElementById('quizBox'),[
+  {q:'車子開到斑馬線前，有行人正在過馬路，車子應該怎麼做？',o:['按喇叭請行人快一點','暫停，讓行人先走','從行人後面繞過去'],a:1,e:'不論有沒有號誌，車輛都要暫停讓行人先通過。'},
+  {q:'有路權的行人過馬路時，最好還要做什麼？',o:['低頭快走','和駕駛眼神交會，確定車子停下','一邊看手機一邊走'],a:1,e:'有路權也要確認安全，保護自己。'},
+  {q:'規劃上學路線時，哪一個最重要？',o:['最短最快','有人行道、在斑馬線過馬路、避開大車進出口','可以經過好吃的店'],a:1,e:'安全比快重要。'},
+  {q:'看到交通事故有人受傷，第一步要做什麼？',o:['衝到馬路中間扶他起來','先讓自己站到安全的地方，再找大人幫忙','拿手機錄影上傳'],a:1,e:'先保護自己，才能幫助別人。'},
+  {q:'打 119 通報時，哪一項最需要先說清楚？',o:['事故發生的地點','自己的興趣','明天的天氣'],a:0,e:'救護車要知道在哪裡，才能趕快到。'}
+]);
+</script>
+<script src="../assets/home-fab.js"></script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>紅綠燈與斑馬線</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<link rel="stylesheet" href="../assets/fc.css">
+<meta name="live-play" content="light">
+<style>
+/* 交通安全・二年級：小綠人號誌（模擬器）→ 交通標誌（配對）→ 路上的線（翻翻卡）→ 過馬路五步驟（排順序）→ 挑戰 */
+.sig{display:grid;grid-template-columns:minmax(9rem,13rem) 1fr;gap:1.2rem;align-items:center;margin-top:1rem}
+@media (max-width:640px){.sig{grid-template-columns:1fr}}
+.sig .box{background:#1E2422;border-radius:22px;padding:1rem;display:grid;gap:.6rem;justify-items:center;max-width:13rem;margin-inline:auto;width:100%}
+.sig .lamp{width:100%;aspect-ratio:1;border-radius:14px;background:#101412;display:grid;place-items:center}
+.sig .lamp svg{width:78%;height:78%}
+.sig .lamp.off svg{opacity:.12}
+.sig .sec{font-family:var(--font-display);color:#7CF29A;font-size:2rem;line-height:1;min-height:2rem}
+.sig .lamp.blink svg{animation:blink .8s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.12}}
+@media (prefers-reduced-motion:reduce){.sig .lamp.blink svg{animation:none;opacity:.6}}
+.sig .ask .btnrow{margin-top:.6rem}
+.sig .ask .btn{min-height:3.2rem;font-size:1.1rem}
+.sig .tally{margin-top:.6rem;font-weight:700}
+.signs .k{min-height:4.6rem}
+.signs svg{width:3.2rem;height:3.2rem;flex:none;vertical-align:middle}
+</style>
+</head>
+<body class="ts">
+
+<header class="k-head">
+  <div class="wrap">
+    <div class="k-kicker">交通安全｜二年級・號誌、標誌與標線</div>
+    <h1>紅綠燈與斑馬線</h1>
+    <p class="k-lede">路口的紅綠燈、路邊的牌子、地上的白線，都在告訴我們「現在可不可以走」「這裡要注意什麼」。看懂它們，過馬路就更安全。</p>
+    <nav class="k-nav" aria-label="章節">
+      <a href="#light"><span class="no">第 1 站</span><b>看懂小綠人</b><span>號誌模擬器</span></a>
+      <a href="#signs"><span class="no">第 2 站</span><b>路邊的牌子</b><span>標誌配對</span></a>
+      <a href="#lines"><span class="no">第 3 站</span><b>地上的線</b><span>翻翻卡</span></a>
+      <a href="#steps"><span class="no">第 4 站</span><b>過馬路五步驟</b><span>排順序</span></a>
+    </nav>
+  </div>
+</header>
+
+<section class="k-sec" id="light">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 1 站</span><h2>看懂小綠人：現在可以走嗎？</h2></div>
+  <p class="big">行人號誌有三種樣子。按「換一個」，看看燈號，再選：你要怎麼做？</p>
+  <div class="sig">
+    <div class="box" aria-label="行人號誌">
+      <div class="lamp" id="lampR"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="#FF4D4D"><circle cx="30" cy="10" r="8"/><rect x="21" y="20" width="18" height="30" rx="5"/><rect x="11" y="22" width="8" height="24" rx="4"/><rect x="41" y="22" width="8" height="24" rx="4"/><rect x="22" y="48" width="7" height="28" rx="3.5"/><rect x="31" y="48" width="7" height="28" rx="3.5"/></g></svg></div>
+      <div class="lamp" id="lampG"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="#3BE27A"><circle cx="33" cy="9" r="8"/><path d="M26 19h12l4 22-6 2-3-12-3 16 9 30-8 2-8-26-6 26-8-2 7-32 3-18-6 9-7-3z"/></g></svg></div>
+      <div class="sec" id="sigSec" aria-hidden="true"></div>
+    </div>
+    <div class="ask">
+      <div class="say" id="sigSay" aria-live="polite"><div class="t">現在的燈號</div><p id="sigText">按「換一個」開始。</p></div>
+      <div class="btnrow" id="sigBtns">
+        <button class="btn" type="button" data-a="go">🚶 可以走</button>
+        <button class="btn" type="button" data-a="wait">✋ 停在路邊等</button>
+      </div>
+      <div class="btnrow"><button class="btn fill" type="button" id="sigNext">換一個 ▶</button></div>
+      <p class="tally" id="sigTally"></p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="signs">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 2 站</span><h2>路邊的牌子：標誌在說什麼？</h2></div>
+  <p class="big">交通標誌用<b>形狀</b>和<b>顏色</b>說話。先點左邊的牌子，再點右邊它的意思。</p>
+  <div id="matchBox" class="signs" style="margin-top:1rem"></div>
+ </div>
+</section>
+
+<section class="k-sec" id="lines">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 3 站</span><h2>地上的線：標線在說什麼？</h2></div>
+  <p class="big">馬路上畫的線叫做「標線」。翻開卡片看看。</p>
+  <div id="flipBox"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="steps">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 4 站</span><h2>過馬路五步驟</h2></div>
+  <p class="big">把過馬路的步驟排好，再請全班站起來，一邊說一邊做一次。</p>
+  <div id="orderBox" style="margin-top:1rem"></div>
+  <details class="teacher"><summary>老師補充資料（點開）</summary><div class="inner">
+    <ul>
+      <li>對應「國民小學交通安全教育課程架構」第一學習階段：D-I-2 認識常見的交通標誌、標線與號誌；Ca-I-1 知道使用行人設施安全通行；B-I-1 遵守交通規則，學習禮讓他人、不爭先恐後。</li>
+      <li>建議上課流程（約 35 分鐘）：第 1 站模擬器 10 分鐘（全班一起比手勢「走／停」）；第 2 站 8 分鐘；第 3 站 6 分鐘；第 4 站排順序＋全班演練 6 分鐘；挑戰 5 分鐘。</li>
+      <li><b>小綠人閃爍的新規定（2026 年 3 月起）</b>：交通部修正《道路交通標誌標線號誌設置規則》第 207 條，綠燈閃爍表示剩下的時間不多，<b>還沒走進路口的人「避免跨入」</b>，等下一次綠燈；已經在路上的人儘速通過，或停在交通島上。閃爍不是叫人用跑的。本教材因此教「閃了就等下一次」。</li>
+      <li>標誌的形狀與顏色依同一規則第 11、12 條：正三角形用於警告標誌（白底紅邊），圓形用於禁制標誌，八角形是「停車再開」，倒三角形是「讓路」；藍色表示遵行或公共服務設施的指示。二年級只需要認得「三角形小心、紅圈不可以、藍色告訴你」。</li>
+      <li>第 3 站的「雙黃線」：道路交通安全規則第 134 條規定，劃有分向限制線、設有分隔島或護欄的路段不得穿越道路，所以也教學生不要從那裡過馬路。</li>
+      <li>即使是綠燈，仍可能有右轉、左轉的車子。第 4 步「確認車子停下來」可以請學生練習和司機「眼神交會」、揮手示意。</li>
+    </ul>
+  </div></details>
+ </div>
+</section>
+
+<section class="k-sec" id="quiz">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">挑戰</span><h2>考考你</h2></div>
+  <div id="quizBox"></div>
+ </div>
+</section>
+
+<footer class="k-foot wrap">
+  <b>資料來源</b>
+  <ol>
+    <li>交通部、靖娟兒童安全文教基金會《國民小學交通安全教育課程架構》第一學習階段學習內容。https://www.lsps.hc.edu.tw/uploads/1769996354967cZzLnpqD.pdf</li>
+    <li>道路交通標誌標線號誌設置規則第 207 條（行人專用號誌，2026 年 3 月 11 日修正）。https://laws.gov.taipei/law/LawSearch/LawExport/FL012456?type=2</li>
+    <li>工商時報〈小綠人閃爍起步不算違規了！交通部修法新制 3/13 上路〉。https://www.ctee.com.tw/news/20260311701344-431401</li>
+    <li>道路交通標誌標線號誌設置規則第 11、12 條（標誌的顏色與形狀）。https://www.laws.taipei.gov.tw/law/LawSearch/LawExport/FL012456?type=0</li>
+    <li>道路交通安全規則第 133、134 條（行人通行與穿越道路）。https://dches.chc.edu.tw/storage/074775/posts/314/files/道路交通安全規則部分條文修正條文.pdf</li>
+  </ol>
+</footer>
+
+<script src="../assets/kit.js"></script>
+<script src="../assets/fc.js"></script>
+<script>
+/* 第 1 站：號誌模擬器 */
+(function(){
+  var R=document.getElementById('lampR'), G=document.getElementById('lampG'), sec=document.getElementById('sigSec');
+  var say=document.getElementById('sigSay'), txt=document.getElementById('sigText'), tally=document.getElementById('sigTally');
+  var S=[
+    {k:'green',d:'小綠人亮著，不會閃，還有 25 秒。',a:'go',e:'可以走！走之前還是要左右看一看，注意轉彎的車子，然後走斑馬線過去，不用跑。'},
+    {k:'blink',d:'小綠人一直閃，只剩 6 秒。你還站在路邊，還沒走上斑馬線。',a:'wait',e:'小綠人閃了，代表時間快到了。還沒走上斑馬線，就停在路邊，等下一次綠燈。不要用衝的！'},
+    {k:'red',d:'小紅人亮著。',a:'wait',e:'小紅人亮著，不可以過馬路，停在路邊等。'},
+    {k:'blinkIn',d:'小綠人開始閃，你已經走到斑馬線的一半了。',a:'go',e:'已經走在路上了，就繼續往前走，儘快走到對面，不要停在馬路中間玩，也不要往回跑。'},
+    {k:'green0',d:'小綠人剛亮，可是旁邊有一台車正在轉彎過來。',a:'wait',e:'就算是綠燈，也要先等轉彎的車子停下來或開過去，和司機眼神交會，確定安全再走。'}
+  ];
+  var cur=-1, done=false, right=0, total=0, timer=null;
+  function show(i){
+    clearInterval(timer); cur=i; done=false;
+    var s=S[i], green=s.k!=='red';
+    R.className='lamp'+(green?' off':''); G.className='lamp'+(green?'':' off')+(s.k==='blink'||s.k==='blinkIn'?' blink':'');
+    var n=s.k==='red'?'':(s.k==='green'?25:s.k==='green0'?30:6);
+    sec.textContent=n===''?'':n;
+    if(n!==''){timer=setInterval(function(){n=Math.max(0,n-1);sec.textContent=n;if(n<=0)clearInterval(timer);},1000);}
+    say.className='say'; say.querySelector('.t').textContent='第 '+(total+1)+' 題・現在的燈號'; txt.textContent=s.d;
+  }
+  var order=KIT.shuffle(S.map(function(_,i){return i;})), pos=0;
+  document.getElementById('sigNext').addEventListener('click',function(){
+    if(pos>=order.length){order=KIT.shuffle(S.map(function(_,i){return i;}));pos=0;right=0;total=0;}
+    show(order[pos++]);
+  });
+  [].forEach.call(document.querySelectorAll('#sigBtns .btn'),function(b){
+    b.addEventListener('click',function(){
+      if(cur<0){txt.textContent='先按「換一個」看燈號喔！';return;}
+      if(done) return; done=true; total++;
+      var s=S[cur], ok=b.dataset.a===s.a; if(ok) right++;
+      say.className='say '+(ok?'good':'bad'); say.querySelector('.t').textContent=ok?'答對了':'再想想';
+      txt.textContent=s.e;
+      tally.textContent='答對 '+right+' / '+total+(pos>=order.length?'　五題都做完了！再按一次會重新開始。':'');
+    });
+  });
+})();
+
+/* 第 2 站：標誌（形狀與顏色依道路交通標誌標線號誌設置規則第 11、12 條） */
+var WALK='<path d="M33 14a5 5 0 1 0 .1 0zM29 22h7l3 13-4 1-2-7-2 10 6 18-5 1-5-15-4 15-5-1 4-19 2-11-4 6-4-2z"/>';
+var SIGN={
+  warn:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 61 58H3z" fill="#fff" stroke="#D0202E" stroke-width="6" stroke-linejoin="round"/><g fill="#111" transform="translate(8 14) scale(.75)"><circle cx="20" cy="18" r="5"/><rect x="15" y="25" width="10" height="16" rx="3"/><rect x="15" y="40" width="4" height="14"/><rect x="21" y="40" width="4" height="14"/><circle cx="38" cy="22" r="4"/><rect x="34" y="28" width="8" height="13" rx="3"/><rect x="34" y="40" width="3" height="12"/><rect x="39" y="40" width="3" height="12"/></g></svg>',
+  ban:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#fff" stroke="#D0202E" stroke-width="7"/><g fill="#111" transform="translate(0 0)">'+WALK+'</g><path d="M13 13 51 51" stroke="#D0202E" stroke-width="6"/></svg>',
+  stop:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M21 3h22l18 18v22L43 61H21L3 43V21z" fill="#D0202E" stroke="#fff" stroke-width="3"/><text x="32" y="43" font-size="30" text-anchor="middle" fill="#fff" font-weight="700">停</text></svg>',
+  blue:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#1D5FB8"/><g fill="#fff">'+WALK+'</g></svg>'
+};
+FC.match(document.getElementById('matchBox'),{
+  pairs:[
+    {k:SIGN.warn+' 紅邊三角形',v:'警告：前面要注意，小心一點（例如：注意兒童）'},
+    {k:SIGN.ban+' 紅色圓圈加斜線',v:'禁止：這裡不可以這樣做（例如：禁止行人通行）'},
+    {k:SIGN.stop+' 紅色八角形',v:'停下來，看清楚再走'},
+    {k:SIGN.blue+' 藍色圓牌',v:'指示：告訴你可以這樣走（例如：行人專用）'}
+  ],
+  start:'先點左邊的一個牌子，再點右邊它的意思。',
+  done:'都配對好了！記住：三角形要小心、紅圈不可以、藍色告訴你怎麼走。'
+});
+
+FC.flips(document.getElementById('flipBox'),[
+  {em:'🚸',t:'斑馬線（行人穿越道）',back:'白色一條一條的線，是給行人過馬路的地方。過馬路要走在白線裡面。'},
+  {em:'🛑',t:'停止線',back:'斑馬線前面橫橫的一條白線。紅燈時，車子要停在這條線後面。'},
+  {em:'🚶',t:'人行道',back:'路邊比較高、給行人走的路。走路就走在這裡。'},
+  {em:'🟨',t:'雙黃線',back:'馬路中間的兩條黃線，把來去的車子分開。不可以從這裡穿越馬路。'}
+],{cols:2,hint:'點我翻面'});
+
+KIT.order(document.getElementById('orderBox'),{
+  steps:[
+    {t:'停',d:'走到斑馬線前，在路邊停下來，不要衝。'},
+    {t:'看號誌',d:'看小綠人：亮著、沒有閃，才可以準備過。'},
+    {t:'看左右',d:'左看、右看、再左看，注意有沒有轉彎的車子。'},
+    {t:'確認車子停下來',d:'和司機眼神交會，確定車子停好了。'},
+    {t:'走斑馬線過去',d:'走在白線裡，專心走，不跑、不玩、不看手機。'}
+  ],
+  hint:'依照正確順序，點下面的卡片。',
+  start:'走到路口，第一步要做什麼？',
+  done:'排好了！停、看號誌、看左右、確認車子停、走過去。'
+});
+
+KIT.quiz(document.getElementById('quizBox'),[
+  {q:'小綠人亮著、沒有閃，可以怎麼做？',o:['用跑的衝過去','左右看一看，走斑馬線過去','站在馬路中間等'],a:1,e:'綠燈也要先看轉彎的車子，再走斑馬線過去。'},
+  {q:'小綠人開始閃，你還站在路邊，要怎麼做？',o:['趕快衝過去','停在路邊，等下一次綠燈','走到一半再回來'],a:1,e:'閃爍表示時間快到了，還沒走上去就等下一次。'},
+  {q:'紅邊的三角形牌子，是在告訴我們什麼？',o:['前面要小心','可以快快跑','這裡可以停車'],a:0,e:'三角形是警告標誌，提醒我們注意。'},
+  {q:'過馬路要走在哪裡？',o:['雙黃線上','斑馬線裡面','兩台車中間'],a:1,e:'斑馬線是給行人過馬路的地方。'},
+  {q:'過馬路的第一步是什麼？',o:['停下來','跑過去','看手機'],a:0,e:'先在路邊停下來，再看號誌、看左右。'}
+]);
+</script>
+<script src="../assets/home-fab.js"></script>
+</body>
+</html>

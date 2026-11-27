@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>安全走路去上學</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<link rel="stylesheet" href="../assets/fc.css">
+<meta name="live-play" content="spot">
+<style>
+/* 交通安全・一年級：走哪裡最安全（翻翻卡）→ 找找危險（街景）→ 對不對（O/X）→ 讓司機看見我（分類）→ 我的承諾 → 挑戰 */
+.street{margin-top:1rem;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:.6rem;overflow:hidden}
+.street svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.street .hot{cursor:pointer}
+.street .hot:focus{outline:none}
+.street .hot:focus-visible .ring0{stroke:var(--accent);stroke-width:4}
+.street .ring{fill:none;stroke-width:6;opacity:0}
+.street .found .ring{opacity:1}
+.street .found.bad .ring{stroke:#D23B47}
+.street .found.ok .ring{stroke:#1F8F5F}
+.spotbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin-top:.8rem}
+.spotbar b{font-size:1.15rem}
+.spotlist{display:grid;gap:.5rem;margin:.8rem 0 0;padding:0;list-style:none}
+.spotlist li{background:var(--sunk);border-radius:12px;padding:.55rem .9rem}
+.spotlist li.ok{background:var(--good-soft)}
+.spotlist li.bad{background:var(--bad-soft)}
+</style>
+</head>
+<body class="ts">
+
+<header class="k-head">
+  <div class="wrap">
+    <div class="k-kicker">交通安全｜一年級・步行安全</div>
+    <h1>安全走路去上學</h1>
+    <p class="k-lede">每天走路上學、放學，路上有車子、機車和腳踏車。學會走在安全的地方、讓司機看得見我，就能平平安安到學校。</p>
+    <nav class="k-nav" aria-label="章節">
+      <a href="#where"><span class="no">第 1 站</span><b>走哪裡最安全</b><span>翻翻卡</span></a>
+      <a href="#spot"><span class="no">第 2 站</span><b>找找危險</b><span>街景偵探</span></a>
+      <a href="#ox"><span class="no">第 3 站</span><b>對還是不對</b><span>O／X</span></a>
+      <a href="#seen"><span class="no">第 4 站</span><b>讓司機看見我</b><span>分一分</span></a>
+      <a href="#promise"><span class="no">第 5 站</span><b>我的承諾</b><span>打勾</span></a>
+    </nav>
+  </div>
+</header>
+
+<section class="k-sec" id="where">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 1 站</span><h2>走路時，走哪裡最安全？</h2></div>
+  <p class="big">翻開卡片，看看安全走路的好方法。</p>
+  <div id="flipBox"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="spot">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 2 站</span><h2>街景偵探：找找危險</h2></div>
+  <p class="big">放學的路上，有 5 個<b>危險的地方</b>，也有 2 個<b>做得很好</b>的人。點點看，把他們找出來！</p>
+  <div class="street">
+   <svg id="street" viewBox="0 0 800 460" role="img" aria-label="放學路上的街景">
+    <!-- 騎樓與房子 -->
+    <rect x="0" y="0" width="800" height="120" fill="#F3E3C8"/>
+    <g fill="#E2C9A2"><rect x="0" y="0" width="800" height="34"/></g>
+    <g fill="#C9A77A"><rect x="40" y="34" width="14" height="86"/><rect x="230" y="34" width="14" height="86"/><rect x="420" y="34" width="14" height="86"/><rect x="610" y="34" width="14" height="86"/></g>
+    <text x="330" y="24" font-size="18" fill="#6B4E2A" text-anchor="middle">騎樓</text>
+    <!-- 上方人行道 -->
+    <rect x="0" y="120" width="800" height="62" fill="#D9DED9"/>
+    <rect x="0" y="178" width="800" height="8" fill="#9AA39D"/>
+    <!-- 馬路 -->
+    <rect x="0" y="186" width="800" height="214" fill="#59605C"/>
+    <g fill="#F1F1E8"><rect x="20" y="290" width="60" height="6"/><rect x="130" y="290" width="60" height="6"/><rect x="240" y="290" width="60" height="6"/><rect x="350" y="290" width="60" height="6"/><rect x="460" y="290" width="60" height="6"/></g>
+    <!-- 斑馬線 -->
+    <g fill="#F7F7F0"><rect x="640" y="192" width="120" height="16"/><rect x="640" y="222" width="120" height="16"/><rect x="640" y="252" width="120" height="16"/><rect x="640" y="282" width="120" height="16"/><rect x="640" y="312" width="120" height="16"/><rect x="640" y="342" width="120" height="16"/><rect x="640" y="372" width="120" height="16"/></g>
+    <!-- 下方人行道 -->
+    <rect x="0" y="400" width="800" height="8" fill="#9AA39D"/>
+    <rect x="0" y="408" width="800" height="52" fill="#D9DED9"/>
+    <!-- 停在路邊的車 -->
+    <g><rect x="380" y="196" width="110" height="52" rx="12" fill="#3E7CB1"/><rect x="398" y="204" width="74" height="20" rx="5" fill="#BFD9EE"/><circle cx="405" cy="250" r="9" fill="#222"/><circle cx="465" cy="250" r="9" fill="#222"/></g>
+    <g><rect x="520" y="196" width="110" height="52" rx="12" fill="#C2554A"/><rect x="538" y="204" width="74" height="20" rx="5" fill="#F2D0C9"/><circle cx="545" cy="250" r="9" fill="#222"/><circle cx="605" cy="250" r="9" fill="#222"/></g>
+    <!-- 行駛中的機車 -->
+    <g><rect x="150" y="330" width="70" height="22" rx="10" fill="#E3A02A"/><circle cx="160" cy="356" r="10" fill="#222"/><circle cx="212" cy="356" r="10" fill="#222"/><circle cx="190" cy="318" r="10" fill="#F2C9A0"/><rect x="183" y="326" width="14" height="10" fill="#555"/><path d="M110 340h30M100 350h30" stroke="#C9CEC9" stroke-width="4" stroke-linecap="round"/></g>
+    <!-- 行駛中的汽車 -->
+    <g><rect x="20" y="214" width="120" height="54" rx="14" fill="#6E8B3D"/><rect x="60" y="222" width="66" height="22" rx="5" fill="#DDE9C8"/><circle cx="45" cy="270" r="10" fill="#222"/><circle cx="115" cy="270" r="10" fill="#222"/><path d="M150 230h28M150 246h22" stroke="#C9CEC9" stroke-width="4" stroke-linecap="round"/></g>
+
+    <!-- 熱點：每一個 g.hot 由程式加上互動 -->
+    <!-- 好：牽著大人走騎樓 -->
+    <g class="hot" data-k="ok1">
+      <circle class="ring0" cx="120" cy="80" r="44" fill="transparent"/>
+      <circle cx="105" cy="52" r="11" fill="#F2C9A0"/><rect x="96" y="63" width="18" height="38" rx="6" fill="#7A5AA8"/>
+      <circle cx="135" cy="66" r="8" fill="#F2C9A0"/><rect x="129" y="74" width="13" height="26" rx="5" fill="#F0B429"/>
+      <path d="M114 78l15 4" stroke="#F2C9A0" stroke-width="4" stroke-linecap="round"/>
+      <circle class="ring" cx="120" cy="80" r="44"/>
+    </g>
+    <!-- 危險：邊走邊看手機，快走下人行道 -->
+    <g class="hot" data-k="phone">
+      <circle class="ring0" cx="300" cy="160" r="40" fill="transparent"/>
+      <circle cx="300" cy="136" r="9" fill="#F2C9A0"/><rect x="292" y="145" width="16" height="30" rx="5" fill="#2F9E8F"/>
+      <rect x="306" y="146" width="9" height="14" rx="2" fill="#222"/>
+      <circle class="ring" cx="300" cy="160" r="40"/>
+    </g>
+    <!-- 危險：從兩台停著的車中間衝出來 -->
+    <g class="hot" data-k="between">
+      <circle class="ring0" cx="505" cy="240" r="38" fill="transparent"/>
+      <circle cx="505" cy="222" r="9" fill="#F2C9A0"/><rect x="497" y="231" width="16" height="28" rx="5" fill="#E86A92"/>
+      <path d="M520 246h18M520 256h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle class="ring" cx="505" cy="240" r="38"/>
+    </g>
+    <!-- 危險：在馬路上追逐 -->
+    <g class="hot" data-k="chase">
+      <circle class="ring0" cx="330" cy="330" r="50" fill="transparent"/>
+      <circle cx="305" cy="312" r="9" fill="#F2C9A0"/><rect x="297" y="321" width="16" height="28" rx="5" fill="#3B82C4"/>
+      <circle cx="352" cy="318" r="9" fill="#F2C9A0"/><rect x="344" y="327" width="16" height="28" rx="5" fill="#D9822B"/>
+      <circle cx="330" cy="368" r="9" fill="#F5F5F5" stroke="#333" stroke-width="2"/>
+      <circle class="ring" cx="330" cy="330" r="50"/>
+    </g>
+    <!-- 危險：不走斑馬線，斜斜穿過馬路 -->
+    <g class="hot" data-k="diag">
+      <circle class="ring0" cx="560" cy="330" r="40" fill="transparent"/>
+      <path d="M600 390 L520 290" stroke="#FFE46B" stroke-width="4" stroke-dasharray="8 7"/>
+      <circle cx="560" cy="322" r="9" fill="#F2C9A0"/><rect x="552" y="331" width="16" height="28" rx="5" fill="#8A6BC4"/>
+      <circle class="ring" cx="560" cy="330" r="40"/>
+    </g>
+    <!-- 危險：大傘擋住眼睛，低頭走 -->
+    <g class="hot" data-k="umbrella">
+      <circle class="ring0" cx="420" cy="430" r="34" fill="transparent"/>
+      <path d="M388 428 Q420 396 452 428 Z" fill="#244A7A"/>
+      <rect x="413" y="428" width="14" height="26" rx="5" fill="#B9473F"/>
+      <circle class="ring" cx="420" cy="430" r="34"/>
+    </g>
+    <!-- 好：跟著導護志工走斑馬線 -->
+    <g class="hot" data-k="ok2">
+      <circle class="ring0" cx="700" cy="280" r="46" fill="transparent"/>
+      <circle cx="690" cy="252" r="11" fill="#F2C9A0"/><rect x="680" y="263" width="20" height="38" rx="6" fill="#F4E04D"/>
+      <rect x="664" y="246" width="12" height="30" rx="3" fill="#D23B47"/><text x="670" y="266" font-size="10" fill="#fff" text-anchor="middle">停</text>
+      <circle cx="722" cy="270" r="8" fill="#F2C9A0"/><rect x="716" y="278" width="13" height="26" rx="5" fill="#3E9E5A"/>
+      <circle class="ring" cx="700" cy="280" r="46"/>
+    </g>
+   </svg>
+  </div>
+  <div class="spotbar"><b id="spotCount">找到 0 / 7</b><button class="btn" type="button" id="spotReset">重新找</button></div>
+  <ul class="spotlist" id="spotList" aria-live="polite"></ul>
+ </div>
+</section>
+
+<section class="k-sec" id="ox">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 3 站</span><h2>對還是不對？</h2></div>
+  <p class="big">聽老師唸，全班一起比 O 或 X，再點點看答案。</p>
+  <div id="oxBox"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="seen">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 4 站</span><h2>讓司機看見我</h2></div>
+  <p class="big">天黑、下雨的時候，司機比較看不清楚路上的人。哪些做法能讓司機<b>看見我</b>？</p>
+  <div id="sortBox" style="margin-top:1rem"></div>
+ </div>
+</section>
+
+<section class="k-sec" id="promise">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 5 站</span><h2>我是走路小達人</h2></div>
+  <p class="big">我願意做到哪些事？點一下打勾，再一起大聲唸。</p>
+  <div id="pledgeBox"></div>
+  <div id="shoutBox" style="margin-top:1rem"></div>
+  <details class="teacher"><summary>老師補充資料（點開）</summary><div class="inner">
+    <ul>
+      <li>對應「國民小學交通安全教育課程架構」第一學習階段：A-I-3 辨識社區道路環境的常見危險；Ca-I-1 知道使用行人設施安全通行；Ca-I-2 知道合宜的服裝、雨具與行人安全的關係；D-I-1 知道遵守交通指揮人員的指揮；E-I-1 知道發生交通事故的求助方式。</li>
+      <li>建議上課流程（約 35 分鐘）：第 1 站 5 分鐘；第 2 站街景偵探 10 分鐘（可在課堂中按「給平板練習」讓學生自己找）；第 3 站 6 分鐘；第 4 站 6 分鐘；第 5 站與挑戰 8 分鐘。</li>
+      <li>法規依據：道路交通安全規則第 133 條，行人應走人行道，沒有人行道的道路應靠邊走，且不得在道路上奔跑、追逐、嬉戲。第 134 條：設有行人穿越道、天橋或地下道時，要從那裡穿越。</li>
+      <li>「靠右走」不是法規規定：第 133 條只寫「靠邊行走」。交通部說明，在沒有人行道的路上面向來車走，比較能及早看見車子、有時間閃避。本教材因此教「靠邊走、看得見來車」，不硬性教靠右。</li>
+      <li>一年級學生身高較矮，容易被停在路邊的車子擋住，司機也看不見他們，所以「不從停著的車子中間衝出來」是重點。可以請學生蹲下，體會車子有多高。</li>
+      <li>請不要舉手調查「誰是自己走路上學」；家庭的接送方式各不相同，重點放在「和大人一起走時也要做到」。</li>
+    </ul>
+  </div></details>
+ </div>
+</section>
+
+<section class="k-sec alt" id="quiz">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">挑戰</span><h2>考考你</h2></div>
+  <div id="quizBox"></div>
+ </div>
+</section>
+
+<footer class="k-foot wrap">
+  <b>資料來源</b>
+  <ol>
+    <li>交通部、靖娟兒童安全文教基金會《國民小學交通安全教育課程架構》第一學習階段學習內容。https://www.lsps.hc.edu.tw/uploads/1769996354967cZzLnpqD.pdf</li>
+    <li>道路交通安全規則第 133、134 條（行人通行與穿越道路）。https://dches.chc.edu.tw/storage/074775/posts/314/files/道路交通安全規則部分條文修正條文.pdf</li>
+    <li>早安健康〈行人靠右走、還是靠左走更安全？〉：第 133 條只規定靠邊走，交通部說明面向來車較安全。https://edh.tw/articles/AjhJmX7</li>
+  </ol>
+</footer>
+
+<script src="../assets/kit.js"></script>
+<script src="../assets/fc.js"></script>
+<script>
+FC.flips(document.getElementById('flipBox'),[
+  {em:'🏪',t:'走騎樓、走人行道',back:'有騎樓、人行道的地方，就走在裡面，不要走到馬路上。'},
+  {em:'↔️',t:'沒有人行道：靠邊走',back:'靠著路邊走，最好面向來車，看得見車子才能早一點閃開。'},
+  {em:'👫',t:'牽著大人的手',back:'和爸爸媽媽、家人一起走時，牽好手，不要突然跑開。'},
+  {em:'🙋',t:'聽導護志工指揮',back:'學校門口的導護志工舉起「停」的牌子時，跟著他們一起走斑馬線。'},
+  {em:'🚸',t:'走斑馬線過馬路',back:'過馬路要走斑馬線，不要從停著的車子中間或斜斜的穿過去。'},
+  {em:'🚶',t:'用走的，不奔跑',back:'在路上不追逐、不玩球、不蹲下來玩，專心走路。'}
+],{cols:3,hint:'點我翻面'});
+
+/* 第 2 站：街景偵探 */
+(function(){
+  var info={
+    ok1:{ok:1,t:'牽著大人的手，走在騎樓裡',e:'很棒！騎樓沒有車子，牽著大人走最安全。'},
+    ok2:{ok:1,t:'跟著導護志工走斑馬線',e:'很棒！導護志工舉起「停」的牌子，車子停下來，大家一起走斑馬線。'},
+    phone:{t:'邊走邊看手機，快走到馬路上了',e:'眼睛看手機，就看不到車子。走路時把手機收起來。'},
+    between:{t:'從兩台停著的車中間跑出來',e:'停著的車子把你擋住，開過來的司機看不到你，你也看不到車。'},
+    chase:{t:'在馬路上追逐、撿球',e:'馬路上有車子和機車，不能在上面玩。球滾到馬路上，請大人幫忙撿。'},
+    diag:{t:'不走斑馬線，斜斜的穿過馬路',e:'斜著走，在馬路上的時間更長、更危險。要走到斑馬線再過馬路。'},
+    umbrella:{t:'大傘壓得低低的，擋住眼睛',e:'雨傘擋住前面，看不到路和車子。可以穿亮色雨衣，或把傘拿高一點。'}
+  };
+  var svg=document.getElementById('street'), list=document.getElementById('spotList'), cnt=document.getElementById('spotCount');
+  var hots=[].slice.call(svg.querySelectorAll('.hot')), n=0;
+  hots.forEach(function(g){
+    var k=g.dataset.k, x=info[k];
+    g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label','點這裡看看');
+    function hit(){
+      if(g.classList.contains('found')) return;
+      g.classList.add('found', x.ok?'ok':'bad'); n++;
+      var li=document.createElement('li'); li.className=x.ok?'ok':'bad';
+      li.innerHTML=(x.ok?'✅ <b>做得好：</b>':'⚠️ <b>危險：</b>')+x.t+'。'+x.e;
+      list.insertBefore(li,list.firstChild);
+      cnt.textContent=(n===hots.length?'全部找到了！':'')+'找到 '+n+' / '+hots.length;
+    }
+    g.addEventListener('click',hit);
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();hit();}});
+  });
+  document.getElementById('spotReset').addEventListener('click',function(){
+    hots.forEach(function(g){g.classList.remove('found','ok','bad');}); n=0; list.innerHTML=''; cnt.textContent='找到 0 / '+hots.length;
+  });
+})();
+
+KIT.ox(document.getElementById('oxBox'),[
+  {s:'走在騎樓、人行道上，比走在馬路上安全。',a:true,e:'騎樓和人行道是給行人走的地方。'},
+  {s:'球滾到馬路上，趕快衝過去撿。',a:false,e:'先停下來，請大人幫忙。人比球重要！'},
+  {s:'導護志工舉起「停」的牌子，我跟著一起走斑馬線。',a:true,e:'聽從導護志工和交通警察的指揮。'},
+  {s:'快遲到了，可以從兩台停著的車子中間跑過去。',a:false,e:'停著的車會擋住你，司機看不到你。寧可慢一點，也要走斑馬線。'},
+  {s:'和家人一起走路時，牽好手，不要突然跑開。',a:true,e:'小朋友個子小，牽好手大人才保護得到你。'},
+  {s:'看到有人被車撞受傷了，我要趕快找大人幫忙。',a:true,e:'找身邊的大人，請他們打 119 叫救護車、打 110 找警察。'}
+]);
+
+KIT.sort(document.getElementById('sortBox'),{
+  bins:[{id:'see',t:'司機看得見我',d:'亮亮的、會反光'},{id:'hide',t:'司機很難看見我',d:'暗暗的、被擋住'}],
+  items:[
+    {t:'穿亮色的衣服',bin:'see',e:'黃色、淺色的衣服，遠遠就看得到。'},
+    {t:'書包貼上反光條',bin:'see',e:'車燈照到反光條，會亮起來。'},
+    {t:'穿亮色的雨衣',bin:'see',e:'下雨天穿亮色雨衣，又不會擋住眼睛。'},
+    {t:'手上拿小手電筒',bin:'see',e:'天黑時有一點光，司機比較容易看見。'},
+    {t:'晚上穿全身黑色衣服',bin:'hide',e:'晚上黑衣服和黑夜混在一起，司機很難看清楚。'},
+    {t:'躲在停著的大車後面',bin:'hide',e:'被車子擋住，司機完全看不到你。'},
+    {t:'深色雨傘壓得很低',bin:'hide',e:'擋住自己的眼睛，也不容易被看見。'}
+  ],
+  hint:'先點一張卡片，再點它屬於哪一邊。',
+  start:'選一張卡片：這樣做，司機看得見我嗎？',
+  done:'分好了！記得：亮亮的、會反光，司機才看得見我。'
+});
+
+FC.pledge(document.getElementById('pledgeBox'),[
+  '我會走騎樓、人行道。',
+  '過馬路，我會走斑馬線。',
+  '我不會在馬路上追逐、玩球。',
+  '我會聽導護志工的指揮。',
+  '天黑、下雨時，我會穿亮色衣服或雨衣。'
+]);
+FC.shout(document.getElementById('shoutBox'),['走騎樓、走人行道！','不從車子中間跑出來！','亮亮的，司機看得見！']);
+
+KIT.quiz(document.getElementById('quizBox'),[
+  {q:'走路上學，走哪裡最安全？',o:['馬路中間','騎樓、人行道','停著的車子旁邊'],a:1,e:'騎樓和人行道是給行人走的。'},
+  {q:'球滾到馬路上，你應該怎麼做？',o:['衝過去撿','停下來，請大人幫忙','叫同學去撿'],a:1,e:'人比球重要，請大人幫忙。'},
+  {q:'哪一種做法，晚上司機比較看得見你？',o:['穿全身黑色','書包貼反光條','躲在大車後面'],a:1,e:'反光條被車燈照到會發亮。'},
+  {q:'學校門口的導護志工舉起「停」的牌子，你要怎麼做？',o:['跟著導護志工走斑馬線','自己先跑過去','站在馬路中間等'],a:0,e:'聽從導護志工的指揮，走斑馬線。'},
+  {q:'看到有人受傷了，要怎麼做？',o:['趕快走開','找大人幫忙，打 119','拿手機拍照'],a:1,e:'找大人幫忙，打 119 叫救護車。'}
+]);
+</script>
+<script src="../assets/home-fab.js"></script>
+</body>
+</html>

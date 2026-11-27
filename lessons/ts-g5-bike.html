@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自行車安全騎</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<link rel="stylesheet" href="../assets/fc.css">
+<meta name="live-play" content="parts,check">
+<style>
+/* 交通安全・五年級：自行車構造（點圖）→ 出發前檢查（打勾）→ 戴好安全帽（排順序）→ 騎乘規則（O/X）→ 危險預測（點開）→ 挑戰 */
+.bk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1.2rem;align-items:start;margin-top:1rem}
+@media (max-width:760px){.bk{grid-template-columns:1fr}}
+.bk .fig{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:.5rem}
+.bk svg{display:block;width:100%;height:auto}
+.part{cursor:pointer}
+.part .dot{fill:var(--accent);stroke:#fff;stroke-width:3}
+.part text{fill:#fff;font-weight:700;font-size:15px;pointer-events:none}
+.part.seen .dot{fill:#1F8F5F}
+.part.sel .dot{fill:#E0453A}
+.part:focus{outline:none}
+.part:focus-visible .dot{stroke:var(--fg);stroke-width:5}
+.frame{stroke:#2F6E8E;stroke-width:9;stroke-linecap:round;fill:none}
+</style>
+</head>
+<body class="ts">
+
+<header class="k-head">
+  <div class="wrap">
+    <div class="k-kicker">交通安全｜五年級・自行車安全</div>
+    <h1>自行車安全騎</h1>
+    <p class="k-lede">自行車在法律上是「慢車」，騎上馬路就是用路人，要遵守交通規則。認識車子、出發前檢查、戴好安全帽、照規則騎，才能騎得開心又平安。</p>
+    <nav class="k-nav" aria-label="章節">
+      <a href="#parts"><span class="no">第 1 站</span><b>認識自行車</b><span>點點看</span></a>
+      <a href="#check"><span class="no">第 2 站</span><b>出發前檢查</b><span>檢查表</span></a>
+      <a href="#helmet"><span class="no">第 3 站</span><b>戴好安全帽</b><span>排順序</span></a>
+      <a href="#rules"><span class="no">第 4 站</span><b>騎車規則</b><span>O／X</span></a>
+      <a href="#risk"><span class="no">第 5 站</span><b>危險預測</b><span>想一想</span></a>
+    </nav>
+  </div>
+</header>
+
+<section class="k-sec" id="parts">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 1 站</span><h2>認識自行車：安全裝備在哪裡？</h2></div>
+  <p class="big">點圖上的數字，看看每個零件的用處，以及怎麼檢查。</p>
+  <div class="bk">
+   <div class="fig">
+    <svg viewBox="0 0 520 340" role="img" aria-label="自行車側面圖">
+      <rect width="520" height="340" fill="var(--sunk)"/>
+      <circle cx="125" cy="235" r="78" fill="none" stroke="#333" stroke-width="10"/><circle cx="395" cy="235" r="78" fill="none" stroke="#333" stroke-width="10"/>
+      <circle cx="125" cy="235" r="6" fill="#555"/><circle cx="395" cy="235" r="6" fill="#555"/>
+      <path class="frame" d="M125 235 L215 235 L180 120 L340 120 L215 235 M340 120 L395 235 M180 120 L125 235"/>
+      <path d="M340 120 L352 82" stroke="#555" stroke-width="8" stroke-linecap="round"/>
+      <path d="M328 78 L382 78" stroke="#333" stroke-width="9" stroke-linecap="round"/>
+      <path d="M180 120 L172 96" stroke="#555" stroke-width="8"/><path d="M146 92 Q172 82 200 92" stroke="#222" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <circle cx="215" cy="235" r="22" fill="none" stroke="#777" stroke-width="5"/>
+      <path d="M215 213 L125 228 M215 257 L125 242" stroke="#777" stroke-width="3"/>
+      <path d="M215 235 L240 270" stroke="#555" stroke-width="7"/><rect x="230" y="266" width="26" height="9" rx="3" fill="#444"/>
+      <rect x="236" y="268" width="14" height="5" fill="#F0A020"/>
+      <rect x="350" y="96" width="22" height="14" rx="4" fill="#FFF7C2" stroke="#999"/>
+      <rect x="104" y="132" width="20" height="12" rx="3" fill="#D0202E"/>
+      <circle cx="368" cy="70" r="7" fill="#C9A227"/>
+      <g class="part" data-k="bell"><circle class="dot" cx="375" cy="50" r="15"/><text x="375" y="55" text-anchor="middle">1</text></g>
+      <g class="part" data-k="brake"><circle class="dot" cx="318" cy="56" r="15"/><text x="318" y="61" text-anchor="middle">2</text></g>
+      <g class="part" data-k="light"><circle class="dot" cx="410" cy="103" r="15"/><text x="410" y="108" text-anchor="middle">3</text></g>
+      <g class="part" data-k="rear"><circle class="dot" cx="86" cy="138" r="15"/><text x="86" y="143" text-anchor="middle">4</text></g>
+      <g class="part" data-k="tire"><circle class="dot" cx="470" cy="235" r="15"/><text x="470" y="240" text-anchor="middle">5</text></g>
+      <g class="part" data-k="chain"><circle class="dot" cx="170" cy="275" r="15"/><text x="170" y="280" text-anchor="middle">6</text></g>
+      <g class="part" data-k="pedal"><circle class="dot" cx="278" cy="290" r="15"/><text x="278" y="295" text-anchor="middle">7</text></g>
+      <g class="part" data-k="seat"><circle class="dot" cx="172" cy="62" r="15"/><text x="172" y="67" text-anchor="middle">8</text></g>
+    </svg>
+   </div>
+   <div>
+    <div class="say" id="pSay" aria-live="polite"><div class="t">零件說明</div><p id="pText">點圖上的數字。</p></div>
+    <p style="margin-top:.6rem"><b id="pTally">看過 0 / 8</b></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="check">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 2 站</span><h2>出發前檢查表</h2></div>
+  <p class="big">每次騎車前，花一分鐘檢查。檢查好一項，就點一下打勾。</p>
+  <div id="checkBox"></div>
+ </div>
+</section>
+
+<section class="k-sec" id="helmet">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 3 站</span><h2>戴好安全帽</h2></div>
+  <p class="big">跌倒時，頭最容易受重傷。法律沒有規定騎一般腳踏車一定要戴安全帽，但<b>為了保護自己，一定要戴，而且要戴對</b>。把步驟排好。</p>
+  <div id="orderBox" style="margin-top:1rem"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="rules">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 4 站</span><h2>騎車規則：對還是不對？</h2></div>
+  <p class="big">這些規則都寫在交通法規裡。先全班比 O 或 X，再點答案。</p>
+  <div id="oxBox"></div>
+ </div>
+</section>
+
+<section class="k-sec" id="risk">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 5 站</span><h2>危險預測：接下來可能發生什麼事？</h2></div>
+  <p class="big">好的騎士會「先想到危險」。讀情境，小組討論：可能發生什麼事？要怎麼做？</p>
+  <div id="riskBox" style="margin-top:1rem"></div>
+  <details class="teacher"><summary>老師補充資料（點開）</summary><div class="inner">
+    <ul>
+      <li>對應「國民小學交通安全教育課程架構」：第二學習階段 Cc-II-1 知道自行車的基本構造、Cc-II-2 知道自行車安全裝備的意義與功能；第三學習階段 Cc-III-1 學習自行車的基本檢查與保養、Cc-III-3 學習並演練自行車基本的安全騎乘行為、Cc-III-4 指出騎乘自行車常見的風險及其預防方法、D-III-1 認識行人與自行車有關的通行路權與道路交通規則。</li>
+      <li>建議上課流程（約 40 分鐘）：第 1 站 8 分鐘；第 2 站 5 分鐘（可以請學生回家檢查自己的車）；第 3 站 5 分鐘（有安全帽可以現場示範）；第 4 站 10 分鐘；第 5 站小組討論 8 分鐘；挑戰 4 分鐘。</li>
+      <li>自行車屬於慢車。依道路交通管理處罰條例，慢車不在慢車道通行、沒有慢車道時不靠右側路邊行駛、夜間未開燈、行進間手持手機等，處駕駛人 300～600 元罰鍰。</li>
+      <li>道路交通安全規則第 122 條第 1 款：腳踏自行車不得附載坐人（合格幼童座椅、成年駕駛等例外，學生不會遇到）。媒體整理：自行車不得在人行道、騎樓騎乘（設有自行車道標示者除外），大型路口要兩段式左轉。</li>
+      <li>安全帽：一般腳踏自行車法規沒有強制配戴（電動自行車才強制），本教材仍要求學生戴。第 3 站的戴法（平戴蓋住額頭、繫帶在耳下、扣緊下巴帶約可放進一指）是常見的宣導做法，可依學校的單車教育再調整。</li>
+      <li>第 5 站連結四年級的「兩段式開車門」與三年級的「大型車內輪差」，可以請學生互相提醒。</li>
+    </ul>
+  </div></details>
+ </div>
+</section>
+
+<section class="k-sec alt" id="quiz">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">挑戰</span><h2>考考你</h2></div>
+  <div id="quizBox"></div>
+ </div>
+</section>
+
+<footer class="k-foot wrap">
+  <b>資料來源</b>
+  <ol>
+    <li>交通部、靖娟兒童安全文教基金會《國民小學交通安全教育課程架構》第二、三學習階段學習內容。https://www.lsps.hc.edu.tw/uploads/1769996354967cZzLnpqD.pdf</li>
+    <li>道路交通管理處罰條例（慢車違規行為與罰鍰）條文。https://www.laws.taipei.gov.tw/law/File/0000254316</li>
+    <li>輔仁大學〈各類自行車比較表〉：腳踏自行車未強制戴安全帽、不可載人、不得使用手機。https://www.soci.fju.edu.tw/upload/1101200764_1_ATTCH1.pdf</li>
+    <li>關鍵評論網〈自行車交通規則整理〉：不得騎人行道與騎樓、兩段式左轉、夜間開燈。https://www.thenewslens.com/article/254595</li>
+    <li>道路交通安全規則第 126 條（慢車不得爭先、爭道、並行競駛，遇行人穿越應暫停讓行）。https://www.laws.taipei.gov.tw/law/LawSearch/LawExport/FL012455?type=2</li>
+  </ol>
+</footer>
+
+<script src="../assets/kit.js"></script>
+<script src="../assets/fc.js"></script>
+<script>
+/* 第 1 站：零件 */
+(function(){
+  var P={
+    bell:['車鈴','提醒前面的行人和車子「我來了」。檢查：撥一下，聲音清楚。不要一直按來嚇人。'],
+    brake:['煞車把手','左右各一個，控制前輪和後輪。檢查：用力握緊，推車子時輪子要停得住。下坡時兩邊一起慢慢按。'],
+    light:['車前燈（白燈）','晚上或天色暗時照亮前方，也讓別人看見你。夜間騎車一定要開燈。'],
+    rear:['車尾紅燈、反光片','讓後面的車子看見你。檢查：沒有破掉、沒有被泥巴蓋住。'],
+    tire:['輪胎','用手捏捏看，要有足夠的氣；看看有沒有裂開或卡著尖石頭。'],
+    chain:['鏈條','把踩踏的力量傳到後輪。檢查：沒有鬆脫、生鏽；褲管要收好，以免捲進去。'],
+    pedal:['踏板與反光片','踏板旁邊的黃色反光片，晚上被車燈照到會發亮。檢查：踏板不鬆動。'],
+    seat:['座墊高度','坐在座墊上，腳尖要能碰到地面，緊急時才停得住。座墊要鎖緊不會轉動。']
+  };
+  var parts=[].slice.call(document.querySelectorAll('.part')), say=document.getElementById('pSay'), txt=document.getElementById('pText'), tally=document.getElementById('pTally'), seen={};
+  parts.forEach(function(g){
+    var x=P[g.dataset.k];
+    g.setAttribute('tabindex','0'); g.setAttribute('role','button'); g.setAttribute('aria-label',x[0]);
+    function show(){
+      parts.forEach(function(z){z.classList.remove('sel');}); g.classList.add('sel','seen'); seen[g.dataset.k]=1;
+      say.querySelector('.t').textContent=g.querySelector('text').textContent+'　'+x[0]; txt.textContent=x[1];
+      var n=Object.keys(seen).length; tally.textContent=(n===8?'全部看完了！':'')+'看過 '+n+' / 8';
+    }
+    g.addEventListener('click',show);
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});
+  });
+})();
+
+FC.pledge(document.getElementById('checkBox'),[
+  '輪胎：捏一捏有氣，沒有裂開。',
+  '煞車：握緊時，推車輪子停得住。',
+  '鏈條：沒有鬆脫、沒有卡住。',
+  '車鈴：撥一下聲音清楚。',
+  '燈和反光片：前燈會亮，紅色反光片乾淨。',
+  '座墊：腳尖碰得到地，鎖緊不會轉。',
+  '安全帽：戴好、扣好下巴帶。'
+]);
+
+KIT.order(document.getElementById('orderBox'),{
+  steps:[
+    {t:'選一頂大小合適的安全帽',d:'太大會晃，太小戴不進去。'},
+    {t:'平平的戴，蓋住額頭',d:'不要往後仰、露出額頭。'},
+    {t:'調整兩側帶子',d:'帶子在耳朵下方，不壓住耳朵。'},
+    {t:'扣好下巴帶',d:'聽到「喀」一聲才算扣好。'},
+    {t:'檢查鬆緊',d:'下巴帶大約可以放進一根手指，搖頭時帽子不會晃。'}
+  ],
+  hint:'依照正確順序，點下面的卡片。',
+  start:'要戴安全帽了，第一步是什麼？',
+  done:'排好了！選對大小、平戴、調帶子、扣下巴帶、檢查鬆緊。'
+});
+
+KIT.ox(document.getElementById('oxBox'),[
+  {s:'自行車是「慢車」，在路上要遵守交通規則。',a:true,e:'騎上馬路就是用路人，要看號誌、標誌和標線。'},
+  {s:'沒有自行車道或慢車道時，要靠右側路邊、順著車流騎。',a:true,e:'逆向騎車，對面的車來不及閃。'},
+  {s:'人行道比較安全，可以騎在人行道和騎樓上。',a:false,e:'人行道和騎樓是給行人走的，除非有標示可以騎自行車，否則要牽著走。'},
+  {s:'朋友沒有車，可以坐在後座讓我載。',a:false,e:'腳踏自行車不可以載人，容易失去平衡跌倒。'},
+  {s:'邊騎車邊用手機看地圖、傳訊息，只要騎慢一點就可以。',a:false,e:'行進間手持手機是違規，眼睛和手都會離開路面。要停到路邊再看。'},
+  {s:'晚上或天色暗時騎車，要打開車燈。',a:true,e:'開燈才看得到路，別人也才看得到你。'},
+  {s:'和朋友並排騎、比賽誰騎得快，很好玩也沒關係。',a:false,e:'法規禁止並行競駛，並排會占用車道，比快更容易摔車。'},
+  {s:'在大的路口要左轉，要兩段式左轉。',a:true,e:'先直行到對面路口停好，等號誌變了再往左邊前進。'}
+]);
+
+FC.reveal(document.getElementById('riskBox'),[
+  {q:'🚗 你靠右騎，前面路邊停著一排汽車，其中一台車裡有人。',a:'可能突然開車門。和停著的車保持一個車門以上的距離，注意車裡有沒有人、煞車燈有沒有亮，準備好煞車。'},
+  {q:'🚛 路口紅燈，你停在一台大貨車的右邊，它打了右轉方向燈。',a:'大車右轉時司機看不到右邊，後輪還會往內切。往後退，離大車遠一點，讓它先轉。'},
+  {q:'🌧️ 下雨了，路面濕濕的，前面是下坡。',a:'濕的路面比較滑、煞車距離變長。提早減速，兩邊煞車慢慢一起按，不要突然急煞。'},
+  {q:'🐕 巷口突然衝出一隻狗，旁邊還有小朋友在玩。',a:'巷口和轉角看不清楚，經過時要慢下來，必要時按車鈴提醒，隨時準備停車。'}
+],{btn:'看看可以怎麼做'});
+
+KIT.quiz(document.getElementById('quizBox'),[
+  {q:'晚上騎自行車，車尾的紅色反光片有什麼用？',o:['裝飾好看','讓後面的車子看見你','照亮前面的路'],a:1,e:'反光片被後方車燈照到會亮，讓別人看見你。'},
+  {q:'騎車前檢查煞車，怎麼做？',o:['握緊煞車推車，看輪子停不停得住','用腳踩地板','看看顏色'],a:0,e:'握緊煞車時推車，輪子要停得住。'},
+  {q:'下巴帶要扣多緊？',o:['不用扣','鬆鬆的掛著就好','大約可以放進一根手指'],a:2,e:'太鬆帽子會掉，太緊不舒服，一根手指剛好。'},
+  {q:'沒有自行車道時，要騎在哪裡？',o:['馬路中間','逆向靠左','靠右側路邊、順著車流'],a:2,e:'靠右、順向，才不會和車子正面相撞。'},
+  {q:'前面路邊停著一台車，裡面有人，你要怎麼做？',o:['貼著車子騎過去','保持距離、準備煞車，小心車門打開','按喇叭叫他不要動'],a:1,e:'車門可能突然打開，保持距離才來得及反應。'}
+]);
+</script>
+<script src="../assets/home-fab.js"></script>
+</body>
+</html>

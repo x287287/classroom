@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>安全乘車小高手</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/kit.css">
+<link rel="stylesheet" href="../assets/fc.css">
+<meta name="live-play" content="belt">
+<style>
+/* 交通安全・四年級：坐汽車的好習慣（翻翻卡）→ 安全帶繫對了嗎（看圖選）→ 兩段式開車門（排順序）→ 搭公車校車（分類）→ 挑戰 */
+.beltq .opts button{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.6rem}
+.beltq .opts svg{width:7.5rem;height:auto;max-width:100%}
+.beltq .k-quiz{grid-template-columns:1fr}
+.door{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem;align-items:start;margin-top:1rem}
+@media (max-width:760px){.door{grid-template-columns:1fr}}
+.door .fig{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:.5rem}
+.door svg{display:block;width:100%;height:auto}
+.dr{transform-box:view-box;transform-origin:208px 150px;transition:transform .8s}
+.door[data-s="1"] .dr{transform:rotate(-14deg)}
+.door[data-s="2"] .dr{transform:rotate(-55deg)}
+.bike{transition:transform 1.6s linear}
+.door .ctl .btn{min-height:3rem}
+</style>
+</head>
+<body class="ts">
+
+<header class="k-head">
+  <div class="wrap">
+    <div class="k-kicker">交通安全｜四年級・安全乘車</div>
+    <h1>安全乘車小高手</h1>
+    <p class="k-lede">坐爸爸媽媽的車、搭公車或校車，都要做個安全的小乘客：坐對位置、繫好安全帶、下車前先看後面。</p>
+    <nav class="k-nav" aria-label="章節">
+      <a href="#car"><span class="no">第 1 站</span><b>坐汽車的好習慣</b><span>翻翻卡</span></a>
+      <a href="#belt"><span class="no">第 2 站</span><b>安全帶繫對了嗎</b><span>看圖選一選</span></a>
+      <a href="#open"><span class="no">第 3 站</span><b>兩段式開車門</b><span>練習＋排順序</span></a>
+      <a href="#bus"><span class="no">第 4 站</span><b>搭公車、校車</b><span>分一分</span></a>
+    </nav>
+  </div>
+</header>
+
+<section class="k-sec" id="car">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 1 站</span><h2>坐汽車的好習慣</h2></div>
+  <p class="big">翻開卡片，看看安全小乘客要做到哪些事。</p>
+  <div id="flipBox"></div>
+ </div>
+</section>
+
+<section class="k-sec alt beltq" id="belt">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 2 站</span><h2>安全帶繫對了嗎？</h2></div>
+  <p class="big">安全帶要繫在<b>對的位置</b>，撞車時才保護得到身體。看圖，選出繫對的那一個。</p>
+  <div id="beltBox" style="margin-top:1rem"></div>
+ </div>
+</section>
+
+<section class="k-sec" id="open">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 3 站</span><h2>兩段式開車門</h2></div>
+  <p class="big">車門突然打開，後面騎機車、腳踏車的人可能撞上來。下車時要用「兩段式開門」。先在圖上試一次，再把步驟排好。</p>
+  <div class="door" id="door" data-s="0">
+   <div class="fig">
+    <svg viewBox="0 0 320 300" role="img" aria-label="從上面看，停在路邊的汽車和後方騎來的腳踏車">
+      <rect width="320" height="300" fill="#59605C"/>
+      <rect x="250" y="0" width="70" height="300" fill="#D9DED9"/><rect x="246" y="0" width="6" height="300" fill="#9AA39D"/>
+      <rect x="130" y="70" width="80" height="150" rx="18" fill="#3E7CB1"/>
+      <rect x="140" y="85" width="60" height="30" rx="6" fill="#BFD9EE"/>
+      <rect x="140" y="175" width="60" height="26" rx="6" fill="#BFD9EE"/>
+      <text x="170" y="150" font-size="13" text-anchor="middle" fill="#fff">右後座</text>
+      <g class="dr"><rect x="206" y="150" width="8" height="52" rx="3" fill="#1F4E78"/></g>
+      <g class="bike" id="bike"><circle cx="232" cy="258" r="7" fill="none" stroke="#FFE46B" stroke-width="3"/><circle cx="232" cy="286" r="7" fill="none" stroke="#FFE46B" stroke-width="3"/><rect x="229" y="258" width="6" height="28" fill="#FFE46B"/><circle cx="232" cy="270" r="7" fill="#F2C9A0"/></g>
+      <text x="285" y="150" font-size="14" text-anchor="middle" fill="#2B342F" writing-mode="tb">人行道</text>
+    </svg>
+   </div>
+   <div class="ctl">
+    <div class="say" id="dSay" aria-live="polite"><div class="t">練習</div><p id="dText">車子停在路邊了，你坐在右後座。後面有一台腳踏車騎過來。你要怎麼做？</p></div>
+    <div class="btnrow" id="dBtns">
+      <button class="btn" type="button" data-a="look">👀 回頭看後面</button>
+      <button class="btn" type="button" data-a="crack">① 門開一點點</button>
+      <button class="btn" type="button" data-a="open">② 打開下車</button>
+    </div>
+    <div class="btnrow"><button class="btn" type="button" id="dReset">重來</button></div>
+   </div>
+  </div>
+  <div id="orderBox" style="margin-top:1.2rem"></div>
+ </div>
+</section>
+
+<section class="k-sec alt" id="bus">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 4 站</span><h2>搭公車、校車</h2></div>
+  <p class="big">搭大眾運輸也有規矩。這些行為是「好乘客」，還是「危險」？</p>
+  <div id="sortBox" style="margin-top:1rem"></div>
+  <details class="teacher"><summary>老師補充資料（點開）</summary><div class="inner">
+    <ul>
+      <li>對應「國民小學交通安全教育課程架構」第二學習階段：Cb-II-1 了解公共交通工具的特性與安全搭乘方法；B-II-2 了解行人、自行車騎士，汽機車與大眾運輸工具乘客的責任；A-II-2 了解使用交通工具的潛在危險。</li>
+      <li>建議上課流程（約 40 分鐘）：第 1 站 6 分鐘；第 2 站 8 分鐘；第 3 站圖上練習＋排順序 10 分鐘（可以用教室的門和椅子實際演練一次）；第 4 站 8 分鐘；挑戰 6 分鐘。</li>
+      <li>坐後座：依「小型車附載幼童安全乘坐實施及宣導辦法」，4 歲以上至 12 歲以下（或體重 18～36 公斤）的兒童應坐後座並繫安全帶；駕駛未依規定讓兒童乘坐，依道路交通管理處罰條例第 31 條之 3 可處 1,500～3,000 元罰鍰。</li>
+      <li>增高座墊：汽車座椅與安全帶是依成人體型設計，身高不足的孩子坐上去，肩帶容易勒到脖子，可以使用增高座墊，讓肩帶經過肩膀中間、腰帶落在大腿上（不是肚子）。四年級學生身高差異大，請不要讓學生比身高，改說「如果安全帶勒到脖子，請家人幫你加座墊」。</li>
+      <li>開車門：道路交通安全規則第 112 條規定，車子停妥後才開門；乘客應從右側（靠路邊）開門，但單行道准許左側停車時從左側；要注意行人與其他車輛並讓他們先行，確認安全後再把門開到可以出入，迅速下車並關門。不當開關車門肇事，依道路交通管理處罰條例第 56 條之 1 處罰駕駛人（計程車司機已告知時處罰乘客）。</li>
+      <li>「兩段式開門」是交通安全宣導常用的做法：先開一小段、停下來再確認，第二段才完全打開。</li>
+      <li>學生家庭的交通方式不同（汽車、機車、步行、校車），請不要調查「誰家有車」；第 2、3 站的重點放在「坐任何人的車都要做到」。</li>
+    </ul>
+  </div></details>
+ </div>
+</section>
+
+<section class="k-sec" id="quiz">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">挑戰</span><h2>考考你</h2></div>
+  <div id="quizBox"></div>
+ </div>
+</section>
+
+<footer class="k-foot wrap">
+  <b>資料來源</b>
+  <ol>
+    <li>交通部、靖娟兒童安全文教基金會《國民小學交通安全教育課程架構》第二學習階段學習內容。https://www.lsps.hc.edu.tw/uploads/1769996354967cZzLnpqD.pdf</li>
+    <li>TVBS 車勁爆：小型車附載幼童安全乘坐實施及宣導辦法第 4 條、道交條例第 31 條之 3；身高不足可用增高墊避免安全帶勒脖。https://cars.tvbs.com.tw/car-news/65738</li>
+    <li>TVBS 車勁爆〈兒童安全座椅怎麼選〉：汽車座椅與安全帶以成人體型設計。https://cars.tvbs.com.tw/car-news/64349</li>
+    <li>衛生福利部〈正確使用汽車安全座椅〉：依年齡、體重選擇合適的座椅。https://mohw.gov.tw/cp-6654-77537-1.html</li>
+    <li>台灣事實查核中心〈網傳「交通新規定 乘客不得由左後門上下車」？〉：道路交通安全規則第 112、136 條，道交條例第 56 條之 1。https://tfc-taiwan.org.tw/?p=109326</li>
+  </ol>
+</footer>
+
+<script src="../assets/kit.js"></script>
+<script src="../assets/fc.js"></script>
+<script>
+FC.flips(document.getElementById('flipBox'),[
+  {em:'💺',t:'坐後座',back:'12 歲以下的小朋友，坐在後座比較安全。'},
+  {em:'🔒',t:'一上車就繫安全帶',back:'不管多近，就算只開一下下，也要繫好安全帶。'},
+  {em:'📏',t:'個子小，加增高座墊',back:'安全帶勒到脖子，表示你需要增高座墊，請家人幫忙。'},
+  {em:'🙅',t:'頭和手不伸出窗外',back:'旁邊的車子、路樹、電線桿，都可能打到伸出去的頭和手。'},
+  {em:'🔇',t:'不吵司機、不亂丟東西',back:'讓開車的人專心，車上的東西放好，緊急煞車時才不會飛起來。'},
+  {em:'🛑',t:'車停好才下車',back:'等車子完全停好、大人說可以，才從靠路邊的那一側下車。'}
+],{cols:3,hint:'點我翻面'});
+
+/* 第 2 站：安全帶圖 */
+function kid(sh,lap){
+  var s='<svg viewBox="0 0 120 130" aria-hidden="true"><rect x="22" y="10" width="76" height="112" rx="14" fill="#C9CFCB"/>'+
+    '<circle cx="60" cy="30" r="15" fill="#F2C9A0"/><rect x="38" y="46" width="44" height="46" rx="10" fill="#5B8DC9"/>'+
+    '<rect x="36" y="88" width="48" height="16" rx="6" fill="#2F4F6F"/><rect x="38" y="100" width="16" height="22" rx="5" fill="#2F4F6F"/><rect x="66" y="100" width="16" height="22" rx="5" fill="#2F4F6F"/>';
+  var c='#E0453A';
+  if(sh==='neck') s+='<path d="M64 43 L46 92" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+  if(sh==='mid') s+='<path d="M80 50 L46 90" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+  if(sh==='arm') s+='<path d="M86 66 L48 92" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+  if(lap==='belly') s+='<path d="M38 76 H82" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+  if(lap==='hip') s+='<path d="M36 96 H84" stroke="'+c+'" stroke-width="7" stroke-linecap="round"/>';
+  return s+'</svg>';
+}
+KIT.quiz(document.getElementById('beltBox'),[
+  {q:'肩帶（斜斜的那條）要經過哪裡？',o:[kid('neck','hip')+'勒到脖子',kid('mid','hip')+'經過肩膀中間和胸口',kid('arm','hip')+'夾在手臂下面'],a:1,e:'肩帶要經過肩膀中間和胸口。勒到脖子表示你需要增高座墊；夾在手臂下或放到背後，撞車時身體會往前飛。'},
+  {q:'腰帶（橫橫的那條）要放在哪裡？',o:[kid('mid','belly')+'壓在肚子上',kid('mid','hip')+'放在大腿上面'],a:1,e:'腰帶要低低的放在大腿上面（骨盆）。壓在肚子上，撞車時會傷到肚子裡的器官。'},
+  {q:'哪一個小朋友坐得最安全？',o:[kid('none','none')+'沒有繫安全帶',kid('neck','belly')+'安全帶勒脖子、壓肚子',kid('mid','hip')+'肩帶過肩膀，腰帶在大腿'],a:2,e:'肩帶過肩膀中間、腰帶在大腿上，背靠好椅背，才是正確的坐法。'}
+]);
+
+/* 第 3 站：開門練習 */
+(function(){
+  var d=document.getElementById('door'), bike=document.getElementById('bike'), say=document.getElementById('dSay'), txt=document.getElementById('dText');
+  var looked=false, gone=false, s=0, reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function msg(cls,t,p){say.className='say'+(cls?' '+cls:'');say.querySelector('.t').textContent=t;txt.textContent=p;}
+  [].forEach.call(document.querySelectorAll('#dBtns .btn'),function(b){
+    b.addEventListener('click',function(){
+      var a=b.dataset.a;
+      if(a==='look'){
+        looked=true;
+        if(!gone){
+          msg('good','看得好','後面有一台腳踏車正騎過來！先等它過去……');
+          bike.style.transition=reduce?'none':''; bike.style.transform='translateY(-420px)'; gone=true;
+          setTimeout(function(){msg('good','腳踏車過去了','再回頭看一次，沒有車了。現在可以開始第一段：把門打開一點點。');},reduce?0:1700);
+        } else msg('good','再看一次','後面沒有車了。');
+        return;
+      }
+      if(!looked||!gone){ msg('bad','危險！','你還沒回頭看，後面的腳踏車就在旁邊！車門突然打開，騎士會撞上車門。先回頭看後面。'); return; }
+      if(a==='crack'){ s=1; d.dataset.s=1; msg('good','第一段','門先打開一點點，停一下，再看一次後面。後面的人也會看到車門要開了。'); }
+      if(a==='open'){
+        if(s<1){ msg('bad','太快了','要先打開一點點（第一段），停一下確認安全，再完全打開。'); return; }
+        s=2; d.dataset.s=2; msg('good','第二段：完成！','確定安全，再把門打開到可以出去，快快下車、關好車門，走到人行道上。');
+      }
+    });
+  });
+  document.getElementById('dReset').addEventListener('click',function(){
+    looked=false; gone=false; s=0; d.dataset.s=0; bike.style.transition='none'; bike.style.transform='';
+    msg('','練習','車子停在路邊了，你坐在右後座。後面有一台腳踏車騎過來。你要怎麼做？');
+  });
+})();
+
+KIT.order(document.getElementById('orderBox'),{
+  steps:[
+    {t:'等車子停好',d:'車子完全停好、大人說可以，才準備下車。'},
+    {t:'從靠路邊的右側下車',d:'右邊靠人行道，不會開到車道上。'},
+    {t:'回頭看後面',d:'看後面有沒有機車、腳踏車或行人。'},
+    {t:'第一段：門開一點點',d:'先打開一小段，停一下，再確認一次。'},
+    {t:'第二段：打開、快快下車',d:'確定安全，打開到可以出去，下車後關好門。'}
+  ],
+  hint:'依照正確順序，點下面的卡片。',
+  start:'準備下車了，第一步要做什麼？',
+  done:'排好了！停好、靠右、回頭看、開一點、再打開。'
+});
+
+KIT.sort(document.getElementById('sortBox'),{
+  bins:[{id:'good',t:'好乘客',d:'安全又有禮貌'},{id:'bad',t:'危險的行為',d:'可能受傷或害別人受傷'}],
+  items:[
+    {t:'在站牌排隊等車',bin:'good',e:'依序排隊，不爭先恐後，也不站到馬路上。'},
+    {t:'車子停穩了才上下車',bin:'good',e:'車還在動就上下車，很容易跌倒或被夾。'},
+    {t:'站著時抓好扶手、吊環',bin:'good',e:'公車煞車時，抓好才不會跌倒。'},
+    {t:'下車後等車開走，再走斑馬線',bin:'good',e:'公車擋住你，等它開走、看清楚再過馬路。'},
+    {t:'在車上跑來跑去',bin:'bad',e:'一煞車就會跌倒、撞到別人。'},
+    {t:'把頭和手伸出車窗',bin:'bad',e:'旁邊的車子、路樹會打到你。'},
+    {t:'車還沒停好就衝向車門',bin:'bad',e:'要等車子停穩、門打開再下車。'},
+    {t:'下車後從車頭前面跑過馬路',bin:'bad',e:'車頭前面是司機的死角，旁邊的車也看不到你。'}
+  ],
+  hint:'先點一張卡片，再點它屬於哪一邊。',
+  start:'選一張卡片：這是好乘客嗎？',
+  done:'分好了！排隊、停穩、抓好、等車開走再過馬路。'
+});
+
+KIT.quiz(document.getElementById('quizBox'),[
+  {q:'12 歲以下的小朋友坐汽車，坐哪裡比較安全？',o:['前座','後座','站著'],a:1,e:'12 歲以下的兒童應該坐後座，並繫好安全帶。'},
+  {q:'安全帶勒到脖子，代表什麼？',o:['你需要增高座墊','沒關係，繼續坐','把肩帶放到背後'],a:0,e:'請家人幫你加增高座墊，讓肩帶經過肩膀中間。'},
+  {q:'下車前要先做什麼？',o:['直接打開車門','回頭看後面有沒有機車、腳踏車','把頭伸出窗外看'],a:1,e:'先回頭看，確定後面沒有車，再兩段式開門。'},
+  {q:'「兩段式開門」的第一段是什麼？',o:['一次全部打開','先打開一點點，停一下再確認','從左邊開門'],a:1,e:'先開一小段，確認安全，第二段再打開下車。'},
+  {q:'下公車以後，要怎麼過馬路？',o:['從公車前面跑過去','等公車開走，看清楚再走斑馬線','從公車後面鑽過去'],a:1,e:'公車會擋住你，等它開走再過。'}
+]);
+</script>
+<script src="../assets/home-fab.js"></script>
+</body>
+</html>
