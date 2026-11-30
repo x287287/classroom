@@ -208,12 +208,12 @@ html.k-in .k-sec .wrap{padding-inline:max(16px,5.4rem)}
 .k-foot li{overflow-wrap:anywhere} /* 長網址在手機上換行（2026-11-27） */
 
 /* 情境插圖（交通安全；圖片在 files/<主題>/，4:3） */
-.k-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin:1rem 0}
+.k-pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),17rem));justify-content:center;gap:1rem;margin:1rem 0}
 .k-pic{margin:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
 .k-pic img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--sunk)}
-.k-pic figcaption{padding:.6rem 1rem;font-weight:700;line-height:1.5;font-size:1.05rem}
+.k-pic figcaption{padding:.5rem .8rem;font-weight:700;line-height:1.45;font-size:1rem}
 .k-pic.ok figcaption{background:var(--good-soft)}
 .k-pic.bad figcaption{background:var(--bad-soft)}
 .k-pic.ok figcaption::before{content:"✅ "}
 .k-pic.bad figcaption::before{content:"⚠️ "}
-.k-pics.one{grid-template-columns:minmax(0,40rem)}
+.k-pics.one{grid-template-columns:minmax(0,19rem)}
