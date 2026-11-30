@@ -24,6 +24,8 @@ async function precache() {
     for (const m of html.matchAll(/slides\.html\?d=([\w-]+\/[\w-]+)&n=(\d+)/g)) {
       for (let i = 1; i <= +m[2]; i++) { const p = String(i).padStart(2, "0"); lessons.push(`files/${m[1]}/${p}.webp`, `files/${m[1]}/t${p}.webp`); }
     }
+    /* 交通安全教材的情境插圖（Canva 生成） */
+    lessons = lessons.concat(["g1-arcade", "g1-between", "g1-guard", "g1-raincoat", "g2-cross", "g2-stop", "g3-blind", "g3-busstop", "g3-turn", "g4-belt", "g4-bus", "g5-check", "g5-helmet", "g5-night", "g6-accident", "g6-jaywalk", "g6-rain", "g6-wave"].map(n => `files/traffic/${n}.webp`));
   } catch (e) {}
   try {
     const fcss = await (await fetch("assets/fonts.css", { cache: "no-cache" })).text();
