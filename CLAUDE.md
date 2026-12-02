@@ -50,3 +50,4 @@
 - 顏色對比：文字與背景至少 4.5:1（kit.css 的 `--good`、`--warn`、`--bad`、單元主色都已調整過，直接用變數即可）。
 - 觸控優先：按鈕至少約 44px 高，不依賴滑鼠懸停；不使用 alert／confirm。
 - 遊戲（包括以後新做的）結束或過一關時一律呼叫 `STATS.send(...)` 回傳作答統計（格式見 `assets/stats.js` 檔頭，`items` 每題要有 `q`、`ok`），並在老師說明寫一句「學生用 QR 掃描、選座號後，結果會傳到老師後台」。新遊戲代號請順便加到 `teacher.html` 的 `GNAME`。只給大螢幕用的遊戲頁加 `<meta name="live" content="screen">`。
+- 健康課第二、三單元情境插圖（2026-12-02）：54 張用 Canva AI 生成（參考圖同交通安全「走騎樓」MAHcWv1-EiE 的畫風，台灣場景、圖上無文字），Canva 設計「健康課第二、三單元教材插圖」（DAHcihFkOeY，第 3～56 頁每頁一張，頁名就是檔名；第 1、2 頁是沒用到的草稿），轉成 1200×900 WebP 放在 `files/health/`（`sw.js` precache 有列出），每站開頭一張 `.k-pics.one`。alcohol.html、betel.html 沒有載入 kit.css，頁內另外補了一段 `.k-pic` 樣式。遊戲類教材與兩份動畫簡報（smoke-devil、tobacco-types）沒有加圖。Canva 會擋下「有人在抽菸／喝酒／遞酒給孩子」的畫面，提示詞要避開吸菸、喝酒的動作本身。u2-1b-co、ep-meet 兩張已左右翻轉，讓駕駛座在左、車輛靠右。
