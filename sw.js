@@ -28,6 +28,8 @@ async function precache() {
     lessons = lessons.concat(["g1-arcade", "g1-between", "g1-guard", "g1-raincoat", "g2-cross", "g2-stop", "g3-blind", "g3-busstop", "g3-turn", "g4-belt", "g4-bus", "g5-check", "g5-helmet", "g5-night", "g6-accident", "g6-jaywalk", "g6-rain", "g6-wave"].map(n => `files/traffic/${n}.webp`));
     /* 健康課第二、三單元的情境插圖（Canva 生成，2026-12-02） */
     lessons = lessons.concat(["u2-1b-match", "u2-1b-co", "u2-1b-nic", "u2-1c-free", "u2-1c-money", "u2-1c-help", "u2-1d-place", "u2-1d-ecig", "u2-1d-tell", "u2-2a-brake", "u2-2a-key", "u2-2a-taxi", "al-flush", "al-drunk", "al-addict", "bt-chew", "bt-tree", "bt-slope", "oc-mirror", "oc-check", "ds-think", "rf-park", "rf-pose", "hp-sign", "hp-home", "br-rehab", "br-garment", "br-friend", "bd-skin", "bh-pack", "bh-little", "fa-cool", "fa-myth", "fa-send", "ps-over", "ps-tied", "ps-good", "ft-camp", "ft-lid", "ft-away", "fe-alarm", "fe-ext", "ep-draw", "ep-meet", "ps-exit", "ps-look", "ps-block", "c119-call", "sr-stair", "er-touch", "er-close", "dc-drill", "sd-roll", "sd-low"].map(n => `files/health/${n}.webp`));
+    /* 友善校園、性別平等自製教材的情境插圖（Canva 生成，2026-12-02） */
+    lessons = lessons.concat(["bs-bubble", "bs-tell", "bs-trust", "os-chat", "os-stop", "os-help", "sn-joke", "sn-no", "sn-ask", "sn-help", "om-rate", "om-real", "om-think", "gc-color", "gc-toys", "gc-jobs", "gh-all", "gh-tired", "gh-me", "mw-hurt", "mw-kind", "mw-stand", "md-watch", "md-remake", "md-princess", "pb-change", "pb-respect", "pb-ask", "hr-react", "hr-help"].map(n => `files/scenes/${n}.webp`));
   } catch (e) {}
   try {
     const fcss = await (await fetch("assets/fonts.css", { cache: "no-cache" })).text();
