@@ -41,6 +41,7 @@
 
   function match(el, cfg) {
     function build() {
+      var tk = KIT.track(el, "配對", cfg.pairs.length);
       el.innerHTML = "";
       var g = h("div", "match"), L = h("div", "col k"), R = h("div", "col v");
       g.appendChild(L); g.appendChild(R); el.appendChild(g);
@@ -61,7 +62,8 @@
       function check() {
         var k = pick.k, v = pick.v; pick = { k: null, v: null };
         k.setAttribute("aria-pressed", "false"); v.setAttribute("aria-pressed", "false");
-        var p = cfg.pairs[+k.dataset.i];
+        var p = cfg.pairs[+k.dataset.i], hit = k.dataset.i === v.dataset.i;
+        tk.hit(+k.dataset.i, "「" + p.k + "」要配哪一個？", hit, cfg.pairs[+v.dataset.i].v, p.v, hit);
         if (k.dataset.i === v.dataset.i) {
           left--;
           [k, v].forEach(function (b) { b.classList.add("done"); b.querySelector(".tick").textContent = "✓"; });

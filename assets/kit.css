@@ -217,3 +217,30 @@ html.k-in .k-sec .wrap{padding-inline:max(16px,5.4rem)}
 .k-pic.ok figcaption::before{content:"✅ "}
 .k-pic.bad figcaption::before{content:"⚠️ "}
 .k-pics.one{grid-template-columns:minmax(0,19rem)}
+
+/* 太長的站分段（kit.js 的 parts，元素加 data-part="段名"） */
+.k-parts{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 1.1rem}
+.k-parts button{appearance:none;display:inline-flex;align-items:center;gap:.5rem;min-height:2.9rem;padding:.3rem 1.1rem .3rem .4rem;border:2px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent);font-family:var(--font-display);font-size:1.05rem;cursor:pointer}
+.k-parts button span{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--accent-soft);font-weight:700}
+.k-parts button[aria-current]{background:var(--accent);color:var(--accent-ink)}
+.k-parts button[aria-current] span{background:var(--accent-ink);color:var(--accent)}
+.k-off{display:none!important}
+@media print{.k-parts{display:none!important}.k-off{display:revert!important}}
+
+/* 情境插圖不佔上下空間：大螢幕放在右邊一欄，平板改成橫的一小條（html.k-wide 由 kit.js 加上） */
+@media (min-width:1500px){
+  html.k-in.k-wide .k-sec>.wrap:has(>.k-pics.few){max-width:calc(1200px + 18.6rem);display:grid;grid-template-columns:minmax(0,1fr) 17rem;column-gap:1.6rem;align-content:start}
+  html.k-in.k-wide .k-sec>.wrap:has(>.k-pics.few)>*{grid-column:1;min-width:0}
+  html.k-in.k-wide .k-sec>.wrap:has(>.k-pics.few)>.k-sec-head{grid-column:1/-1}
+  html.k-in.k-wide .k-sec>.wrap>.k-pics.few{grid-column:2;grid-row:2/span 40;align-self:start;position:sticky;top:4.6rem;margin:0;grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:700px) and (max-width:1499px){
+  html.k-in.k-wide .k-sec>.wrap>.k-pics.one{grid-template-columns:minmax(0,34rem);justify-content:start;margin:.4rem 0 .9rem}
+  html.k-in.k-wide .k-sec>.wrap>.k-pics.one .k-pic{display:grid;grid-template-columns:11rem minmax(0,1fr);align-items:stretch}
+  html.k-in.k-wide .k-sec>.wrap>.k-pics.one figcaption{display:flex;align-items:center;gap:.3rem;padding:.5rem 1rem}
+}
+/* 大螢幕的測驗排成兩欄，不用一直往下捲 */
+@media (min-width:1500px){
+  html.k-in.k-wide .k-quiz:has(.k-ox){grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+  html.k-in.k-wide .k-sec>.wrap:has(>div>.k-quiz):not(:has(>.k-pics)){max-width:1500px}
+}

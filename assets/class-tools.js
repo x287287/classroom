@@ -921,13 +921,15 @@
   }
   /* 教材分站換頁（assets/kit.js 發出 kit-page）：畫筆筆跡依每一站分開保存，換站時換成那一站的筆跡 */
   var penByPage = {}, penPage = "";
-  window.addEventListener("kit-page", function (e) {
-    var id = (e.detail && e.detail.id) || "";
+  function penGo(e) {
+    var id = (e.detail && e.detail.id) || ""; if (e.detail && e.detail.part) id += "/" + e.detail.part; /* 同一站的不同段也分開 */
+    if (id === penPage) return;
     penByPage[penPage] = penS.strokes;
     penPage = id;
     penS.strokes = penByPage[id] || [];
     penS.redraw(); penBar.render();
-  });
+  }
+  window.addEventListener("kit-page", penGo); window.addEventListener("kit-part", penGo);
 
   /* 回饋分頁：第一次打開時才載入 assets/feedback.js；登入狀態改變時重畫 */
   var fbLoading = false;

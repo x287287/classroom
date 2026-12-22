@@ -144,3 +144,19 @@ header.top h1{font:400 clamp(1.6rem,3vw,2.3rem)/1.2 var(--display);margin:0;flex
 .show .sh-foot{flex-wrap:wrap;align-items:center}
 .sh-fire{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .show .sh-fire .b[aria-pressed="true"]{background:#F0502A;border-color:#fff}
+
+/* 前後比較 */
+.cmp{margin-bottom:14px}.cmp h3{margin:0 0 8px}
+.cmp-avg{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:17px;margin-bottom:8px}
+.cmp-avg b{font-size:26px}
+.cmp .up{color:var(--leaf)}.cmp .down{color:var(--accent)}
+
+/* 學期末封存 */
+.arc{margin-bottom:14px;display:grid;gap:12px;justify-items:start}
+.arc h3{margin:0;font-size:20px}
+.arc p{margin:0}
+.arc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.arc .lab{font-weight:700;min-width:3em}
+.arc[aria-disabled="true"]{opacity:.65}
+.arc .del.armed{background:#B3261E;border-color:#B3261E;color:#fff}
+.arc button:disabled{opacity:.5;cursor:default}

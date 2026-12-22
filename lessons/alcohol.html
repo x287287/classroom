@@ -505,6 +505,7 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
   </div>
 </footer>
 
+<script src="../assets/kit.js"></script>
 <script>
 (function(){
   /* ---------- tabs / routing ---------- */
@@ -675,6 +676,7 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
     document.getElementById("scoreSmall").textContent = n === Q.length ? "全部完成！答對題數" : "答對題數";
   }
   function buildQuiz(){
+    var tk = KIT.track(grid, "是非題", Q.length); /* 作答紀錄（kit.js） */
     grid.innerHTML = ""; answered = {};
     Q.forEach(function(q, idx){
       var card = document.createElement("div"); card.className = "qc";
@@ -687,6 +689,7 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
           if(idx in answered) return;
           var pick = btn.dataset.v === "1", ok = pick === q.a;
           answered[idx] = ok;
+          tk.hit(idx, q.s, ok, pick ? "O" : "X", q.a ? "O" : "X", true);
           card.querySelectorAll(".ox button").forEach(function(b2){
             var isAns = (b2.dataset.v === "1") === q.a;
             if(isAns) b2.classList.add("right");

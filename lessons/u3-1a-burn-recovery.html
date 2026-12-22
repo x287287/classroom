@@ -7,9 +7,9 @@
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/kit.css">
 <style>
-/* 復原之路：一條橫向的旅程線，每一站是一個圓點；窄螢幕改成直向 */
-.road{display:flex;gap:.4rem;overflow-x:auto;padding:.4rem .2rem 1rem;scroll-snap-type:x mandatory}
-.road button{appearance:none;flex:0 0 auto;scroll-snap-align:start;min-width:8.2rem;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:.6rem .7rem;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left}
+/* 復原之路：每個階段一張卡片，全部看得到；放不下就換行 */
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.2rem,1fr));gap:.5rem;padding:.4rem .2rem 1rem}
+.road button{appearance:none;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:.6rem .7rem;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left}
 .road button .n{font-size:.75rem;color:var(--muted);font-weight:700}
 .road button b{font-family:var(--font-display);font-weight:400;font-size:1.08rem;line-height:1.3}
 .road button .when{font-size:.78rem;color:var(--accent)}
@@ -60,8 +60,8 @@
  <div class="wrap">
   <div class="k-sec-head"><span class="no">第 1 站</span><h2>燙傷好了，還沒結束</h2></div>
   <div class="k-pics one"><figure class="k-pic"><img src="../files/health/br-rehab.webp" alt="醫院復健室，一個手臂穿著膚色壓力衣的小學生在治療師陪伴下練習伸展手臂" loading="lazy" width="1200" height="900"><figcaption>燙傷好了以後，還要做很久的復健</figcaption></figure></div>
-  <p class="big" style="max-width:44em">嚴重的燙傷，傷口癒合只是第一步。接下來的一兩年，身體還要對抗<b>會一直長大的疤痕</b>。點下面每一站，看看燙傷的人要經歷什麼。</p>
-  <div class="road" id="road" role="group" aria-label="復原的每一站"></div>
+  <p class="big" style="max-width:44em">嚴重的燙傷，傷口癒合只是第一步。接下來的一兩年，身體還要對抗<b>會一直長大的疤痕</b>。點下面每個階段，看看燙傷的人要經歷什麼。</p>
+  <div class="road" id="road" role="group" aria-label="復原的每個階段"></div>
   <div class="panel stage-card" id="stage" aria-live="polite"></div>
   <div class="think"><b>想一想</b><p>如果你每天都要花一個多小時穿脫壓力衣、擦乳液，還不能跟大家一樣穿短袖，你的心情會怎麼樣？</p></div>
  </div>
@@ -71,7 +71,7 @@
 <section class="k-sec alt" id="garment">
  <div class="wrap">
   <div class="k-sec-head"><span class="no">第 2 站</span><h2>疤痕是怎麼長出來的？</h2></div>
-  <div class="panel grow">
+  <div data-part="疤痕怎麼長" class="panel grow">
     <svg class="skin" id="skin" viewBox="0 0 800 610" role="img" aria-label="皮膚切面圖，左邊沒有穿壓力衣，右邊有穿壓力衣"></svg>
     <div class="side">
       <div class="side" id="guess">
@@ -88,7 +88,7 @@
       </div>
     </div>
   </div>
-  <h3 style="font-size:1.6rem;margin-top:2rem">壓力衣為什麼要一直穿？</h3>
+  <h3 data-part="壓力衣" style="font-size:1.6rem;margin-top:2rem">壓力衣為什麼要一直穿？</h3>
   <div class="two" style="grid-template-columns:minmax(0,19rem) minmax(0,1fr);align-items:center" id="why">
     <div class="k-pics one"><figure class="k-pic"><img src="../files/health/br-garment.webp" alt="家裡的臥室，媽媽溫柔地幫小學生把膚色的壓力袖套穿到手臂上" loading="lazy" width="1200" height="900"><figcaption>壓力衣每天穿，幫助疤痕慢慢變平</figcaption></figure></div>
     <p class="big">壓力衣是很緊、有彈性的衣服，一直壓住疤痕，讓它長得比較<b>平、軟</b>。所以要<b>幾乎整天都穿著</b>，就算天氣熱也不能隨便脫掉。</p>
@@ -107,8 +107,8 @@
   <div class="k-sec-head"><span class="no">第 3 站</span><h2>當同學身上有疤痕</h2></div>
   <div class="k-pics one"><figure class="k-pic ok"><img src="../files/health/br-friend.webp" alt="下課時的教室，幾個四年級同學笑著邀請一位手臂穿著膚色壓力衣的同學一起玩桌遊" loading="lazy" width="1200" height="900"><figcaption>下課邀同學一起玩，不取笑別人的疤痕</figcaption></figure></div>
   <p class="big" style="max-width:44em">有燙傷疤痕的人最常遇到的困擾，不是痛，而是<b>別人的眼光</b>。有傷友說，剛出院時大家一直盯著他看，讓他忍不住想：「我很奇怪嗎？」下面這些反應，哪些讓人溫暖，哪些會讓人難過？</p>
-  <div id="sortBox" class="panel" style="margin-top:1rem"></div>
-  <div class="cards">
+  <div data-part="分一分" id="sortBox" class="panel" style="margin-top:1rem"></div>
+  <div data-part="可以怎麼做" class="cards">
     <div class="card good"><h3>臉部平權</h3><p>每個人的長相都不一樣，有疤痕、有胎記都一樣值得被尊重。不因為外表取笑或排擠別人，這就是「臉部平權」。</p></div>
     <div class="card"><h3>想問的時候</h3><p>好奇是正常的。可以先打招呼、交朋友，等熟一點再禮貌地問：「可以跟我說說嗎？」對方不想說，也要尊重。</p></div>
     <div class="card"><h3>可以怎麼幫忙</h3><p>天氣熱時體諒他不能脫壓力衣；體育課或戶外活動時，可以陪他到陰涼的地方休息。</p></div>
@@ -174,15 +174,15 @@ function pic(k){
 var road=document.getElementById('road'), stageEl=document.getElementById('stage');
 stages.forEach(function(s,i){
   var b=document.createElement('button');b.type='button';
-  b.innerHTML='<span class="n">第 '+(i+1)+' 站</span><b>'+s.t+'</b><span class="when">'+s.w+'</span>';
+  b.innerHTML='<span class="n">階段 '+(i+1)+'</span><b>'+s.t+'</b><span class="when">'+s.w+'</span>';
   b.addEventListener('click',function(){show(i)});
   road.appendChild(b);
 });
 function show(i){
   var s=stages[i];
   road.querySelectorAll('button').forEach(function(b,k){b.setAttribute('aria-pressed',k===i?'true':'false')});
-  stageEl.innerHTML=pic(s.pic)+'<div><div class="muted" style="font-size:.85rem">第 '+(i+1)+' 站・'+s.w+'</div><h3>'+s.t+'</h3><p class="big">'+s.d+'</p><p class="feel"><b>他可能的感受：</b>'+s.f+'</p>'+
-    '<div class="btnrow" style="margin-top:.8rem">'+(i>0?'<button class="btn" type="button" data-go="'+(i-1)+'">← 上一站</button>':'')+(i<stages.length-1?'<button class="btn fill" type="button" data-go="'+(i+1)+'">下一站 →</button>':'')+'</div></div>';
+  stageEl.innerHTML=pic(s.pic)+'<div><div class="muted" style="font-size:.85rem">階段 '+(i+1)+'・'+s.w+'</div><h3>'+s.t+'</h3><p class="big">'+s.d+'</p><p class="feel"><b>他可能的感受：</b>'+s.f+'</p>'+
+    '<div class="btnrow" style="margin-top:.8rem">'+(i>0?'<button class="btn" type="button" data-go="'+(i-1)+'">← 上一階段</button>':'')+(i<stages.length-1?'<button class="btn fill" type="button" data-go="'+(i+1)+'">下一階段 →</button>':'')+'</div></div>';
   stageEl.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){show(+b.dataset.go)})});
 }
 show(0);

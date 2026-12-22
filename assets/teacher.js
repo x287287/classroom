@@ -207,12 +207,19 @@ gate();
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function J(r){if(!r.ok)return r.text().then(function(t){var e=new Error(t||('HTTP '+r.status));e.status=r.status;throw e});return r.text().then(function(t){return t?JSON.parse(t):null})}
-var F={cls:'*',game:'',days:7,view:'stu'}, ROWS=[], CL=[], open={}, inited=false;
+var F={cls:'*',kind:'',game:'',days:7,view:'stu'}, ROWS=[], CL=[], open={}, inited=false;
 var GNAME={'u2-solo':'趕走三惡魔：個人挑戰','u2-raid':'全班共戰：打倒大魔王','u2-demons':'趕走三惡魔（兩隊對戰）','u3-pig':'小豬消防隊','u3-raid':'全班共戰：打倒火災大魔王','u3-demons':'趕走火災三怪（兩隊對戰）','u2-team':'全班共戰：分隊競賽（第二單元）','u3-team':'全班共戰：分隊競賽（第三單元）','u2-story':'情境闖關（第二單元）','u3-story':'情境闖關（第三單元）','fc-low-story':'友善校園情境挑戰（低年級）','fc-mid-story':'友善校園情境挑戰（中年級）','fc-high-story':'友善校園情境挑戰（高年級）','ge-low-story':'性別平等情境挑戰（低年級）','ge-mid-story':'性別平等情境挑戰（中年級）','ge-high-story':'性別平等情境挑戰（高年級）'};
 function pct(a,b){return b?Math.round(a/b*100):0}
 function bar(p){return '<span class="bar'+(p<70?' low':'')+'"><i style="width:'+p+'%"></i></span><span class="'+(p<70?'pct-low':'')+'">'+p+'%</span>'}
 function when(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-function gname(r){return GNAME[r.game]||r.title||r.game}
+/* 教材裡的小測驗、是非題、分類、排順序、配對（assets/kit.js 的 KIT.track）：遊戲代號是 q-教材檔名，data.lesson 是教材名稱 */
+function isQuiz(r){return /^q-/.test(r.game)}
+function gname(r){return isQuiz(r)?'📝 '+((r.data||{}).lesson||r.title||r.game):GNAME[r.game]||r.title||r.game}
+function actKey(r){return r.game+'|'+((r.data||{}).act||'')}
+/* 小測驗做到一半會先傳一次、做完再傳一次（同一個 session）：只留最後那一筆 */
+function dedupe(L){var seen={};return L.filter(function(r){if(!isQuiz(r)||!r.session)return true;var k=r.game+'|'+r.session+'|'+r.seat;if(seen[k])return false;return seen[k]=true})}
+/* 同一個小測驗重做好幾次時，只算第一次（重做時已經看過答案）；L 由新到舊 */
+function firstTry(L){var seen={};return L.slice().reverse().filter(function(r){if(!isQuiz(r))return true;var k=actKey(r)+'|'+r.class_name+'|'+r.seat;if(seen[k])return false;return seen[k]=true}).reverse()}
 
 /* 頁面分頁 */
 [].forEach.call(document.querySelectorAll('.ptabs [data-p]'),function(b){b.addEventListener('click',function(){
@@ -269,23 +276,34 @@ function drawFilters(){
   [[1,'今天'],[7,'7 天'],[30,'30 天'],[0,'全部']].forEach(function(x){
     var b=document.createElement('button');b.className='b sm';b.type='button';b.textContent=x[1];b.setAttribute('aria-pressed',String(F.days===x[0]));
     b.addEventListener('click',function(){F.days=x[0];drawFilters();load();});db.appendChild(b);});
+  var kb=$('gsKind');kb.innerHTML='';
+  [['','全部'],['game','🎮 遊戲'],['quiz','📝 教材小測驗']].forEach(function(x){
+    var b=document.createElement('button');b.className='b sm';b.type='button';b.textContent=x[1];b.setAttribute('aria-pressed',String(F.kind===x[0]));
+    b.addEventListener('click',function(){F.kind=x[0];F.game='';open={};drawFilters();drawGames();draw();});kb.appendChild(b);});
+}
+/* 資料庫一次最多給 1000 筆：分批讀，最多 10000 筆 */
+function loadAll(q){
+  var out=[];
+  return (function next(){return CLS.api(q+'&limit=1000&offset='+out.length).then(J).then(function(r){out=out.concat(r||[]);return r&&r.length===1000&&out.length<10000?next():out})})();
 }
 function load(){
   if(!CL.length)loadCls();
-  var q='rest/v1/game_results?select=id,game,title,class_name,seat,session,data,created_at&order=created_at.desc&limit=3000';
+  var q='rest/v1/game_results?select=id,game,title,class_name,seat,session,data,created_at&order=created_at.desc,id.desc';
   if(F.days){var d=new Date();if(F.days===1)d.setHours(0,0,0,0);else d=new Date(Date.now()-F.days*864e5);q+='&created_at=gte.'+encodeURIComponent(d.toISOString());}
   $('gsBody').innerHTML='<p class="counts">讀取中…</p>';
-  return CLS.api(q).then(J).then(function(r){ROWS=r||[];drawFilters();drawGames();draw();}).catch(function(e){$('gsBody').innerHTML='<div class="card msg err">讀取失敗（'+esc(e.status||'')+'），請重新整理或重新登入。</div>';});
+  return loadAll(q).then(function(r){ROWS=dedupe(r);drawFilters();drawGames();draw();}).catch(function(e){$('gsBody').innerHTML='<div class="card msg err">讀取失敗（'+esc(e.status||'')+'），請重新整理或重新登入。</div>';});
 }
 function drawGames(){
-  var seen={},opts=[['','全部遊戲']];ROWS.forEach(function(r){if(!seen[r.game]){seen[r.game]=1;opts.push([r.game,gname(r)])}});
+  var seen={},opts=[['','全部']];ROWS.filter(kindOk).forEach(function(r){if(!seen[r.game]){seen[r.game]=1;opts.push([r.game,gname(r)])}});
   if(F.game&&!seen[F.game])opts.push([F.game,GNAME[F.game]||F.game]);
   $('gsGame').innerHTML=opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(o[0]===F.game?' selected':'')+'>'+esc(o[1])+'</option>'}).join('');
 }
 $('gsGame').addEventListener('change',function(e){F.game=e.target.value;open={};draw();});
 $('gsReload').addEventListener('click',load);
 [].forEach.call(document.querySelectorAll('#gsView [data-v]'),function(b){b.addEventListener('click',function(){F.view=b.dataset.v;[].forEach.call(document.querySelectorAll('#gsView [data-v]'),function(x){x.setAttribute('aria-pressed',String(x===b))});draw();})});
+function kindOk(r){return !F.kind||(F.kind==='quiz')===isQuiz(r)}
 function rows(){return ROWS.filter(function(r){
+  if(!kindOk(r))return false;
   if(F.game&&r.game!==F.game)return false;
   if(F.cls==='-')return !r.class_name; if(F.cls!=='*')return r.class_name===F.cls; return true;})}
 function who(r){return r.seat?(r.class_name?r.class_name+' ':'')+r.seat+' 號':(r.class_name?r.class_name+' ':'')+'大螢幕'}
@@ -295,10 +313,10 @@ function extra(r){var d=r.data||{},t=[];if(d.stars!=null)t.push('★'.repeat(d.s
   if(d.score)t.push((d.teams||['紅隊','藍隊'])[0]+' '+d.score[0]+'：'+d.score[1]+' '+(d.teams||['',''])[1]);return t.join('・')}
 function draw(){
   var L=rows(),sumR=0,sumT=0,stus={};
-  L.forEach(function(r){var d=r.data||{};sumR+=+d.right||0;sumT+=+d.total||0;if(r.seat)stus[(r.class_name||'')+'#'+r.seat]=1;});
+  firstTry(L).forEach(function(r){var d=r.data||{};sumR+=+d.right||0;sumT+=+d.total||0;if(r.seat)stus[(r.class_name||'')+'#'+r.seat]=1;});
   $('gsSum').innerHTML='<div><b>'+L.length+'</b><span>筆紀錄</span></div><div><b>'+Object.keys(stus).length+'</b><span>位學生</span></div><div><b>'+sumT+'</b><span>題作答</span></div><div><b>'+pct(sumR,sumT)+'%</b><span>第一次就答對</span></div>';
-  if(!L.length){$('gsBody').innerHTML='<div class="card empty">這個範圍還沒有紀錄。請學生用 QR Code 打開遊戲、選好座號後開始玩。</div>';return;}
-  ({stu:drawStu,wrong:drawWrong,q:drawQ,log:drawLog,end:drawEnd})[F.view](L);
+  if(!L.length){$('gsBody').innerHTML='<div class="card empty">這個範圍還沒有紀錄。請學生用 QR Code 打開教材或遊戲、選好座號後開始作答。</div>';return;}
+  ({stu:drawStu,wrong:drawWrong,q:drawQ,log:drawLog,end:drawEnd,cmp:drawCmp})[F.view](L);
 }
 function wrongList(rs,n){var m={};rs.forEach(function(r){((r.data||{}).items||[]).forEach(function(it){if(it&&it.q&&!it.ok){m[it.q]=(m[it.q]||0)+1}})});
   return Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,n).map(function(q){return {q:q,n:m[q]}})}
@@ -306,11 +324,11 @@ function wrongList(rs,n){var m={};rs.forEach(function(r){((r.data||{}).items||[]
 var HELP_T=(function(){try{var v=+localStorage.getItem('gsHelp');return [50,60,70].indexOf(v)>=0?v:60}catch(e){return 60}})();
 function helpList(by){
   var out=[];
-  Object.keys(by).forEach(function(k){var g=by[k],rs=g.rs.filter(function(r){return !/-story$/.test(r.game)}),R=0,T=0;
+  Object.keys(by).forEach(function(k){var g=by[k],rs=firstTry(g.rs.filter(function(r){return !/-story$/.test(r.game)})),R=0,T=0;
     rs.forEach(function(r){R+=+(r.data||{}).right||0;T+=+(r.data||{}).total||0});
     if(T<10)return;var p=Math.round(R*100/T),why=[];
     if(p<HELP_T)why.push('第一次就答對只有 '+p+'%');
-    var last=rs[0],ld=last&&last.data||{};
+    var last=g.rs.filter(function(r){return !/-story$/.test(r.game)})[0],ld=last&&last.data||{};
     if(rs.length>1&&+ld.total>=5){var lp=Math.round((+ld.right||0)*100/ld.total);if(lp<=p-20)why.push('最近一次退步（'+lp+'%）')}
     var w=wrongList(rs,3).filter(function(x){return x.n>=3});if(w.length&&p<HELP_T+15)why.push('同一題錯 3 次以上');
     if(why.length)out.push({k:k,g:g,p:p,why:why,w:wrongList(rs,2)});
@@ -331,8 +349,8 @@ function drawStu(L){
   if(F.cls!=='*'&&F.cls!=='-'){var c=CL.filter(function(x){return x.name===F.cls})[0];if(c){var miss=[];for(var i=1;i<=c.seats;i++)if(!by[F.cls+'#'+i])miss.push(i);
     h+='<div class="stat"><span class="big">'+(c.seats-miss.length)+' / '+c.seats+'</span><span>位有紀錄</span><div class="missing"><b>還沒有紀錄：</b>'+(miss.length?miss.map(function(n){return '<span>'+n+'</span>'}).join(''):'<b style="color:var(--leaf)">全班都有！</b>')+'</div></div>';}}
   h+=helpHtml(by);
-  h+='<div class="tblw"><table class="tbl"><thead><tr><th>座號</th><th>玩了幾次</th><th>第一次就答對</th><th>最近一次</th><th>最常錯的題目</th></tr></thead><tbody>';
-  keys.forEach(function(k){var g=by[k],R=0,T=0;g.rs.forEach(function(r){R+=+(r.data||{}).right||0;T+=+(r.data||{}).total||0});var last=g.rs[0],w=wrongList(g.rs,2);
+  h+='<div class="tblw"><table class="tbl"><thead><tr><th>座號</th><th>做了幾次</th><th>第一次就答對</th><th>最近一次</th><th>最常錯的題目</th></tr></thead><tbody>';
+  keys.forEach(function(k){var g=by[k],R=0,T=0;firstTry(g.rs).forEach(function(r){R+=+(r.data||{}).right||0;T+=+(r.data||{}).total||0});var last=g.rs[0],w=wrongList(g.rs,2);
     h+='<tr class="click" data-k="'+esc(k)+'"><td><b>'+esc((F.cls==='*'&&g.cls?g.cls+' ':'')+g.seat+' 號')+'</b></td><td class="num">'+g.rs.length+'</td><td class="num">'+bar(pct(R,T))+' <small>('+R+'/'+T+')</small></td><td>'+esc(gname(last))+'<br><small>'+esc(when(last.created_at))+'・'+esc(score(last))+(extra(last)?'・'+esc(extra(last)):'')+'</small></td><td><small>'+w.map(function(x){return esc(x.q)+(x.n>1?'（錯 '+x.n+' 次）':'')}).join('<br>')+'</small></td></tr>';
     if(open[k])h+='<tr class="det"><td colspan="5">'+g.rs.map(recHtml).join('')+'</td></tr>';});
   h+='</tbody></table></div>';
@@ -393,19 +411,38 @@ function drawEnd(L){
   });
   $('gsBody').innerHTML=h;
 }
+/* 前後比較：同一個學生在同一個小測驗的第一次和最近一次 */
+function drawCmp(L){
+  var by={},list=[];
+  L.filter(function(r){return isQuiz(r)&&r.seat}).slice().reverse().forEach(function(r){var d=r.data||{};if(!d.total||d.part)return;var k=actKey(r)+'|'+(r.class_name||'');
+    if(!by[k]){by[k]={t:r.title||gname(r),kind:d.kind||'',cls:r.class_name||'未指定班級',at:r.created_at,s:{}};list.push(by[k])}
+    var o=by[k];o.at=r.created_at;(o.s[r.seat]=o.s[r.seat]||[]).push(pct(+d.right||0,+d.total))});
+  if(!list.length){$('gsBody').innerHTML='<div class="card empty">這個範圍還沒有教材小測驗的紀錄。學生用平板做完教材裡的小測驗就會出現；上課前做一次、教完按「全部重來」再做一次，就能在這裡看出進步多少。</div>';return;}
+  list.sort(function(a,b){return a.at<b.at?1:-1});
+  var avg=function(a){return Math.round(a.reduce(function(x,y){return x+y},0)/a.length)};
+  $('gsBody').innerHTML='<p class="counts" style="margin:0 0 10px">比較同一位學生在同一個小測驗的「第一次」和「最近一次」答對的比率。只比較整份做完的；上課前先做一次，教完按「全部重來」再做一次。</p>'+list.map(function(o){
+    var ks=Object.keys(o.s).map(Number).sort(function(a,b){return a-b}),two=ks.filter(function(k){return o.s[k].length>1}),one=ks.filter(function(k){return o.s[k].length<2});
+    var f=two.map(function(k){return o.s[k][0]}),l=two.map(function(k){return o.s[k][o.s[k].length-1]});
+    return '<div class="card cmp"><h3>'+esc(o.t)+' <small class="counts">'+esc(o.kind)+'・'+esc(o.cls)+'</small></h3>'+
+      (two.length?'<div class="cmp-avg"><span>第一次平均 <b>'+avg(f)+'%</b></span><span aria-hidden="true">→</span><span>最近一次平均 <b>'+avg(l)+'%</b></span><small class="counts">（做過兩次以上的 '+two.length+' 位）</small></div>'+
+      '<div class="tblw"><table class="tbl"><thead><tr><th>座號</th><th>第一次</th><th>最近一次</th><th>變化</th></tr></thead><tbody>'+two.map(function(k,i){var d=l[i]-f[i];
+        return '<tr><td><b>'+k+' 號</b></td><td class="num">'+bar(f[i])+'</td><td class="num">'+bar(l[i])+'</td><td class="num"><b class="'+(d>0?'up':d<0?'down':'')+'">'+(d>0?'▲ 進步 '+d:d<0?'▼ 退步 '+(-d):'一樣')+(d?' 個百分點':'')+'</b></td></tr>'}).join('')+'</tbody></table></div>':'')+
+      (one.length?'<p class="counts" style="margin:8px 0 0">只做過一次：'+one.map(function(k){return k+' 號（'+o.s[k][0]+'%）'}).join('、')+'</p>':'')+'</div>'}).join('');
+}
 function drawLog(L){
   $('gsBody').innerHTML='<div class="tblw"><table class="tbl"><thead><tr><th>時間</th><th>遊戲</th><th>誰</th><th>答對</th><th>結果</th><th></th></tr></thead><tbody>'+
     L.slice(0,500).map(function(r){return '<tr data-id="'+r.id+'"><td class="num">'+esc(when(r.created_at))+'</td><td>'+esc(r.title||gname(r))+'</td><td>'+esc(who(r))+'</td><td class="num">'+esc(score(r))+'</td><td><small>'+esc(extra(r))+'</small></td><td><button class="b sm del" type="button">刪除</button></td></tr>'}).join('')+'</tbody></table></div>'+(L.length>500?'<p class="counts">只列出最近 500 筆，下載 CSV 可以看全部。</p>':'');
   [].forEach.call($('gsBody').querySelectorAll('.del'),function(del){del.addEventListener('click',function(){
     var id=+del.closest('tr').dataset.id;
     if(!del.classList.contains('armed')){del.classList.add('armed');del.textContent='再按一次';setTimeout(function(){del.classList.remove('armed');del.textContent='刪除';},4000);return;}
-    CLS.api('rest/v1/game_results?id=eq.'+id,{method:'DELETE'}).then(J).then(function(){ROWS=ROWS.filter(function(r){return r.id!==id});draw();});})});
+    var row=ROWS.filter(function(r){return r.id===id})[0]; /* 小測驗連同做到一半先傳的那幾筆一起刪 */
+    CLS.api('rest/v1/game_results?'+(row&&isQuiz(row)&&row.session?'session=eq.'+encodeURIComponent(row.session):'id=eq.'+id),{method:'DELETE'}).then(J).then(function(){ROWS=ROWS.filter(function(r){return r.id!==id});draw();});})});
 }
 $('gsCsv').addEventListener('click',function(){
   var L=rows(),lines=[['時間','遊戲','班級','座號','答對','作答','結果','答錯的題目']];
   L.forEach(function(r){var d=r.data||{};lines.push([new Date(r.created_at).toLocaleString('zh-TW'),r.title||gname(r),r.class_name||'',r.seat||'大螢幕',d.right!=null?d.right:'',d.total!=null?d.total:'',extra(r),(d.items||[]).filter(function(x){return x&&!x.ok}).map(function(x){var w=(x.w||[]).filter(Boolean);return x.q+(w.length||x.r?'（'+(w.length?'選：'+w.join('、'):x.skip?'沒作答':'')+(x.r?(w.length||x.skip?'；':'')+'正確：'+x.r:'')+'）':'')}).join('｜')])});
   var csv='﻿'+lines.map(function(l){return l.map(function(v){v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\r\n');
-  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='遊戲作答統計.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='遊戲與測驗作答紀錄.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 });
 window.GS={init:function(){if(inited)return;inited=true;loadCls();}};
 if(window.CLS&&CLS.user&&CLS.isTeacher)GS.init();

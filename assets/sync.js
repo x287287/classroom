@@ -18,7 +18,7 @@
   var SB_URL = "https://tsxbphngzuzpdddhadfw.supabase.co";
   var SB_KEY = "sb_publishable_EOXrx2SRQbFRHACqHbUUig_4e-EkgkE"; /* 公開金鑰：只能做資料庫權限規則允許的事 */
   /* 要同步的項目。ctPos（工具視窗位置）、ctTab（目前分頁）跟螢幕大小有關，不同步。 */
-  var SYNC_KEYS = ["shelfDone", "shelfWeek", "shelfRecent", "shelfOpen", "clsFont", "ctDraw", "ctTimer"];
+  var SYNC_KEYS = ["shelfDone", "shelfWeek", "shelfRecent", "shelfAt", "shelfOpen", "clsFont", "ctDraw", "ctTimer"];
   /* 第一次在某台電腦登入時，這幾個「清單型」的項目會把兩邊合併，不會蓋掉這台電腦原有的標記 */
   var MERGE_KEYS = { shelfDone: 1, shelfWeek: 1, shelfOpen: 1 };
   var AUTH_KEY = "clsAuth", META_KEY = "clsSyncMeta";

@@ -27,16 +27,17 @@
   </form>
 
   <div id="app" hidden>
-    <div class="ptabs" role="group" aria-label="後台分頁"><button class="b" type="button" data-p="pWork" aria-pressed="true">📥 學生作品</button><button class="b" type="button" data-p="pGame" aria-pressed="false">🎮 遊戲作答統計</button><button class="b" type="button" data-p="pCls" aria-pressed="false">🏫 班級名單</button></div>
+    <div class="ptabs" role="group" aria-label="後台分頁"><button class="b" type="button" data-p="pWork" aria-pressed="true">📥 學生作品</button><button class="b" type="button" data-p="pGame" aria-pressed="false">🎮 遊戲與測驗</button><button class="b" type="button" data-p="pCls" aria-pressed="false">🏫 班級名單</button><button class="b" type="button" data-p="pArc" aria-pressed="false">📦 學期末封存</button></div>
     <div id="pGame" hidden>
-      <p class="counts" style="margin:0 0 12px">學生用大螢幕左下角「QR」（先選班級）掃描打開遊戲、選好座號後，每玩完一次就會記在這裡。只記班級和座號，不記名字。老師自己在書櫃打開試玩不會記錄；大螢幕全班一起玩的遊戲沒有座號，會記成「大螢幕」。</p>
+      <p class="counts" style="margin:0 0 12px">學生用大螢幕左下角「QR」（先選班級）掃描打開教材或遊戲、選好座號後，每玩完一次遊戲、每做完一個教材裡的小測驗，就會記在這裡。只記班級和座號，不記名字。老師自己在書櫃打開不會記錄；大螢幕全班一起玩的遊戲沒有座號，會記成「大螢幕」。</p>
       <div class="card gs-f">
         <div class="row"><span class="lab">班級</span><span class="row" id="gsCls"></span></div>
-        <div class="row"><span class="lab">遊戲</span><select id="gsGame" aria-label="遊戲"></select></div>
+        <div class="row"><span class="lab">種類</span><span class="row" id="gsKind"></span></div>
+        <div class="row"><span class="lab">哪一份</span><select id="gsGame" aria-label="哪一份遊戲或教材"></select></div>
         <div class="row"><span class="lab">期間</span><span class="row" id="gsDays"></span><button class="b sm" type="button" id="gsReload">↻ 重新整理</button><button class="b sm" type="button" id="gsCsv">⬇ 下載 CSV</button></div>
       </div>
       <div class="gs-sum" id="gsSum"></div>
-      <div class="ptabs" role="group" aria-label="檢視方式" id="gsView"><button class="b sm" type="button" data-v="stu" aria-pressed="true">依座號</button><button class="b sm" type="button" data-v="wrong" aria-pressed="false">錯題明細（學生答案／正確答案）</button><button class="b sm" type="button" data-v="q" aria-pressed="false">依題目（最常錯的在前）</button><button class="b sm" type="button" data-v="log" aria-pressed="false">每一筆紀錄</button><button class="b sm" type="button" data-v="end" aria-pressed="false">🧭 結局紀錄</button></div>
+      <div class="ptabs" role="group" aria-label="檢視方式" id="gsView"><button class="b sm" type="button" data-v="stu" aria-pressed="true">依座號</button><button class="b sm" type="button" data-v="wrong" aria-pressed="false">錯題明細（學生答案／正確答案）</button><button class="b sm" type="button" data-v="q" aria-pressed="false">依題目（最常錯的在前）</button><button class="b sm" type="button" data-v="cmp" aria-pressed="false">📈 前後比較</button><button class="b sm" type="button" data-v="log" aria-pressed="false">每一筆紀錄</button><button class="b sm" type="button" data-v="end" aria-pressed="false">🧭 結局紀錄</button></div>
       <div id="gsBody"></div>
     </div>
     <div id="pCls" hidden>
@@ -50,6 +51,28 @@
         <div id="pinState" class="counts" style="margin:0 0 8px">讀取中…</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="pinNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" placeholder="新密碼（4～8 位數字）" aria-label="新的換座號密碼" style="max-width:14rem"><input id="pinNew2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="new-password" placeholder="再輸入一次" aria-label="再輸入一次新密碼" style="max-width:14rem"><button class="b" type="button" id="pinSave">儲存密碼</button></div>
         <div class="msg" id="pinMsg" aria-live="polite"></div>
+      </div>
+    </div>
+    <div id="pArc" hidden>
+      <p class="counts" style="margin:0 0 12px">學期末把學生的作品、作答紀錄和課堂想法下載成一個壓縮檔，存到學校電腦或隨身碟，再把網站上的清空，新學期重新開始。<b>一定要先下載，「清空」才能按</b>；清空後網站上就找不回來，只剩下載的檔案。教材、題庫、班級名單和作業設定都不會動。</p>
+      <div class="card arc">
+        <h3>1　選範圍</h3>
+        <div class="row"><span class="lab">班級</span><span class="row" id="arCls"></span></div>
+        <div class="row"><span class="lab">內容</span><span class="row" id="arWhat"></span></div>
+        <p id="arCount" class="counts" aria-live="polite"></p>
+      </div>
+      <div class="card arc">
+        <h3>2　下載</h3>
+        <button class="b pri" type="button" id="arDown">⬇ 下載封存檔</button>
+        <p class="counts">壓縮檔裡有：可以直接打開來看的「封存瀏覽.html」、每一件作品的圖片，還有 Excel 能開的 CSV 表格。裡面有學生的作品（包括自己家的平面圖），請不要放到公開的地方。</p>
+        <div class="msg" id="arMsg" aria-live="polite"></div>
+      </div>
+      <div class="card arc" id="arStep3" aria-disabled="true">
+        <h3>3　清空網站上的資料</h3>
+        <label class="sw"><input type="checkbox" id="arSeen" disabled>我已經打開下載的檔案看過，內容沒有問題</label>
+        <button class="b del" type="button" id="arClear" disabled>清空網站上的這些資料</button>
+        <p class="counts">只會刪除剛才下載到的那些；下載以後學生才交的會留著。</p>
+        <div class="msg" id="arMsg2" aria-live="polite"></div>
       </div>
     </div>
     <div id="pWork">
@@ -75,5 +98,6 @@
 <script src="assets/vendor/qrcode.js"></script>
 <script src="assets/home-plan.js"></script>
 <script src="assets/teacher.js"></script>
+<script src="assets/archive.js"></script>
 </body>
 </html>

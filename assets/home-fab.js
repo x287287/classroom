@@ -50,6 +50,12 @@
   var seatRec = stu ? sget("clsSeat") : null;
   window.CLS_STU = stu ? { on: true, cls: stu.cls || "", seat: seatRec && seatRec.seat || 0 } : { on: false, cls: "", seat: 0 };
 
+  /* 學生模式不顯示寫給老師看的內容：教材的「老師補充資料」、遊戲的「老師說明」按鈕、動畫簡報資料來源裡的老師補充 */
+  if (stu) {
+    document.documentElement.classList.add("cls-stu");
+    var hs = document.createElement("style"); hs.textContent = ".cls-stu details.teacher,.cls-stu #bTeach,.cls-stu .teacher-only{display:none!important}"; document.head.appendChild(hs);
+  }
+
   /* 遊戲作答統計：先放一個排隊用的 STATS，stats.js 載入後會補送 */
   if (!window.STATS) window.STATS = { _q: [], send: function (g, o) { this._q.push([g, o]); return true; } };
   if (me) { var st = document.createElement("script"); st.src = me.replace(/home-fab\.js(\?.*)?$/, "stats.js"); document.head.appendChild(st); }

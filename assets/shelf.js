@@ -36,6 +36,26 @@ function renderWeek(){
   if(!setHTML(box,`<div class="recent-h"><b>★ 本週要用</b><div class="week-btns"><span class="lesson" style="align-self:center">${items.length} 份${mins?`・約 ${mins} 分鐘`:""}</span><button class="mini" type="button" id="clearWeek">清空本週</button></div></div><div class="recent-list">${items.map(m=>`<a class="rc${doneSet[m.url]?" is-done":""}" href="${esc(m.url)}" data-url="${esc(m.url)}"><span class="chip ${esc(m.type)}">${TYPES[m.type]||""}</span><b>${doneSet[m.url]?"✓ ":""}${esc(m.title)}</b><small class="meta">${esc(((m.lesson||"").match(/^第\s*\d+\s*課/)||[m.type==="game"?"單元統整":(m.lesson||"")])[0])}${m.pages?`・課本 p.${esc(m.pages)}`:""}${m.mins?`・約 ${m.mins} 分鐘`:""}</small></a>`).join("")}</div>`))return;
   $("clearWeek").addEventListener("click",()=>{weekSet={};save("shelfWeek",weekSet);render();});
 }
+/* 今天要上的：課堂 QR、接著上（最近上到哪一份的哪一站）、下一份還沒上的。
+   站別由教材頁的 kit.js 記在 shelfAt（{教材網址:{id,no,name,i,n,t}}），登入後會同步。 */
+const lessonNo=m=>((m.lesson||"").match(/^第\s*\d+\s*課/)||[m.type==="game"?"單元統整":(m.lesson||"")])[0];
+const unitShort=m=>(m.unit||"").replace("康軒健康四上　","").split(" ")[0];
+function renderToday(){
+  const box=$("today"), at=load("shelfAt",{}), T=!!(window.CLS&&CLS.isTeacher);
+  const find=u=>MATERIALS.find(m=>m.url===u&&visible(m));
+  /* 最近打開的教材裡，第一份還沒標「已上過」的 */
+  const last=recent.map(r=>find(r.url)).find(m=>m&&!doneSet[m.url]);
+  /* 下一份：以最近打開的那一份為準，同一個單元往後找還沒上過的 */
+  const ref=recent.map(r=>find(r.url)).find(Boolean), list=ref?MATERIALS.filter(m=>m.url&&visible(m)&&(m.grade||0)+m.unit===(ref.grade||0)+ref.unit):[];
+  const next=list.slice(list.indexOf(ref)+1).concat(ref&&ref!==last?[ref]:[]).find(m=>m!==last&&!doneSet[m.url]);
+  const cards=[];
+  if(T)cards.push(`<button class="td qr" type="button" id="todayQr"><span class="ic" aria-hidden="true">📡</span><b>課堂 QR</b><small>選班級開始上課，全班平板跟著換頁</small></button>`);
+  if(last){const a=at[last.url];cards.push(`<a class="td go1" href="${esc(last.url)}${a?"#"+esc(a.id):""}" data-url="${esc(last.url)}"><span class="lab">接著上</span><b>${esc(last.title)}</b><small>${esc(unitShort(last))}・${esc(lessonNo(last))}</small><span class="st">${a?`上次到 ${esc(a.no||"第 "+a.i+" 頁")}「${esc(a.name)}」（${+a.i} / ${+a.n}）`:"打開"} →</span></a>`);}
+  if(next)cards.push(`<a class="td" href="${esc(next.url)}" data-url="${esc(next.url)}"><span class="lab">下一份</span><b>${esc(next.title)}</b><small>${esc(unitShort(next))}・${esc(lessonNo(next))}</small><span class="st">打開 →</span></a>`);
+  box.hidden=!cards.length;
+  if(!setHTML(box,cards.length?`<h2>今天要上的</h2><div class="td-list">${cards.join("")}</div>`:""))return;
+  const q=$("todayQr"); if(q)q.addEventListener("click",()=>{if(window.CLS_LIVE&&CLS_LIVE.openDialog)CLS_LIVE.openDialog();});
+}
 function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return"剛剛";if(m<60)return m+" 分鐘前";const h=Math.round(m/60);if(h<24)return h+" 小時前";const d=Math.round(h/24);return d+" 天前"}
 function renderRecent(){
   const box=$("recent"), items=recent.map(r=>({r,m:MATERIALS.find(x=>x.url===r.url)})).filter(x=>x.m&&visible(x.m)).slice(0,4);
@@ -56,7 +76,7 @@ function render(){
   $("sUnits").textContent=new Set(vis.map(i=>i.unit||"未分單元")).size;
 
   const list=base.filter(i=>curType==="all"||i.type===curType);
-  if(!list.length){setHTML($("units"),`<div class="empty"><b>找不到符合的教材</b><span>換個關鍵字、年級或類型看看。</span></div>`);$("expandAll").hidden=$("collapseAll").hidden=true;renderRecent();renderWeek();return;}
+  if(!list.length){setHTML($("units"),`<div class="empty"><b>找不到符合的教材</b><span>換個關鍵字、年級或類型看看。</span></div>`);$("expandAll").hidden=$("collapseAll").hidden=true;renderToday();renderRecent();renderWeek();return;}
   const units=new Map();
   list.forEach(i=>{
     const uk=(i.grade||0)+"|"+(i.unit||"未分單元");
@@ -65,26 +85,37 @@ function render(){
     const L=units.get(uk); if(!L.has(lk))L.set(lk,[]); L.get(lk).push(i);
   });
   const filtering=!!query.trim()||curType!=="all"||curGrade!=="all"||onlyTodo;
-  setHTML($("units"),[...units.keys()].map((uk,ui)=>{
+  /* 自己教的年級放前面；宣導與其他年級的單元收在下面一格（搜尋或篩選時不分） */
+  const mine=[],others=[];
+  [...units.keys()].forEach((uk,ui)=>{(filtering||uk.split("|")[0]===String(MY_GRADE)?mine:others).push(unitHtml(uk,ui));});
+  const oOpen=!!openSet[OTHERS];
+  setHTML($("units"),mine.join("")+(others.length?`<section class="others${oOpen?" open":""}"><button class="others-toggle" type="button" aria-expanded="${oOpen}" aria-controls="othersBody"><span class="chev" aria-hidden="true"></span><span class="ot">宣導與其他年級的教材</span><span class="cnt">${[...units.keys()].filter(k=>k.split("|")[0]!==String(MY_GRADE)).map(k=>esc(k.split("|")[1])).join("、")}</span></button><div class="others-body" id="othersBody"${oOpen?"":" hidden"}>${others.join("")}</div></section>`:""));
+  function unitHtml(uk,ui){
     const[g,u]=uk.split("|"); const L=units.get(uk);
     const total=[...L.values()].reduce((a,x)=>a+x.length,0);
     const allU=MATERIALS.filter(x=>(x.grade||0)+"|"+(x.unit||"未分單元")===uk), doneU=allU.filter(x=>doneSet[x.url]).length;
     const isOpen=filtering||!!openSet[uk];
     const lessons=[...L.keys()].filter(k=>k!=="單元統整遊戲").length, hasGame=L.has("單元統整遊戲");
-    return `<section class="unit${isOpen?" open":""}"><h2><button class="unit-toggle" type="button" aria-expanded="${isOpen}" aria-controls="ub${ui}" data-uk="${esc(uk)}"><span class="chev" aria-hidden="true"></span><span class="ut">${esc(u)}</span>${+g?`<span class="g">${gradeName(+g)}</span>`:""}<span class="cnt">${lessons} ${[...L.keys()].every(k=>/年級/.test(k))?"個年級":"課"}・${total} 份教材${hasGame?"・含統整遊戲":""}</span><span class="prog" aria-label="已上過 ${doneU} / ${allU.length} 份"><i style="width:${allU.length?doneU/allU.length*100:0}%"></i></span><span class="pt">已上過 ${doneU} / ${allU.length}</span></button></h2><div class="unit-body" id="ub${ui}"${isOpen?"":" hidden"}>${
+    return `<section class="unit${isOpen?" open":""}"><h2><button class="unit-toggle" type="button" aria-expanded="${isOpen}" aria-controls="ub${ui}" data-uk="${esc(uk)}"><span class="chev" aria-hidden="true"></span><span class="ut">${esc(u)}</span>${+g?`<span class="g">${gradeName(+g)}</span>`:""}<span class="cnt">${lessons} ${[...L.keys()].filter(k=>k!=="單元統整遊戲").every(k=>/年級/.test(k))?(/[低中高]年級/.test([...L.keys()].join())?"個年段":"個年級"):"課"}・${total} 份教材${hasGame?"・含統整遊戲":""}</span><span class="prog" aria-label="已上過 ${doneU} / ${allU.length} 份"><i style="width:${allU.length?doneU/allU.length*100:0}%"></i></span><span class="pt">已上過 ${doneU} / ${allU.length}</span></button></h2><div class="unit-body" id="ub${ui}"${isOpen?"":" hidden"}>${
       [...L.keys()].map((lk,li)=>{
         const lkey=uk+"||"+lk, lOpen=filtering||!!openSet[lkey], items=L.get(lk), dn=items.filter(x=>doneSet[x.url]).length;
         return `<div class="lesson-group${lOpen?" open":""}"><h3 class="lesson-h${lk==="單元統整遊戲"?" game":""}"><button class="lesson-toggle" type="button" aria-expanded="${lOpen}" aria-controls="lb${ui}_${li}" data-lk="${esc(lkey)}"><span class="chev" aria-hidden="true"></span><span class="lt">${esc(lk)}</span><span class="n">${items.length} 份</span><span class="pt">${dn?`已上過 ${dn} / ${items.length}`:""}</span></button></h3><div class="lesson-body" id="lb${ui}_${li}"${lOpen?"":" hidden"}><div class="cards">${items.map(card).join("")}</div></div></div>`;
       }).join("")
     }</div></section>`;
-  }).join(""));
-  $("expandAll").hidden=$("collapseAll").hidden=filtering;renderRecent();renderWeek();
+  }
+  $("expandAll").hidden=$("collapseAll").hidden=filtering;renderToday();renderRecent();renderWeek();
 }
 /* 展開狀態記在這台電腦的瀏覽器裡（下次打開保持一樣）；讀不到也沒關係，預設全部收合 */
+const MY_GRADE=4, OTHERS="__others"; /* 任教年級：換年級時改這裡 */
 let openSet={};
 try{openSet=JSON.parse(localStorage.getItem("shelfOpen")||"{}")||{}}catch(e){openSet={}}
 function saveOpen(){try{localStorage.setItem("shelfOpen",JSON.stringify(openSet))}catch(e){}}
 $("units").addEventListener("click",e=>{
+  const o=e.target.closest(".others-toggle"); if(o){
+    const open=o.getAttribute("aria-expanded")!=="true";
+    o.setAttribute("aria-expanded",open); $("othersBody").hidden=!open; o.closest(".others").classList.toggle("open",open);
+    if(open)openSet[OTHERS]=1; else delete openSet[OTHERS]; saveOpen(); return;
+  }
   const t=e.target.closest(".lesson-toggle"); if(t){
     const g=t.closest(".lesson-group"), body=g.querySelector(".lesson-body"), open=t.getAttribute("aria-expanded")!=="true";
     t.setAttribute("aria-expanded",open); body.hidden=!open; g.classList.toggle("open",open);
@@ -102,22 +133,25 @@ $("units").addEventListener("click",e=>{
   const a=e.target.closest("a[data-url]"); if(a)remember(a.dataset.url);
 });
 $("recent").addEventListener("click",e=>{const a=e.target.closest("a[data-url]");if(a)remember(a.dataset.url);});
+$("today").addEventListener("click",e=>{const a=e.target.closest("a[data-url]");if(a)remember(a.dataset.url);});
 $("week").addEventListener("click",e=>{const a=e.target.closest("a[data-url]");if(a)remember(a.dataset.url);});
 /* 字級與全螢幕（字級記在這台電腦，教材頁的「上課工具」也用同一個設定） */
 const FONT_LV=[[1,"標準"],[1.15,"大"],[1.3,"特大"],[1.5,"超大"]];
 let fontI=Math.max(0,Math.min(FONT_LV.length-1,+load("clsFont",0)||0));
-function applyFont(){document.documentElement.style.setProperty("--zoom",FONT_LV[fontI][0]);$("fontBtn").textContent="字："+FONT_LV[fontI][1];$("fontBtn").setAttribute("aria-label","文字大小："+FONT_LV[fontI][1]+"（點一下換下一級）");}
+/* 大螢幕自動放大：視窗 1280 寬以上依寬度放大（1920 寬＝1.5 倍），「字」的設定再往上加 */
+function autoZoom(){return Math.max(1,Math.min(1.5,innerWidth/1280));}
+function applyFont(){document.documentElement.style.setProperty("--zoom",(autoZoom()+FONT_LV[fontI][0]-1).toFixed(3));$("fontBtn").textContent="字："+FONT_LV[fontI][1];$("fontBtn").setAttribute("aria-label","文字大小："+FONT_LV[fontI][1]+"（點一下換下一級）");}
 $("fontBtn").addEventListener("click",()=>{fontI=(fontI+1)%FONT_LV.length;save("clsFont",fontI);applyFont();});
 applyFont();
+window.addEventListener("resize",applyFont);
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
 if(!(document.fullscreenEnabled||document.webkitFullscreenEnabled))$("fsBtn").hidden=true;
 $("fsBtn").addEventListener("click",()=>{try{if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen).call(r);}}catch(e){}});
-$("liveBtn").addEventListener("click",()=>{if(window.CLS_LIVE&&CLS_LIVE.openDialog)CLS_LIVE.openDialog();});
 const renderFs=()=>{$("fsBtn").textContent=fsEl()?"⛶ 結束全螢幕":"⛶ 全螢幕";};
 document.addEventListener("fullscreenchange",renderFs);document.addEventListener("webkitfullscreenchange",renderFs);
 function remember(u){recent=[{url:u,t:Date.now()}].concat(recent.filter(r=>r.url!==u)).slice(0,8);save("shelfRecent",recent);}
 $("todoOnly").addEventListener("click",e=>{onlyTodo=!onlyTodo;e.currentTarget.setAttribute("aria-pressed",onlyTodo);render();});
-$("expandAll").addEventListener("click",()=>{document.querySelectorAll(".unit-toggle").forEach(b=>openSet[b.dataset.uk]=1);document.querySelectorAll(".lesson-toggle").forEach(b=>openSet[b.dataset.lk]=1);saveOpen();render();});
+$("expandAll").addEventListener("click",()=>{openSet[OTHERS]=1;document.querySelectorAll(".unit-toggle").forEach(b=>openSet[b.dataset.uk]=1);document.querySelectorAll(".lesson-toggle").forEach(b=>openSet[b.dataset.lk]=1);saveOpen();render();});
 $("collapseAll").addEventListener("click",()=>{openSet={};saveOpen();render();});
 $("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;curType=b.dataset.t;render();});
 $("gradeSel").addEventListener("change",e=>{curGrade=e.target.value;render();});
@@ -200,7 +234,7 @@ function renderAcct(){
   let s=CLS.status; if(s==="syncing"&&(b.dataset.s==="ok"))s="ok";
   b.textContent=ST[s]||ST.off; b.dataset.s=s;
   b.setAttribute("aria-label",s==="off"?"老師登入":"雲端同步："+(STL[s]||""));
-  $("addBtn").hidden=!CLS.isTeacher; $("workBtn").hidden=!CLS.isTeacher; $("liveBtn").hidden=!CLS.isTeacher;
+  $("addBtn").hidden=!CLS.isTeacher; $("workBtn").hidden=!CLS.isTeacher;
   $("acEmail").textContent=CLS.user?CLS.user.email:""; $("acState").textContent=CLS.user&&!CLS.isTeacher?"這個帳號不是老師帳號，無法同步或上傳。":(STL[s]||"");
 }
 let wasTeacher=window.CLS&&CLS.isTeacher, lastSt=window.CLS&&CLS.status;

@@ -87,7 +87,7 @@ function drawBoard() {
   const r = sel && room(sel), fr = fireId && room(fireId);
   const K = step ? crop(S) : { x: 0, y: 0, w: VW, h: VH }; $('hp-board').setAttribute('viewBox', `${K.x} ${K.y} ${K.w} ${K.h}`);
   $('hp-board').innerHTML = drawFloor(m, floor, { grid: 1, sel: step === 0 && r && S.floors[floor].includes(r) ? r : null, ghost: drag && drag.ghost, walls: step === 1 ? (DOORS[tool[1]].exit ? 'out' : 'inn') : '', noRoute: step < 2, noGear: step !== 3, fire: step === 2 ? fr : null, burn: step === 2 && fr ? burn(m, fr) : null });
-  if (step === 0 && !S.floors[floor].length) $('hp-board').innerHTML += `<text x="328" y="240" font-size="22" text-anchor="middle" fill="#6B6157">${floor ? '這一層樓還沒有房間' : '從右邊選房間，放到這裡'}</text>`;
+  if (step === 0 && !S.floors[floor].length) $('hp-board').innerHTML += `<text x="328" y="240" font-size="22" text-anchor="middle" fill="#6B6157">${floor ? '這一層樓還沒有房間' : '選一個房間，放到這裡'}</text>`;
 }
 const HINT = ['按住房間可以搬動，點一下可以改名字和大小。', '選一種門，再點發亮的牆。', '從「我」開始，拖到有紅圈的出口。', '選一種設備，再點平面圖。'];
 function drawSay() { const e = $('hp-say'), t = msg || [HINT[step], '']; e.className = 'say ' + (t[1] || ''); e.innerHTML = t[0]; }

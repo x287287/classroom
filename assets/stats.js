@@ -11,6 +11,7 @@
                                               //   答錯時再加 w: ['學生選的錯答案', …]、r: '正確答案'，老師後台「錯題明細」會顯示
          // 其他欄位可自由加，後台會原樣保存
        },
+       quiet: false,                         // true：不跳出「已經傳給老師」（教材小測驗做到一半先傳時用）
        board: false                          // 大螢幕全班一起玩的遊戲設 true：沒有座號，班級用老師 QR 視窗最後選的班級
      });
 
@@ -36,7 +37,7 @@
   }
   function post(item) {
     return fetch(SB_URL + "/rest/v1/rpc/game_submit", {
-      method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(item), cache: "no-store"
+      method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(item), cache: "no-store", keepalive: true
     }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (res) { if (res !== "ok" && res !== "bad_data" && res !== "bad_game" && res !== "bad_seat") throw new Error(res); return res; });
   }
@@ -68,11 +69,11 @@
       p_seat: stu.on ? stu.seat : null, p_device: device(), p_data: data
     };
     post(item).then(function () {
-      if (stu.on) toast("✓ 作答結果已經傳給老師");
+      if (stu.on && !o.quiet) toast("✓ 作答結果已經傳給老師");
       flush();
     }).catch(function () {
       var q = lget(QK, []); q.push(item); lset(QK, q.slice(-30));
-      if (stu.on) toast("網路不穩，連上網路後會自動補傳");
+      if (stu.on && !o.quiet) toast("網路不穩，連上網路後會自動補傳");
     });
     return true;
   }

@@ -4,7 +4,8 @@
    KIT.order(el, {steps:[{t:"名稱", d:"說明"}], done:"完成訊息"})
    KIT.sort(el, {bins:[{id, t, d}], items:[{t, bin, e}]})
    KIT.stepper(el, steps, render(i, step))   -> {go(i)}
-   KIT.shuffle(arr)                                                   */
+   KIT.shuffle(arr)
+   KIT.track(el, 種類, 題數)  作答紀錄：上面幾種互動都已經內建，教材自己寫的互動也可以用（說明在 track 上面） */
 (function () {
   function h(tag, cls, html) {
     var e = document.createElement(tag);
@@ -26,8 +27,59 @@
     return function (r, n) { s.textContent = (n === total ? "全部完成！" : "") + "答對 " + r + " / " + total; };
   }
 
+  /* ---------- 作答紀錄 ----------
+     學生模式（掃 QR Code、選好座號）時，把這個互動每一題的作答傳回老師後台（assets/stats.js 的 STATS.send）。
+     老師自己打開不會記錄。每次「全部重來／再玩一次」算新的一次，後台用第一次和最近一次做前後比較。
+       var tk = KIT.track(el, "小測驗", 總題數);
+       tk.hit(題號, 題目, 是否答對, 學生選的, 正確答案, 這一題是否結束)
+     全部做完時傳送一次；還沒做完就換站或離開頁面時，先傳目前做到的部分（data.part=true），
+     之後做完會用同一個 session 再傳一次，後台只看最後那一筆。 */
+  var tracks = [];
+  function plain(t) { var d = document.createElement("div"); d.innerHTML = t == null ? "" : String(t); return d.textContent.replace(/\s+/g, " ").trim(); }
+  function track(el, kind, total) {
+    var items = {}, sent = "", sid = "k" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    var tk = {
+      el: el,
+      hit: function (i, q, ok, pick, ans, end) {
+        var it = items[i] = items[i] || { q: plain(q), ok: true, tries: 0, r: plain(ans) };
+        if (it.done) return;
+        it.tries++;
+        if (!ok) { it.ok = false; (it.w = it.w || []).push(plain(pick)); }
+        if (end) it.done = ok;
+        if (end) it.end = true;
+        var n = 0; for (var k in items) if (items[k].end) n++;
+        if (n >= total) tk.send(false);
+      },
+      send: function (part) {
+        if (!window.CLS_STU || !window.CLS_STU.on || !window.CLS_STU.seat || !window.STATS) return;
+        var list = Object.keys(items).map(function (k) { return items[k]; }), key = JSON.stringify(list);
+        if (!list.length || key === sent) return;
+        var file = location.pathname.split("/").pop().replace(/\.html$/, "");
+        var sec = el.closest(".k-sec, main section, body > section"), h1 = document.querySelector("h1");
+        var lesson = plain((h1 || {}).innerHTML || document.title), st = sec ? plain((sec.querySelector("h2") || {}).innerHTML) : "";
+        sent = key;
+        window.STATS.send(("q-" + file).toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40), {
+          title: lesson + "・" + (st || kind), session: sid, quiet: part,
+          data: {
+            right: list.filter(function (x) { return x.ok; }).length, total: list.length, all: total, part: part || undefined,
+            kind: kind, act: el.id || kind, lesson: lesson, station: st,
+            items: list.map(function (x) { return { q: x.q, ok: x.ok, tries: x.tries, w: x.w, r: x.r, done: x.done }; })
+          }
+        });
+      }
+    };
+    /* 重來時換成新的一次；舊的那一次沒做完也先傳 */
+    tracks = tracks.filter(function (t) { if (t.el !== el) return true; t.send(true); return false; });
+    tracks.push(tk);
+    return tk;
+  }
+  function sendParts() { tracks.forEach(function (t) { t.send(true); }); }
+  window.addEventListener("kit-page", sendParts);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) sendParts(); });
+
   function quiz(el, qs) {
     function build() {
+      var tk = track(el, "小測驗", qs.length);
       el.innerHTML = "";
       var grid = h("div", "k-quiz"); el.appendChild(grid);
       var res = {}, upd;
@@ -49,6 +101,7 @@
             fb.textContent = (ok ? "答對了！" : "再想想！正確答案是「" + x.o[x.a] + "」。") + (x.e || "");
             var r = 0, n = 0; for (var key in res) { n++; if (res[key]) r++; }
             upd(r, n);
+            tk.hit(i, x.q, ok, t, x.o[x.a], true);
           });
           opts.appendChild(b);
         });
@@ -61,6 +114,7 @@
 
   function ox(el, items) {
     function build() {
+      var tk = track(el, "是非題", items.length);
       el.innerHTML = "";
       var grid = h("div", "k-quiz"); el.appendChild(grid);
       var res = {}, upd;
@@ -83,6 +137,7 @@
             fb.textContent = (ok ? "答對了！" : "再想想！") + "正確答案是 " + (x.a ? "O" : "X") + "。" + (x.e || "");
             var r = 0, n = 0; for (var key in res) { n++; if (res[key]) r++; }
             upd(r, n);
+            tk.hit(i, x.s, ok, p[0], x.a ? "O" : "X", true);
           });
           row.appendChild(b);
         });
@@ -96,6 +151,8 @@
   function order(el, cfg) {
     var steps = cfg.steps;
     function build() {
+      var tk = track(el, "排順序", steps.length), names = steps.map(function (s) { return plain(s.t); });
+      function ask(i) { var h2 = (el.closest("section") || document).querySelector("h2"); return i ? "「" + names[i - 1] + "」的下一步是？" : "第一步要做什麼？" + (h2 ? "（" + plain(h2.innerHTML) + "）" : ""); }
       el.innerHTML = "";
       var wrap = h("div", "k-order"); el.appendChild(wrap);
       var slots = h("div", "slots"); wrap.appendChild(slots);
@@ -112,6 +169,7 @@
       shuffle(steps.map(function (s, i) { return { s: s, i: i }; })).forEach(function (o) {
         var b = h("button", "", o.s.t); b.type = "button";
         b.addEventListener("click", function () {
+          tk.hit(next, ask(next), o.i === next, o.s.t, names[next], o.i === next);
           if (o.i === next) {
             var sl = slotEls[next];
             sl.classList.remove("wrongpos"); sl.classList.add("filled", "pop-in");
@@ -141,6 +199,7 @@
 
   function sort(el, cfg) {
     function build() {
+      var tk = track(el, "分類", cfg.items.length);
       el.innerHTML = "";
       var wrap = h("div", "k-sort"); el.appendChild(wrap);
       wrap.appendChild(h("p", "muted", cfg.hint || "先點一張卡片，再點它屬於的格子。"));
@@ -156,7 +215,8 @@
         be.type = "button";
         be.addEventListener("click", function () {
           if (!picked) { msg.className = "say msg"; msg.innerHTML = '<div class="t">提示</div><p>先點上面的一張卡片喔！</p>'; return; }
-          var it = picked.it;
+          var it = picked.it, want = cfg.bins.filter(function (z) { return z.id === it.bin; })[0];
+          tk.hit(cfg.items.indexOf(it), "「" + plain(it.t) + "」是哪一類？", it.bin === b.id, b.t, want && want.t, it.bin === b.id);
           if (it.bin === b.id) {
             be.querySelector(".got").appendChild(h("span", "pop-in", it.t));
             picked.btn.remove(); left--; right++;
@@ -216,7 +276,7 @@
     return { go: go };
   }
 
-  window.KIT = { quiz: quiz, ox: ox, order: order, sort: sort, stepper: stepper, shuffle: shuffle, h: h };
+  window.KIT = { quiz: quiz, ox: ox, order: order, sort: sort, stepper: stepper, shuffle: shuffle, h: h, track: track };
 
   /* ---------- 分站換頁 ----------
      有 .k-nav 的教材會自動變成「一站一頁」：
@@ -224,7 +284,37 @@
      畫面左右兩邊有上一站／下一站的大按鈕，簡報筆（PageUp／PageDown）和鍵盤左右鍵也能換站。
      每個 section.k-sec 是一頁（沒列在目錄裡的，例如「挑戰」，也會自動加進目錄）；資料來源（.k-foot）放在最後一頁。
      網址 #id 會記住目前在哪一站；換站時發出 window 事件 "kit-page"（detail.id），上課工具的畫筆會依站分開保存。
-     不想分頁的教材：<body data-paged="off">。 */
+     不想分頁的教材：<body data-paged="off">。
+     太長的站可以再分段：在 .wrap 底下的元素加 data-part="段名"，從它開始到下一個 data-part 之前是一段，
+     第一個 data-part 之前的（標題、引言）每一段都看得到。一次顯示一段，上一站／下一站和簡報筆會先走完各段。 */
+  function parts(sec) {
+    var wrap = sec.querySelector(".wrap"), list = [], cur = 0;
+    if (!wrap) return null;
+    [].forEach.call(wrap.children, function (e) {
+      if (e.hasAttribute("data-part")) list.push({ t: e.getAttribute("data-part"), els: [] });
+      if (list.length) list[list.length - 1].els.push(e);
+    });
+    if (list.length < 2) return null;
+    var bar = h("div", "k-parts"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "這一站的各段");
+    var bs = list.map(function (p, i) {
+      var b = h("button", ""); b.type = "button"; b.innerHTML = "<span>" + (i + 1) + "</span>"; b.appendChild(document.createTextNode(p.t));
+      b.addEventListener("click", function () { P.go(i); window.scrollTo(0, 0); }); bar.appendChild(b); return b;
+    });
+    wrap.insertBefore(bar, list[0].els[0]);
+    var P = {
+      n: list.length, at: function () { return cur; },
+      find: function (el) { var k = -1; list.forEach(function (p, i) { p.els.forEach(function (e) { if (e.contains(el)) k = i; }); }); return k; },
+      go: function (i) {
+        cur = Math.max(0, Math.min(list.length - 1, i));
+        list.forEach(function (p, k) { p.els.forEach(function (e) { e.classList.toggle("k-off", k !== cur); }); });
+        bs.forEach(function (b, k) { if (k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+        if (P.on) P.on();
+        /* 原本隱藏時量不到大小的圖表，切換後重新排版 */
+        setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 0);
+      }
+    };
+    return P;
+  }
   function paged() {
     var head = document.querySelector(".k-head"), nav = document.querySelector(".k-nav");
     var secs = [].slice.call(document.querySelectorAll("section.k-sec"));
@@ -247,10 +337,16 @@
         c.querySelector("span:last-child").textContent = full !== name ? full : "";
         nav.appendChild(c);
       }
-      return { id: sec.id, sec: sec, no: no.trim(), name: name.trim() };
+      return { id: sec.id, sec: sec, no: no.trim(), name: name.trim(), parts: parts(sec) };
     });
 
     document.documentElement.classList.add("k-paged");
+    /* 大螢幕把情境插圖放到右邊（kit.css 的 .k-wide）。第三單元第三課的 5 份動畫還在重做，先不套用 */
+    if (!/\/u3-3[a-e]-/.test(location.pathname)) {
+      document.documentElement.classList.add("k-wide");
+      /* 只有 1～2 張插圖的才移到旁邊；更多張的是互相比較用，維持原本一排 */
+      [].forEach.call(document.querySelectorAll(".k-pics"), function (g) { if (g.children.length < 3) g.classList.add("few"); });
+    }
     /* 封面上「從第 1 站開始」 */
     var start = h("div", "k-start"); var sb = h("button", "btn fill", "從" + (pages[0].no || "第一站") + "開始 →"); sb.type = "button";
     start.appendChild(sb); nav.parentNode.insertBefore(start, nav.nextSibling);
@@ -276,7 +372,17 @@
     document.body.appendChild(prev); document.body.appendChild(next);
 
     var cur = -1;
-    function fire(id) { try { window.dispatchEvent(new CustomEvent("kit-page", { detail: { id: id } })); } catch (e) {} }
+    /* 老師上到哪一站：書櫃首頁的「接著上」會用（學生模式不記） */
+    function saveAt(i) {
+      if (window.CLS_STU && window.CLS_STU.on) return;
+      try {
+        var m = JSON.parse(localStorage.getItem("shelfAt") || "{}") || {}, u = "lessons/" + location.pathname.split("/").pop();
+        m[u] = { id: pages[i].id, no: pages[i].no, name: pages[i].name, i: i + 1, n: pages.length, t: Date.now() };
+        var ks = Object.keys(m).sort(function (a, b) { return m[b].t - m[a].t; }); ks.slice(30).forEach(function (k) { delete m[k]; });
+        localStorage.setItem("shelfAt", JSON.stringify(m));
+      } catch (e) {}
+    }
+    function fire(id) { try { window.dispatchEvent(new CustomEvent("kit-page", { detail: { id: id, part: cur >= 0 && pages[cur].parts ? pages[cur].parts.at() : 0 } })); } catch (e) {} }
     function cover() {
       cur = -1;
       document.documentElement.classList.remove("k-in");
@@ -286,6 +392,30 @@
       window.scrollTo(0, 0); fire("");
       setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 0);
     }
+    /* 左右按鈕：站裡還有下一段就先換段 */
+    function sides() {
+      var p = pages[cur], P = p && p.parts, pp = pages[cur - 1], np = pages[cur + 1];
+      var pPart = P && P.at() > 0, nPart = P && P.at() < P.n - 1;
+      prev.hidden = !pp && !pPart; next.hidden = !np && !nPart;
+      prev.querySelector("small").textContent = pPart ? "上一段" : pp ? pp.no || "上一頁" : "";
+      prev.setAttribute("aria-label", pPart ? "上一段" : pp ? "上一站：" + pp.name : "");
+      next.querySelector("small").textContent = nPart ? "下一段" : np ? np.no || "下一頁" : "";
+      next.setAttribute("aria-label", nPart ? "下一段" : np ? "下一站：" + np.name : "");
+    }
+    /* 換段時發出 kit-part（detail.id、detail.part），畫筆筆跡依段分開 */
+    function onPart() {
+      if (cur < 0) return; sides();
+      try { window.dispatchEvent(new CustomEvent("kit-part", { detail: { id: pages[cur].id, part: pages[cur].parts ? pages[cur].parts.at() : 0 } })); } catch (e) {}
+    }
+    pages.forEach(function (p) { if (p.parts) { p.parts.on = onPart; p.parts.go(0); } });
+    function step(d) {
+      var P = pages[cur].parts;
+      if (P && P.at() + d >= 0 && P.at() + d < P.n) { P.go(P.at() + d); window.scrollTo(0, 0); return; }
+      if (cur + d < 0 || cur + d >= pages.length) return;
+      go(cur + d);
+      /* 往回走時停在前一站的最後一段 */
+      P = pages[cur].parts; if (P) P.go(d < 0 ? P.n - 1 : 0);
+    }
     function go(i, keepScroll) {
       i = Math.max(0, Math.min(pages.length - 1, i));
       var changed = i !== cur; cur = i;
@@ -294,10 +424,7 @@
       secs.forEach(function (s, k) { s.hidden = k !== i; });
       if (foot) foot.hidden = i !== pages.length - 1;
       tabs.forEach(function (t, k) { if (k === i) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
-      var pp = pages[i - 1], np = pages[i + 1];
-      prev.hidden = !pp; next.hidden = !np;
-      if (pp) { prev.querySelector("small").textContent = pp.no || "上一頁"; prev.setAttribute("aria-label", "上一站：" + pp.name); }
-      if (np) { next.querySelector("small").textContent = np.no || "下一頁"; next.setAttribute("aria-label", "下一站：" + np.name); }
+      sides(); saveAt(i);
       try { history.replaceState(null, "", "#" + pages[i].id); } catch (e) {}
       if (!keepScroll) window.scrollTo(0, 0);
       tabs[i].scrollIntoView({ block: "nearest", inline: "center" });
@@ -307,8 +434,8 @@
     }
     home.addEventListener("click", cover);
     sb.addEventListener("click", function () { go(0); });
-    prev.addEventListener("click", function () { go(cur - 1); });
-    next.addEventListener("click", function () { go(cur + 1); });
+    prev.addEventListener("click", function () { step(-1); });
+    next.addEventListener("click", function () { step(1); });
 
     /* 頁面裡的 #連結：跳到那一站（站內的位置也會捲過去） */
     document.addEventListener("click", function (e) {
@@ -318,6 +445,7 @@
       var k = -1; pages.forEach(function (p, i) { if (p.sec === t || p.sec.contains(t)) k = i; });
       if (k < 0) return;
       e.preventDefault(); go(k, t !== pages[k].sec);
+      var P = pages[k].parts, at = P ? P.find(t) : -1; if (at >= 0) P.go(at);
       if (t !== pages[k].sec) setTimeout(function () { t.scrollIntoView({ block: "start" }); }, 30);
     });
 
@@ -326,8 +454,8 @@
       if (cur < 0 || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       var t = e.target;
       if (t.closest && t.closest("input,textarea,select,[contenteditable],[role=slider],.ct-panel,.ct-big,.ct-wb,.ct-pen,dialog,.srcdlg")) return;
-      if (e.key === "PageDown" || e.key === "ArrowRight") { if (cur < pages.length - 1) { e.preventDefault(); go(cur + 1); } }
-      else if (e.key === "PageUp" || e.key === "ArrowLeft") { if (cur > 0) { e.preventDefault(); go(cur - 1); } }
+      if (e.key === "PageDown" || e.key === "ArrowRight") { if (!next.hidden) { e.preventDefault(); step(1); } }
+      else if (e.key === "PageUp" || e.key === "ArrowLeft") { if (!prev.hidden) { e.preventDefault(); step(-1); } }
     });
 
     /* 網址的 #站 改變（例如按瀏覽器的上一頁）時，跟著換站 */
