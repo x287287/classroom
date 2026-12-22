@@ -10,7 +10,7 @@
 /* 情境闖關：左邊門的大插圖會跟著狀態變化，右邊是選項 */
 .game{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:1.4rem;align-items:start}
 @media (max-width:860px){.game{grid-template-columns:minmax(0,1fr)}}
-.door svg{display:block;width:100%;max-width:380px;margin:0 auto;height:auto}
+.door svg{display:block;width:100%;height:auto;border-radius:12px}
 .q-text{font-family:var(--font-display);font-size:1.45rem;line-height:1.45}
 .opt-list{display:grid;gap:.6rem;margin-top:.8rem}
 .opt-list button{appearance:none;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:.7rem 1rem;text-align:left;cursor:pointer;min-height:3.4rem;font-size:1.05rem}
@@ -44,7 +44,7 @@
   <div class="k-pics one"><figure class="k-pic ok"><img src="../files/health/er-touch.webp" alt="臥室門前，四年級的孩子用手背輕輕碰門把，認真地感覺門把燙不燙" loading="lazy" width="1200" height="900"><figcaption>開門前，先用手背摸摸門把</figcaption></figure></div>
   <div class="scen" id="scen"></div>
   <div class="game">
-    <figure class="fig door"><svg viewBox="0 0 380 420" aria-hidden="true" id="doorSvg"></svg></figure>
+    <figure class="fig door"><svg viewBox="0 0 640 460" role="img" aria-label="房間和走廊的剖面動畫，會跟著你的選擇改變" id="doorSvg"></svg><figcaption>房間和走廊的剖面圖，中間隔著一扇門</figcaption></figure>
     <div class="stack">
       <div class="panel">
         <div class="muted" style="font-size:.85rem" id="where"></div>
@@ -132,72 +132,147 @@
 </footer>
 
 <script src="../assets/kit.js"></script>
+<script src="../assets/scene.js"></script>
+<script src="../assets/figures/room.js"></script>
 <script>
-/* 情境：每個節點 {txt, opts:[{t, go|end, ok, f}] , pic} */
+/* 情境：每個節點 {txt, opts:[{t, go|end, ok, f}] } */ /* burst：選錯時，動畫演出開門讓煙衝進來 */
 var S={
   a:{name:'半夜，警報響了（門外有煙）',start:'wake'},
   b:{name:'半夜，警報響了（門外沒煙）',start:'wake2'},
   c:{name:'自己房間裡起火了',start:'inroom'}
 };
 var N={
-  wake:{w:'你的房間・半夜',q:'「嗶嗶嗶！」住警器響了，你聞到一點燒焦味。第一件事做什麼？',pic:'closed',opts:[
+  wake:{w:'你的房間・半夜',q:'「嗶嗶嗶！」住警器響了，你聞到一點燒焦味。第一件事做什麼？',opts:[
     {t:'大喊「失火了！」叫醒家人',go:'feel',ok:1},
     {t:'先把被子蓋好再睡一下',f:'警報響就是有危險，要立刻行動。'},
-    {t:'馬上衝去打開房門看看',f:'先別急著開門，門外可能就是火和煙。先示警，再測試門的溫度。'}]},
-  feel:{w:'你的房間・房門前',q:'房門是關著的。打開門之前，要先做什麼？',pic:'closed',opts:[
+    {t:'馬上衝去打開房門看看',burst:1,f:'先別急著開門，門外可能就是火和煙。先示警，再測試門的溫度。'}]},
+  feel:{w:'你的房間・房門前',q:'房門是關著的。打開門之前，要先做什麼？',opts:[
     {t:'用手背摸摸門板的上半部',go:'feelcool',ok:1},
     {t:'摸門板最下面',f:'熱煙往上飄，門的上半部會先變燙，要摸上半部。'},
-    {t:'直接打開',f:'門外如果有火，開門會讓煙和熱一下子衝進來。'}]},
-  feelcool:{w:'你的房間・房門前',q:'門摸起來不燙。你慢慢打開一條小縫，看到走廊有濃濃的黑煙！現在呢？',pic:'smoke',opts:[
+    {t:'直接打開',burst:1,f:'門外如果有火，開門會讓煙和熱一下子衝進來。'}]},
+  feelcool:{w:'你的房間・房門前',q:'門摸起來不燙。你慢慢打開一條小縫，看到走廊有濃濃的黑煙！現在呢？',opts:[
     {t:'立刻把門關上，用毛巾塞住門縫',go:'shelter',ok:1},
-    {t:'閉氣衝過去',f:'濃煙有毒又看不見路，衝進去非常危險。看到煙就要關門。'},
-    {t:'用溼毛巾摀住嘴巴再走出去',f:'溼毛巾擋不住一氧化碳，不能穿過濃煙。'}]},
-  shelter:{w:'你的房間・門已關好',q:'門關好了，門縫也塞住了。接下來呢？',pic:'shut',opts:[
+    {t:'閉氣衝過去',burst:1,f:'濃煙有毒又看不見路，衝進去非常危險。看到煙就要關門。'},
+    {t:'用溼毛巾摀住嘴巴再走出去',burst:1,f:'溼毛巾擋不住一氧化碳，不能穿過濃煙。'}]},
+  shelter:{w:'你的房間・門已關好',q:'門關好了，門縫也塞住了。接下來呢？',opts:[
     {t:'到窗戶邊，打 119 說出位置，揮手求救',end:'good',ok:1,m:'你做到了「濃煙關門」！在有窗戶的房間等待，消防員很快會來救你。'},
     {t:'躲到床底下',f:'消防員很難找到你。要到窗戶邊，讓外面的人看見你。'},
-    {t:'再打開門看看煙散了沒',f:'開門會讓煙灌進來。留在房間，打 119 等待救援。'}]},
-  wake2:{w:'你的房間・半夜',q:'警報響了！你已經大喊「失火了」。接下來？',pic:'closed',opts:[
+    {t:'再打開門看看煙散了沒',burst:1,f:'開門會讓煙灌進來。留在房間，打 119 等待救援。'}]},
+  wake2:{w:'你的房間・半夜',q:'警報響了！你已經大喊「失火了」。接下來？',opts:[
     {t:'用手背摸房門的上半部',go:'cool2',ok:1},
     {t:'先找手機和存錢筒',f:'不要拿東西，每一秒都很重要。'},
     {t:'躲進衣櫃',f:'躲起來消防員找不到你，煙也會鑽進去。'}]},
-  cool2:{w:'你的房間・房門前',q:'門不燙，你慢慢打開一條縫，走廊<b>沒有煙</b>，火在廚房那邊。怎麼做？',pic:'clear',opts:[
+  cool2:{w:'你的房間・房門前',q:'門不燙，你慢慢打開一條縫，走廊<b>沒有煙</b>，火在廚房那邊。怎麼做？',opts:[
     {t:'快步走出去，往外、往下逃生，隨手關門',end:'good',ok:1,m:'你做到了「小火快逃」！通道沒有煙就快點離開，隨手關門可以擋住火和煙。'},
     {t:'先去廚房看看火有多大',f:'不要靠近火！通道安全時就趕快離開。'},
     {t:'待在房間等煙來了再說',f:'通道安全時要把握時間逃生，等煙來了就出不去了。'}]},
-  inroom:{w:'你的房間・起火了',q:'檯燈旁邊的東西突然燒起來，火很快變大，房間裡開始有煙！',pic:'fireIn',opts:[
+  inroom:{w:'你的房間・起火了',q:'檯燈旁邊的東西突然燒起來，火很快變大，房間裡開始有煙！',opts:[
     {t:'大喊失火，馬上離開房間',go:'leave',ok:1},
     {t:'用棉被去拍火',f:'火已經變大了，不要自己滅火，趕快離開。'},
     {t:'躲到房間角落',f:'火在房間裡，留在裡面最危險。'}]},
-  leave:{w:'走廊',q:'你已經跑出房間了，房門還開著。要怎麼做？',pic:'out',opts:[
+  leave:{w:'走廊',q:'你已經跑出房間了，房門還開著。要怎麼做？',opts:[
     {t:'隨手把房門關上，再往外、往下逃',end:'good',ok:1,m:'隨手關門可以把火和煙關在房間裡，讓家人有更多時間逃生。'},
-    {t:'門開著讓煙散出去',f:'門開著，火和煙會跑到走廊和其他房間。'},
+    {t:'門開著讓煙散出去',burst:1,f:'門開著，火和煙會跑到走廊和其他房間。'},
     {t:'回去拿書包',f:'絕對不要回去！'}]}
 };
-function pic(k){
-  var room='<rect width="380" height="420" fill="var(--surface)"/><rect x="0" y="360" width="380" height="60" fill="var(--sunk)"/>';
-  var door='<rect x="110" y="80" width="160" height="280" rx="4" fill="#A1887F" stroke="#6D4C41" stroke-width="4"/><circle cx="246" cy="230" r="9" fill="#FFD54F"/>';
-  var hand='<path d="M150 150 q-30 -10 -50 10 l-10 30 q20 10 40 0 z" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/>';
-  var smoke='<g fill="#455A64" opacity=".8"><circle cx="300" cy="140" r="40"/><circle cx="330" cy="200" r="46"/><circle cx="300" cy="260" r="40"/><circle cx="340" cy="110" r="30"/></g>';
-  var s={
-    closed:room+door+'<text x="190" y="60" text-anchor="middle" font-size="18" fill="var(--bad)">嗶嗶嗶！</text>',
-    smoke:room+'<rect x="110" y="80" width="160" height="280" fill="#37474F"/>'+'<path d="M110 80 L190 100 L190 380 L110 360 Z" fill="#A1887F" stroke="#6D4C41" stroke-width="4"/>'+smoke,
-    shut:room+door+'<rect x="110" y="352" width="160" height="14" rx="6" fill="#64B5F6"/><text x="190" y="390" text-anchor="middle" font-size="14" fill="var(--muted)">毛巾塞住門縫</text><rect x="10" y="90" width="80" height="110" fill="#E3F2FD" stroke="#90A4AE" stroke-width="3"/>',
-    clear:room+'<rect x="110" y="80" width="160" height="280" fill="#ECEFF1"/><path d="M110 80 L190 100 L190 380 L110 360 Z" fill="#A1887F" stroke="#6D4C41" stroke-width="4"/><text x="230" y="230" text-anchor="middle" font-size="16" fill="var(--good)">沒有煙</text>',
-    fireIn:room+'<rect x="40" y="250" width="120" height="110" fill="#8D6E63"/><path d="M90 250 c10 -30 30 -40 30 -70 c10 20 20 30 10 60 z" fill="#FF7043"/><path d="M70 250 c4 -20 14 -26 14 -46 c8 14 10 20 6 46 z" fill="#FFCA28"/><g fill="#78909C" opacity=".5"><circle cx="120" cy="120" r="40"/><circle cx="180" cy="90" r="34"/></g>'+door,
-    out:room+'<rect x="110" y="80" width="160" height="280" fill="#FFCCBC"/><path d="M110 80 L190 100 L190 380 L110 360 Z" fill="#A1887F" stroke="#6D4C41" stroke-width="4"/><path d="M220 300 c10 -30 30 -40 30 -70 c10 20 20 30 10 60 z" fill="#FF7043"/>'
-  };
-  if(k==='closed')s[k]+=hand;
-  return s[k];
+/* ---------- 房間和走廊的剖面動畫 ----------
+   每一步（節點）是一個小場景，n＝進入這一步幾秒。門、煙、人都平順地移到這一步的位置。 */
+var ROOM=(function(){
+const {R,P,L,C,E,T,G,O,line,shade,clamp,mix,span,near,puppet,cadence,soft,fire,puff,smokeTop,clip,bub,tagT,exit,win}=SCENE,act=puppet('room'),ffA=puppet('room');
+const FY=404,CY=44,DX=388,DT=150;                      // 地板、天花板、門的位置、門的上緣
+let id='wake',n=0,bad=9,burst=0,ph=0,v={door:0,see:0,out:0,room:0,x:90};
+/* 每一步：door 門開多少、see 看不看得到走廊、out 走廊的煙、room 房間的煙、x 人的位置 */
+const S={
+  wake:()=>({door:0,see:0,out:1,room:0,x:92}),
+  feel:()=>({door:0,see:0,out:1,room:0,x:n<2.2?300:346}),
+  feelcool:()=>({door:n>1.7?.42:0,see:n>1.7?1:0,out:1,room:n>2.2?.16:0,x:n>1.6?262:346}),
+  shelter:()=>({door:0,see:1,out:1,room:0,x:n<4.2?304:290}),
+  goodA:()=>({door:0,see:1,out:1,room:0,x:182}),
+  wake2:()=>({door:0,see:0,out:0,room:0,x:n<2.2?300:346}),
+  cool2:()=>({door:n>1.7?.42:0,see:n>1.7?1:0,out:0,room:0,x:n>1.6?306:346}),
+  goodB:()=>({door:n>1.7?0:.8,see:1,out:0,room:0,x:n>.3?(n>1.9?720:470):300}),
+  inroom:()=>({door:0,see:0,out:0,room:.34,x:250}),
+  leave:()=>({door:.8,see:1,out:n>1?.16:0,room:.5,x:480}),
+  goodC:()=>({door:n>1.1?0:.8,see:1,out:0,room:.8,x:n>2.2?740:448})
+};
+const K=1.95,C3={inroom:1,leave:1,goodC:1};
+function draw(amb,dt){
+  n+=dt;bad+=dt;const g=S[id]();
+  if(burst&&bad<2.6){if(id==='leave')g.out=.62;else{g.door=bad<2?.9:g.door;g.see=1;g.room=bad<2?.62:g.room;g.out=1;g.x=196}}
+  const px=v.x;for(const k of['door','see','room','out'])v[k]=near(v[k],g[k],dt,k==='door'?7:k==='room'?2.4:3.4);
+  const d=g.x-v.x,sp=C3[id]||id==='goodB'?210:190;v.x+=clamp(d,-sp*dt,sp*dt);const moving=Math.abs(d)>3;ph+=dt*cadence(sp/K,'run');
+  /* 房間 */
+  let s=R(0,0,640,460,'#fdebcb')+R(0,FY,640,60,'#c9935f')+L(`M0 ${FY+24}H640`,'#b57f4d',3)+R(DX,CY,252,FY-CY,'#eadfcb')+R(DX,FY,252,60,'#b7a48b')+R(0,0,640,CY,'#a9764a')+R(0,FY-12,640,12,'#d8a976');
+  s+=win(42,112,104,120,1);
+  if(id==='goodA')s+=clip(42,112,104,120,C(94+Math.sin(amb*2)*30,240,110,soft(Math.sin(amb*5)>0?'#ff6a5a':'#5aa8ff',.8))+'')+(n>3?ffA('ff',dt,{x:88,y:mix(420,318,span(n,3,4.4)),k:1.35,cut:232}):'')+R(38,232,112,8,'#fff')+R(91,112,6,n>3?0:120,'#fff');
+  /* 床 */
+  s+=R(8,300,14,104,'#a9764a',4,line(2.5))+R(16,340,176,46,'#8fb7dd',10,line(2.5))+R(20,326,52,24,'#fff',10,line(2.5))+R(178,350,12,54,'#a9764a',3,line(2.5));
+  /* 住警器 */
+  s+=R(232,CY,48,14,'#fff',5,line(2.5));if(!/^good/.test(id)){const b=Math.sin(amb*10)>0;s+=C(256,CY+8,4,b?'#ff3b2f':'#c99')+(b?L(`M222 ${CY+18}q-12 8 -14 20M290 ${CY+18}q12 8 14 20`,'#d8322b',4):'')+(n<3?T(256,CY+46,22,'嗶嗶嗶！','#c73a22','middle',b?'':'opacity=".45"'):'')}
+  /* 書桌上起火 */
+  if(C3[id])s+=R(196,322,92,10,'#8a5a35',3,line(2.5))+R(204,332,9,72,'#8a5a35')+R(272,332,9,72,'#8a5a35')+L('M224 322v-26l18 -16','#5a6b74',5)+fire(244,326,80,94+Math.min(50,n*7),amb);
+  /* 走廊 */
+  const thick=v.out;let cor=exit(584,CY+34,.8)+R(540,DT+10,60,FY-DT-10,'#c49a72',3,line(2.5))+C(552,290,4,'#ffd64d');
+  if(/^(wake2|cool2|goodB)$/.test(id))cor+=C(650,FY-40,120+Math.sin(amb*6)*6,soft('#ff9a3c',.6));
+  const inHall=v.x>DX-6,flip=d<-3,ln=moving;
+  /* 人 */
+  const o={x:v.x,y:FY+14,k:K,flip,ph},alarmed=burst&&bad<2.6;let c;
+  if(id==='wake'){c='bed';o.y=FY-46;o.k=1.85}
+  else if(moving)c=alarmed?'runcough':'run';
+  else if(alarmed){c='cough';o.flip=id==='leave'}
+  else if(id==='feel'||id==='wake2')c=n<2.4?'shout':'firm';
+  else if(id==='feelcool'||id==='cool2')c=n<1.7?['feel','feel2']:id==='cool2'?['hold','hold2']:['recoil','recoil2'];
+  else if(id==='shelter')c=n<4.2?['kneel','push']:['rise','firm'];
+  else if(id==='goodA'){c=n>4?'wave2':'wave';o.flip=1}
+  else if(id==='inroom'){c='recoil2';o.flip=1}
+  else if(id==='leave'){c='holdw';o.flip=1}
+  else if(id==='goodC'){c=['hold','hold2'];o.flip=1}
+  else c='relief';
+  let who=(id==='wake'?'':E(o.x,FY+15,34,6,'#5a3a20','opacity=".2"'))+act(c,dt,o);
+  if(id==='wake')who+=P('M20 352Q100 322 188 352V386H20Z','#6f9ccb',line(2.5));
+  if(!inHall)s+=who;
+  /* 房間裡的煙：從門的上半部鑽進來、沿著天花板散開 */
+  if(v.room>.07){const rs=smokeTop(0,DX,CY,CY+v.room*230,amb,.84,'#5f6871',amb*-26);s+=clip(0,CY,DX,FY-CY,rs+(!C3[id]&&v.door>.1?[0,1,2,3].map(i=>{const k=(amb*.7+i/4)%1;return O(Math.sin(k*Math.PI)*.8,puff(DX-10-k*120,DT+30-k*60,22+k*14,amb,i))}).join(''):[0,1,2].map(i=>{const k=(amb*.5+i/3)%1;return O(C3[id]?Math.sin(k*Math.PI)*.7:0,puff(244+Math.sin(k*4+i)*12,250-k*150,14+k*18,amb,i))}).join('')))}
+  if(thick>.02)cor+=smokeTop(DX,640,CY,CY+thick*300,amb,.88,'#59626b',amb*26);
+  s+=clip(DX+12,CY,240-0,FY-CY+60,cor);
+  if(inHall)s+=who;
+  /* 走廊還看不到的時候 */
+  if(v.see<.96)s+=O(1-v.see,R(DX+12,CY,240,416,'#3d4a63')+T(DX+132,214,30,'門外','#fff')+T(DX+132,258,30,'會有什麼？','#fff'));
+  /* 牆和門 */
+  s+=R(DX-8,CY,20,DT-CY,'#b98a5e',0,line(2.5));
+  const w=v.door*104,gone=v.door;
+  s+=R(DX-6,DT,16,FY-DT,gone>.05?'none':'#9b6a45',0,gone>.05?'':line(2.5))+(gone>.05?L(`M${DX+2} ${DT}V${FY}`,'#6d4c41',2,'opacity=".3" stroke-dasharray="4 8"'):C(DX-9,292,6,'#ffd64d',line(2)));
+  if(gone>.05)s+=P(`M${DX-4} ${DT}L${DX-4-w} ${DT-w*.12}V${FY+w*.2}L${DX-4} ${FY}Z`,'#a97348',line(3)+(inHall||C3[id]?' opacity=".9"':''))+P(`M${DX-4-w*.2} ${DT+18}L${DX-4-w*.8} ${DT+16-w*.05}V${DT+96}L${DX-4-w*.2} ${DT+94}Z`,'#c08a58')+C(DX-4-w*.86,292,5,'#ffd64d',line(2));
+  /* 毛巾 */
+  if((id==='shelter'&&n>1.6)||id==='goodA')s+=R(DX-34,FY-12,30,16,'#6fb7e6',7,line(2.5))+L(`M${DX-28} ${FY-6}h18`,'#d6eefb',3);
+  /* 說明 */
+  if((id==='feel'||id==='wake2')&&n<2.8&&bad>1.6)s+=bub(170,96,150,['失火了！'],300,196,26,'#ffe9a8');
+  if((id==='feelcool'||id==='cool2')&&n>.5&&n<1.9)s+=tagT(DX-110,DT-40,170,'門不燙','#17734b','#fff',22);
+  if(id==='shelter'&&n>2)s+=(n<4.2?tagT(DX-150,FY-200,150,'塞住門縫','#2a64a3','#fff',20):'')+tagT(DX+130,FY-60,190,'煙被擋在門外','#17734b','#fff',20);
+  if(id==='cool2'&&n>2.4)s+=tagT(DX+120,190,130,'沒有煙','#17734b','#fff',22);
+  if(id==='feelcool'&&n>2.6)s+=tagT(DX+130,FY-60,150,'濃濃的黑煙','#b0333d','#fff',20);
+  if(id==='goodC'&&n>1.4||id==='goodB'&&n>2.4)s+=tagT(id==='goodC'?120:DX-120,DT-(id==='goodC'?-150:20),190,id==='goodC'?'火和煙被關住':'隨手關門','#17734b','#fff',22);
+  if(id==='goodA'&&n>1)s+=n>3?bub(190,96,176,['看到你了！'],122,186,22):bub(190,96,196,['我在這裡！'],204,206,22);
+  if(bad<1.6&&!burst)s+=bub(clamp(v.x-90,20,300),FY-262,86,['嗯？'],v.x-6,FY-186,24);       // 選錯了，再想想
+  if(alarmed)s+=tagT(id==='leave'?DX+130:200,id==='leave'?128:FY-222,190,id==='leave'?'煙跑到走廊了':'煙衝進來了！','#b0333d','#fff',22);
+  return s;
 }
+const st=SCENE.stage(document.getElementById('doorSvg'),draw);
+return {
+  go(k){const jump=/^(wake|wake2|inroom)$/.test(k);id=k;n=0;bad=9;burst=0;if(jump){v={...S[k]()};act.reset()}st.step(0)},
+  wrong(b){bad=0;burst=b?1:0},
+  end(){this.go({shelter:'goodA',cool2:'goodB',leave:'goodC'}[id])}
+};
+})();
 var curS='a',node,trail=[];
 function scenBtns(){var b=document.getElementById('scen');b.innerHTML='';Object.keys(S).forEach(function(k){var e=document.createElement('button');e.type='button';e.className='chip';e.setAttribute('aria-pressed',k===curS?'true':'false');e.textContent=S[k].name;e.addEventListener('click',function(){curS=k;begin()});b.appendChild(e)})}
 function fb(c,t,p){var m=document.getElementById('fb');m.className='say'+(c?' '+c:'');m.innerHTML='<div class="t">'+t+'</div><p>'+p+'</p>'}
 function show(id){
-  node=N[id];document.getElementById('where').textContent=node.w;document.getElementById('qText').innerHTML=node.q;document.getElementById('doorSvg').innerHTML=pic(node.pic);
+  node=N[id];document.getElementById('where').textContent=node.w;document.getElementById('qText').innerHTML=node.q;ROOM.go(id);
   var o=document.getElementById('opts');o.innerHTML='';
   KIT.shuffle(node.opts).forEach(function(op){var b=document.createElement('button');b.type='button';b.innerHTML=op.t;b.addEventListener('click',function(){
-    if(op.ok){trail.push({t:op.t,ok:1});drawTrail();if(op.end){o.innerHTML='';fb('good','過關！',op.m+'<br><button class="btn fill" type="button" id="again" style="margin-top:.6rem">換一個情境</button>');document.getElementById('again').addEventListener('click',function(){var ks=Object.keys(S);curS=ks[(ks.indexOf(curS)+1)%ks.length];begin()})}else{fb('good','做得好！','繼續下一步。');show(op.go)}}
-    else{trail.push({t:op.t,ok:0});drawTrail();fb('bad','這樣很危險',op.f)}
+    if(op.ok){trail.push({t:op.t,ok:1});drawTrail();if(op.end){ROOM.end();o.innerHTML='';fb('good','過關！',op.m+'<br><button class="btn fill" type="button" id="again" style="margin-top:.6rem">換一個情境</button>');document.getElementById('again').addEventListener('click',function(){var ks=Object.keys(S);curS=ks[(ks.indexOf(curS)+1)%ks.length];begin()})}else{fb('good','做得好！','繼續下一步。');show(op.go)}}
+    else{ROOM.wrong(op.burst);trail.push({t:op.t,ok:0});drawTrail();fb('bad','這樣很危險',op.f)}
   });o.appendChild(b)});
 }
 function drawTrail(){var t=document.getElementById('trail');t.innerHTML='';trail.forEach(function(x){var s=document.createElement('span');if(!x.ok)s.className='bad';s.textContent=(x.ok?'✓ ':'✗ ')+x.t.replace(/<[^>]+>/g,'');t.appendChild(s)})}

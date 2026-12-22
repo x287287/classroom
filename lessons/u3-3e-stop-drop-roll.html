@@ -10,7 +10,7 @@
 /* 停躺滾三格大按鈕 + 人物動畫；低姿勢：房間剖面＋煙層，滑桿控制姿勢 */
 .sdr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;align-items:center}
 @media (max-width:820px){.sdr{grid-template-columns:minmax(0,1fr)}}
-.sdr svg,.low svg{display:block;width:100%;height:auto}
+.sdr svg,.low svg{display:block;width:100%;height:auto;border-radius:12px}
 .big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 .big3 button{appearance:none;border:3px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:18px;min-height:5.2rem;font-family:var(--font-display);font-size:2rem;cursor:pointer}
 .big3 button.done{background:var(--accent);color:var(--accent-ink)}
@@ -43,7 +43,7 @@
   <div class="k-sec-head"><span class="no">第 1 站</span><h2>衣服著火了！</h2></div>
   <div class="k-pics one"><figure class="k-pic ok"><img src="../files/health/sd-roll.webp" alt="體育館的消防安全課，小學生躺在藍色軟墊上練習打滾，雙手遮住臉，老師在旁邊示範" loading="lazy" width="1200" height="900"><figcaption>衣服著火：停、躺、滾，雙手遮住臉</figcaption></figure></div>
   <div class="sdr">
-    <figure class="fig"><svg viewBox="0 0 420 320" aria-hidden="true" id="sdrSvg"></svg></figure>
+    <figure class="fig"><svg viewBox="0 0 640 440" role="img" aria-label="衣服著火時停、躺、滾的動畫" id="sdrSvg"></svg></figure>
     <div class="stack">
       <p class="big">照順序按下三個按鈕，幫他把火弄熄。</p>
       <div class="big3" id="big3">
@@ -69,7 +69,7 @@
   <div class="k-pics one"><figure class="k-pic ok"><img src="../files/health/sd-low.webp" alt="走廊上方有一層灰色煙霧，小學生用手帕摀住口鼻，彎腰壓低身體，一手扶著牆往出口走" loading="lazy" width="1200" height="900"><figcaption>濃煙中，壓低身體沿著牆走</figcaption></figure></div>
   <div class="two">
     <figure class="fig low">
-      <svg viewBox="0 0 440 320" aria-hidden="true" id="lowSvg"></svg>
+      <svg viewBox="0 0 640 460" role="img" aria-label="走廊的煙越降越低，站著、彎腰、爬行的動畫" id="lowSvg"></svg>
       <figcaption>示意圖：熱煙從天花板往下累積，越靠近地面空氣越乾淨、溫度越低</figcaption>
     </figure>
     <div class="stack">
@@ -121,48 +121,87 @@
 </footer>
 
 <script src="../assets/kit.js"></script>
+<script src="../assets/scene.js"></script>
+<script src="../assets/figures/roll.js"></script>
+<script src="../assets/figures/low.js"></script>
 <script>
-/* 停躺滾 */
-var stepI=0,fire=1;
-var poses=[
-  function(f){return person(210,'stand')+flames(210,170,f)},
-  function(f){return person(210,'stand')+flames(210,170,f)},
-  function(f){return person(210,'lie')+flames(210,262,f*.7)},
-  function(f){return person(210,'lie')+flames(210,262,f)}
-];
-function person(x,p){
-  if(p==='stand')return '<circle cx="'+x+'" cy="90" r="22" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/><rect x="'+(x-22)+'" y="114" width="44" height="80" rx="16" fill="#42A5F5"/><rect x="'+(x-20)+'" y="192" width="16" height="70" rx="8" fill="#37474F"/><rect x="'+(x+4)+'" y="192" width="16" height="70" rx="8" fill="#37474F"/>';
-  if(p==='lie')return '<rect x="'+(x-90)+'" y="250" width="180" height="40" rx="18" fill="#42A5F5"/><circle cx="'+(x-104)+'" cy="270" r="20" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/><rect x="'+(x-124)+'" y="252" width="26" height="34" rx="10" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/>';
-  if(p==='run')return '<circle cx="'+x+'" cy="90" r="22" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/><rect x="'+(x-22)+'" y="114" width="44" height="80" rx="16" fill="#42A5F5" transform="rotate(12 '+x+' 150)"/><rect x="'+(x-30)+'" y="192" width="16" height="70" rx="8" fill="#37474F" transform="rotate(30 '+(x-22)+' 192)"/><rect x="'+(x+10)+'" y="192" width="16" height="70" rx="8" fill="#37474F" transform="rotate(-30 '+(x+18)+' 192)"/>';
+/* ---------- 停躺滾動畫 ----------
+   stepI：0 著火了、1 停、2 躺、3 滾（滾完火才熄）。藍色小圓點代表空氣裡的氧氣。 */
+(function(){
+const {R,P,L,C,E,T,G,O,line,clamp,mix,ease,span,near,puppet,cadence,fire,puff,tagT,win}=SCENE,act=puppet('roll'),K=3,$=i=>document.getElementById(i);
+let stepI=0,mode='panic',n=0,f=1,ph=0,bg=0,air=0;
+const msg=(c,t,p)=>{const m=$('sdrMsg');m.className='say'+(c?' '+c:'');m.innerHTML='<div class="t">'+t+'</div><p>'+p+'</p>'};
+const tips=['<b>停</b>：立刻停下來，不要奔跑。','<b>躺</b>：就地躺下，用雙手摀住臉。','<b>滾</b>：左右滾動，直到火熄滅。'];
+const o2=(x,y,o)=>O(o,C(x,y,13,'#d7effb','stroke="#2a64a3" stroke-width="2.5"')+T(x,y+6,15,'氧','#2a64a3'));
+function draw(amb,dt){
+  n+=dt;const run=mode==='run';
+  const to={panic:1,stop:.9,lie:.66,roll:.66,out:0,run:1.9,tired:1.7}[mode];
+  f=mode==='roll'?.66*(1-span(n,.3,3.4)):near(f,to,dt,run?.8:4);
+  if(run){ph+=dt*cadence(330/K,'run');bg+=dt*330;if(n>3){mode='tired';n=0;msg('bad','火越燒越大！','奔跑會帶進更多空氣，火得到更多氧氣，燒得更大。記住：停、躺、滾！')}}
+  if(mode==='roll'&&n>3.5){mode='out';n=0;msg('good','火熄滅了！','滾動把火和空氣隔開，火就熄了。接著用冷水「沖脫泡蓋送」處理燙傷，並送醫。')}
+  const m=bg%420;let s=R(0,0,640,440,'#dfeef5')+R(0,236,640,204,'#e3b27c')+R(0,228,640,12,'#c48e57');
+  for(let i=-1;i<3;i++)s+=win(90+i*420-m,50,150,110)+L(`M${330+i*420-m} 240L${240+i*420-m} 440`,'#d19d64',4);
+  const cx=320;air=(air+dt*(run?1.1:.32))%1000;
+  /* 滾：先往前滾一整圈，再滾回半圈，最後臉朝上 */
+  const deg=mode==='roll'?(n<2.1?360*ease(n/2.1):360-180*ease((n-2.1)/1.3)):0,down=mode==='lie'?span(n,0,1):/roll|out/.test(mode)?1:0,GY=414-30*down;
+  s+=E(cx-12*down,GY+2-down*6,mix(44,140,down),mix(8,15,down),'#5a3a20','opacity=".22"');
+  if(mode==='roll')s+=L('M548 292q34 50 0 100M548 292l2 20M548 292l20 6M548 392l2 -20M548 392l20 -6','#17734b',7);
+  const o={x:cx,y:GY,k:K,ph:mode==='roll'?deg*Math.PI/180*.9999:ph};
+  s+=act({panic:'panic',stop:['stop','stop2'],lie:['lie','lying'],roll:'roll',out:'out',run:'burn',tired:'tired'}[mode],dt,o);
+  /* 衣服上的火：站著在背後和側邊，躺下以後在背上；背貼到地面時火就被壓住 */
+  const vis=mode==='roll'?clamp(Math.cos(deg*Math.PI/180)+.3):1,hunch=run||mode==='tired'?1:0,fx=cx-mix(hunch?34:10,26,down),fy=GY-mix(140,34,down);
+  if(f>.03&&mode!=='out')s+=fire(fx,fy,(56+f*22)*(down?.9+.3*down:1)*Math.sqrt(Math.min(1,f)),62*f*vis,amb)+(f>1.2?fire(fx-14,fy-52,46*(f-.6),48*(f-.8),amb+3):'');
+  if(down<.5){
+    /* 氧氣被帶進火裡 */
+    for(let i=0;i<(run?7:3);i++){const q=(air+i/(run?7:3))%1,a=run?mix(620,cx,q):cx-20+Math.cos(i*2.1+2.6)*mix(190,60,q),b=run?230+((i*53)%120)-q*20:250+Math.sin(i*2.1+2.6)*mix(120,30,q);s+=o2(a,b,Math.sin(q*Math.PI)*(mode==='stop'?.45:1)*(1-down*2))}
+    if(run)for(let i=0;i<4;i++)s+=L(`M${600-((bg*1.3+i*170)%700)} ${110+i*66}h-70`,'#fff',6,'opacity=".7"');
+    if(run)s+=tagT(cx,18,300,'跑步帶進更多空氣','#b0333d','#fff',28);
+    if(mode==='stop')s+=tagT(cx,18,200,'停！不要跑','#17734b','#fff',28);
+  }else for(let i=0;i<4;i++){const q=(air*1.5+i/4)%1;s+=O(Math.sin(q*Math.PI)*clamp((1-f)*1.2)*(mode==='out'?clamp(1-n/2):1),puff(fx+(i-1.5)*26,fy-20-q*110,9+q*14,amb,i,'#b9c0c7'))}
+  if(mode==='roll'||(mode==='out'&&n<3))for(let i=0;i<3;i++)s+=o2(180+i*140,180+Math.sin(amb*2+i)*8,mode==='roll'?clamp(n*2)*.9:clamp(3-n)*.9);
+  if(/lie|roll|out/.test(mode))s+=tagT(cx,18,mode==='lie'?300:mode==='roll'?380:240,mode==='lie'?'躺下，雙手摀住臉':mode==='roll'?'左右滾，把火和空氣隔開':'火熄滅了！','#17734b','#fff',28);
+  return s;
 }
-function flames(x,y,f){if(f<=0.02)return '';var s='';for(var i=-2;i<=2;i++){var h=(46+Math.abs(i)*-6)*f*1.4,cx=x+i*18;s+='<path d="M'+(cx-12)+' '+y+' C'+(cx-10)+' '+(y-h*.6)+' '+(cx-3)+' '+(y-h*.8)+' '+cx+' '+(y-h)+' C'+(cx+3)+' '+(y-h*.8)+' '+(cx+10)+' '+(y-h*.6)+' '+(cx+12)+' '+y+' Z" fill="'+(i%2?'#FF7043':'#FFA726')+'" opacity=".9"/>'}return s}
-var svg=document.getElementById('sdrSvg');
-function draw(extra){svg.innerHTML='<rect width="420" height="320" fill="var(--surface)"/><rect x="0" y="290" width="420" height="30" fill="var(--sunk)"/>'+(extra||poses[stepI](fire))}
-function msg(c,t,p){var m=document.getElementById('sdrMsg');m.className='say'+(c?' '+c:'');m.innerHTML='<div class="t">'+t+'</div><p>'+p+'</p>'}
-var tips=['<b>停</b>：立刻停下來，不要奔跑。','<b>躺</b>：就地躺下，用雙手摀住臉。','<b>滾</b>：左右滾動，直到火熄滅。'];
+const st=SCENE.stage($('sdrSvg'),draw);
+const set=m=>{mode=m;n=0;st.step(0)};
 document.querySelectorAll('#big3 button').forEach(function(b){b.addEventListener('click',function(){
   var k=+b.dataset.k;
   if(k!==stepI){msg('bad','順序不對',stepI<3?'下一步是：'+tips[stepI]:'火已經熄了！');return}
   b.classList.add('done');stepI++;
-  if(stepI===1){fire=1;draw();msg('good','停下來了','不跑，火就不會得到更多空氣。下一步：'+tips[1])}
-  if(stepI===2){fire=.8;draw();msg('good','躺下、摀住臉','保護臉和呼吸道。下一步：'+tips[2])}
-  if(stepI===3){var n=0;var r=setInterval(function(){n++;fire=Math.max(0,.8-n*.1);var off=(n%2?18:-18);svg.innerHTML='<rect width="420" height="320" fill="var(--surface)"/><rect x="0" y="290" width="420" height="30" fill="var(--sunk)"/>'+person(210+off,'lie')+flames(210+off,262,fire);if(fire<=0){clearInterval(r);msg('good','火熄滅了！','滾動把火和空氣隔開，火就熄了。接著用冷水「沖脫泡蓋送」處理燙傷，並送醫。')}},260)}
+  if(stepI===1){set('stop');msg('good','停下來了','不跑，火就不會得到更多空氣。下一步：'+tips[1])}
+  if(stepI===2){set('lie');msg('good','躺下、摀住臉','保護臉和呼吸道。下一步：'+tips[2])}
+  if(stepI===3){set('roll');msg('','滾、滾、滾……','左右滾動，直到火熄滅。')}
 })});
-document.getElementById('run').addEventListener('click',function(){var n=0;var r=setInterval(function(){n++;var x=60+n*30;svg.innerHTML='<rect width="420" height="320" fill="var(--surface)"/><rect x="0" y="290" width="420" height="30" fill="var(--sunk)"/>'+person(x,'run')+flames(x,170,1+n*.12);if(n>=11){clearInterval(r);msg('bad','火越燒越大！','奔跑會帶進更多空氣，火得到更多氧氣，燒得更大。記住：停、躺、滾！')}},150)});
-function reset(){stepI=0;fire=1;document.querySelectorAll('#big3 button').forEach(function(b){b.classList.remove('done')});draw();msg('bad','衣服著火了！','第一步是什麼？')}
-document.getElementById('sdrReset').addEventListener('click',reset);reset();
+function reset(m){stepI=0;document.querySelectorAll('#big3 button').forEach(function(b){b.classList.remove('done')});f=1;set(m||'panic')}
+$('run').addEventListener('click',function(){reset('run');msg('bad','他一直跑……','看看身上的火變大還是變小？')});
+$('sdrReset').addEventListener('click',function(){reset();msg('bad','衣服著火了！','第一步是什麼？')});
+msg('bad','衣服著火了！','第一步是什麼？');
+})();
 
 /* 低姿勢 */
 var pose=0,time=document.getElementById('time');
+var LOW=(function(){
+  /* 走廊動畫：煙層高度、姿勢都平順變化；煙的高度 Y 和下面的判斷（layer、head）用同一套比例 */
+  const {R,L,C,E,T,O,line,near,puppet,cadence,smokeTop,tagT,exit,puff}=SCENE,act=puppet('low'),K=2.75;
+  const Y=[20,228,294,306],FY=404,SP=[120,95,52];let ys=190,ph=0,bg=0,drift=0;
+  function draw(amb,dt){
+    const t=+time.value;ys=near(ys,Y[t],dt,3);
+    const v=SP[pose];ph+=dt*cadence(v/K,['walk','crouch','crawl'][pose]);bg+=v*dt;drift+=(14-v*.5)*dt;const m=bg%360;
+    let s=R(0,0,640,460,'#f8ecd3')+R(0,0,640,20,'#c7ab84')+R(0,300,640,10,'#e2c79c')+R(0,310,640,FY-322,'#efd9b2')+R(0,FY-12,640,12,'#b98a5e')+R(0,FY,640,60,'#c99a6b');
+    for(let i=-1;i<3;i++){const x=i*360-m+90;s+=R(x,140,104,FY-152,'#b98358',4,line(3))+R(x+18,160,68,84,'#d3a274',3)+C(x+88,290,6,'#ffd64d',line(2))+L(`M${x-60} ${FY}l-30 60`,'#b5865a',3)+exit(x+234,206,1.05)+exit(x+234,364,.72)}
+    const cough=pose===0?ys>180:pose===1?ys>262:false;
+    s+=E(pose===2?318:300,FY+31,pose===2?96:46,8,'#5a3a20','opacity=".22"')+act(pose===2?'crawl':['walk','crouch'][pose]+(cough?'c':pose===0&&t===0?'f':''),dt,{x:pose===2?330:300,y:FY+30,k:K,ph});
+    if(cough)s+=[0,1].map(i=>{const u=(amb*.9+i/2)%1;return O(Math.sin(u*Math.PI),puff((pose?368:336)+u*34,(pose?290:214)-u*10,7+u*7,amb,i,'#d5dade'))}).join('');
+    s+=smokeTop(0,640,20,ys,amb,.8,'#59626b',drift);
+    if(pose&&!cough)s+=tagT(pose===2?200:470,pose===2?300:318,118,pose===2?'沿著牆爬':'一手扶牆','#1f4b41','#fff',19);
+    if(t>0)s+=T(20,54,22,'熱、有毒的濃煙','#fff','start');
+    s+=tagT(514,FY+14,236,t?'比較乾淨、比較涼':'走廊還沒有煙','#17734b','#fff',21);
+    return s;
+  }
+  return SCENE.stage(document.getElementById('lowSvg'),draw);
+})();
 function lowDraw(){
-  var t=+time.value,layer=[30,120,180,220][t];
-  var s='<rect width="440" height="320" fill="var(--surface)"/><defs><linearGradient id="sm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#263238" stop-opacity=".95"/><stop offset="1" stop-color="#607D8B" stop-opacity=".55"/></linearGradient></defs><rect x="0" y="0" width="440" height="'+layer+'" fill="url(#sm)"/><rect x="0" y="290" width="440" height="30" fill="#BCAAA4"/><rect x="0" y="0" width="14" height="320" fill="#8D6E63"/>';
-  s+='<text x="430" y="20" text-anchor="end" font-size="13" fill="#fff">熱、濃煙</text><text x="430" y="284" text-anchor="end" font-size="13" fill="var(--good)">比較乾淨、比較涼</text>';
-  var head;
-  if(pose===0){head=110;s+='<circle cx="220" cy="110" r="20" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/><rect x="200" y="132" width="40" height="80" rx="14" fill="#42A5F5"/><rect x="202" y="210" width="14" height="80" rx="7" fill="#37474F"/><rect x="224" y="210" width="14" height="80" rx="7" fill="#37474F"/>'}
-  if(pose===1){head=175;s+='<circle cx="190" cy="175" r="20" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/><rect x="200" y="170" width="70" height="36" rx="14" fill="#42A5F5"/><rect x="250" y="200" width="14" height="90" rx="7" fill="#37474F"/><rect x="230" y="200" width="14" height="90" rx="7" fill="#37474F"/>'}
-  if(pose===2){head=250;s+='<circle cx="150" cy="250" r="18" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/><rect x="160" y="246" width="90" height="30" rx="12" fill="#42A5F5"/><rect x="246" y="262" width="60" height="16" rx="8" fill="#37474F"/><rect x="130" y="262" width="12" height="28" rx="6" fill="var(--skin)"/><path d="M14 230 h0" /><rect x="14" y="228" width="0" height="0"/>'+'<path d="M150 240 L20 240" stroke="var(--skin-line)" stroke-dasharray="4 4"/><text x="70" y="232" font-size="12" fill="var(--muted)">一手扶牆</text>'}
-  svg2.innerHTML=s;
+  var t=+time.value,layer=[30,120,180,220][t],head=[110,175,250][pose];
   var inSmoke=head<layer;
   var sm=inSmoke?Math.min(100,30+(layer-head)*.6):Math.max(5,(layer-head+60)*.4);
   var tp=Math.max(10,Math.min(100,100-(head/320)*90+t*10));
@@ -174,7 +213,6 @@ function lowDraw(){
   else if(inSmoke){m.className='say bad';m.innerHTML='<div class="t">頭在濃煙裡！</div><p>吸進又熱又毒的煙非常危險。煙已經降下來了，要把頭壓得更低。</p>'}
   else{m.className='say good';m.innerHTML='<div class="t">頭在煙的下面</div><p>'+(pose===2?'低姿勢爬行，吸到比較乾淨、比較涼的空氣。沿著牆找出口！':'目前頭還在煙下面，但煙會越來越低，要隨時準備壓低身體。')+'</p>'}
 }
-var svg2=document.getElementById('lowSvg');
 document.querySelectorAll('#pose .chip').forEach(function(b){b.addEventListener('click',function(){pose=+b.dataset.p;document.querySelectorAll('#pose .chip').forEach(function(z){z.setAttribute('aria-pressed',z===b?'true':'false')});lowDraw()})});
 time.addEventListener('input',lowDraw);lowDraw();
 

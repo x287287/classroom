@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../assets/kit.css">
 <style>
 /* 樓梯間剖面賽跑：人 vs 煙；迷思翻牌 */
-.race svg{display:block;width:100%;height:auto}
+.race svg{display:block;width:100%;height:auto;max-height:78vh;border-radius:12px}
 .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
 @media (max-width:600px){.res{grid-template-columns:minmax(0,1fr)}}
 .res div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.6rem .8rem}
@@ -46,14 +46,14 @@
   <div class="two">
     <div class="stack">
       <p class="big">在平平的走廊上，煙每秒大約走 <b>0.5～1 公尺</b>，比人走路（每秒約 1～1.3 公尺）還慢。可是在<b>樓梯間</b>，熱煙往上衝，每秒可以跑 <b>3～5 公尺</b>，是人走路的好幾倍！</p>
-      <p>你住在 5 樓，3 樓的房子失火，濃煙正從樓梯間往上竄，往下的樓梯還沒有煙。要往上跑到頂樓（10 樓），還是往下跑到 1 樓？</p>
+      <p>你住在 5 樓，同一層樓的鄰居家失火了！樓梯間還沒有煙，可是大約 10 秒後，濃煙就會竄進來。要往上跑到頂樓（10 樓），還是往下跑到 1 樓？</p>
       <div class="btnrow"><button class="btn" type="button" id="up">往上跑到頂樓</button><button class="btn fill" type="button" id="down">往下跑（通道沒有煙時）</button><button class="btn" type="button" id="flat">在走廊上比一比</button></div>
-      <div class="res"><div><span class="muted" style="font-size:.85rem">你的位置</span><b id="rMe">5 樓</b></div><div><span class="muted" style="font-size:.85rem">煙的位置</span><b id="rSmoke">3 樓</b></div><div><span class="muted" style="font-size:.85rem">時間</span><b id="rT">0 秒</b></div></div>
+      <div class="res"><div><span class="muted" style="font-size:.85rem">你的位置</span><b id="rMe">5 樓</b></div><div><span class="muted" style="font-size:.85rem">煙的位置</span><b id="rSmoke">鄰居家</b></div><div><span class="muted" style="font-size:.85rem">時間</span><b id="rT">0 秒</b></div></div>
       <div class="say" id="raceMsg" aria-live="polite"><div class="t">準備</div><p>選一個方向開始。</p></div>
     </div>
     <figure class="fig race">
-      <svg viewBox="0 0 360 460" aria-hidden="true" id="raceSvg"></svg>
-      <figcaption>示意模擬：每層樓高約 3 公尺，人在樓梯每秒約爬 0.5 公尺高度，煙往上每秒 3 公尺</figcaption>
+      <svg viewBox="0 0 600 560" role="img" aria-label="人和煙在樓梯間、走廊賽跑的動畫" id="raceSvg"></svg>
+      <figcaption>示意模擬：每層樓高約 3 公尺，人在樓梯每秒約爬 0.5 公尺高度，煙往上每秒 3 公尺（人爬樓梯時快轉，煙竄上來時照實際速度）</figcaption>
     </figure>
   </div>
  </div>
@@ -99,38 +99,100 @@
 </footer>
 
 <script src="../assets/kit.js"></script>
+<script src="../assets/scene.js"></script>
+<script src="../assets/figures/stairs.js"></script>
 <script>
-var FL=10,H=40,svg=document.getElementById('raceSvg'),timer=null;
-function fy(f){return 440-f*H}
-function draw(me,smoke,mode){
-  var s='<rect width="360" height="460" fill="var(--surface)"/>';
-  for(var f=1;f<=FL;f++){var y=fy(f);s+='<line x1="40" y1="'+y+'" x2="340" y2="'+y+'" stroke="var(--line)" stroke-width="2"/><text x="30" y="'+(y+26)+'" text-anchor="end" font-size="13" fill="var(--muted)">'+f+'F</text>';s+='<path d="M220 '+(y+H)+' l20 -8 l20 -8 l20 -8 l20 -8 l20 -8" stroke="#BCAAA4" stroke-width="3" fill="none"/>'}
-  if(mode!=='flat'){var top=fy(smoke);s+='<rect x="200" y="'+top+'" width="140" height="'+Math.max(0,fy(3)-top)+'" fill="#455A64" opacity=".55"/>';if(fy(3)-top>24)s+='<text x="270" y="'+(top+20)+'" text-anchor="middle" font-size="14" fill="#fff">濃煙</text>'}
-  s+='<path d="M120 '+(fy(3)+H-4)+' q8 -14 0 -26 q-8 -12 0 -24" stroke="#FF7043" stroke-width="5" fill="none"/>';
-  var my=fy(me)+20;s+='<circle cx="270" cy="'+(my-6)+'" r="9" fill="#FFD54F" stroke="#8D6E63" stroke-width="2"/><rect x="263" y="'+(my+2)+'" width="14" height="14" rx="4" fill="#42A5F5"/>';
-  svg.innerHTML=s;
+/* ---------- 賽跑動畫 ----------
+   樓梯：人每秒爬 0.5 公尺、煙每秒 3 公尺、每層 3 公尺；煙在第 HEAD 秒竄進樓梯間。走廊：人每秒 1.1 公尺、煙 0.75 公尺。 */
+(function(){
+const {R,P,L,C,E,T,G,O,line,shade,clamp,mix,ease,near,fig,puppet,cadence,fire,puff,soft,band,clip,bub,tagT,exit}=SCENE;
+const FAST=2.5,HEAD=10,FH=150,XA=214,XB=500,SMK='#555e67',$=i=>document.getElementById(i),act=puppet('stairs');
+let mode='idle',run=false,t=0,me=5,smoke=5,pm=0,ps=0,cam=5,ph=0,after=0,sp=FAST,sph=0;                       // sph：煙往上飄的相位，用累加的
+const say=(c,h,p)=>{const m=$('raceMsg');m.className='say'+(c?' '+c:'');m.innerHTML='<div class="t">'+h+'</div><p>'+p+'</p>'};
+const put=(a,b,c)=>{$('rMe').textContent=a;$('rSmoke').textContent=b;$('rT').textContent=c+' 秒'};
+/* 第 k 層到第 k+1 層的樓梯，單數層往右上、雙數層往左上 */
+const posX=f=>{const k=Math.floor(f),u=f-k;return k%2?mix(XA,XB,u):mix(XB,XA,u)};
+function stairs(k,y){
+  const a=k%2?XA:XB,d=k%2?1:-1,n=10,w=(XB-XA)/n,h=FH/n;let p=`M${a} ${y}`;
+  for(let i=0;i<n;i++)p+=`V${y-(i+1)*h}H${a+d*(i+1)*w}`;
+  const b=a+d*(XB-XA);let r='';for(let i=1;i<n;i+=2)r+=`M${a+d*(i+.5)*w} ${y-(i+1)*h}v-46`;
+  return P(p+`V${y-FH+20}L${a+d*w} ${y+6}Z`,k%2?'#d9b48c':'#cda57b',line(2.5))+L(r,'#8b9aa3',3)+L(`M${a+d*w*.5} ${y-h-50}L${b-d*w*.4} ${y-FH-46}`,'#5f7480',6);
 }
-function flatDraw(pm,ps){var s='<rect width="360" height="460" fill="var(--surface)"/><rect x="20" y="180" width="320" height="100" fill="var(--sunk)" stroke="var(--line)"/><text x="180" y="170" text-anchor="middle" font-size="15" fill="var(--fg)">平平的走廊（30 公尺）</text>';s+='<rect x="20" y="182" width="'+(ps/30*320)+'" height="40" fill="#455A64" opacity=".55"/>';var x=20+pm/30*320;s+='<circle cx="'+x+'" cy="250" r="10" fill="#FFD54F" stroke="#8D6E63" stroke-width="2"/><rect x="'+(x-7)+'" y="258" width="14" height="14" rx="4" fill="#42A5F5"/><text x="340" y="300" text-anchor="end" font-size="13" fill="var(--good)">出口 →</text>';svg.innerHTML=s}
-function say(c,t,p){var m=document.getElementById('raceMsg');m.className='say'+(c?' '+c:'');m.innerHTML='<div class="t">'+t+'</div><p>'+p+'</p>'}
-function run(mode){
-  clearInterval(timer);var t=0,me=5,smoke=3,pm=0,ps=0;
-  say('','跑跑跑！','看看誰比較快……');
-  timer=setInterval(function(){
-    t+=1;
-    if(mode==='flat'){pm=Math.min(30,pm+1.1);ps=Math.min(30,ps+.75);flatDraw(pm,ps);document.getElementById('rMe').textContent=pm.toFixed(0)+' 公尺';document.getElementById('rSmoke').textContent=ps.toFixed(0)+' 公尺';document.getElementById('rT').textContent=t+' 秒';
-      if(pm>=30){clearInterval(timer);say('good','在走廊，你跑贏了','水平方向煙比人走路慢一點。但煙越積越多、越來越往下，所以還是要快點離開，不要停下來。')}return}
-    smoke=Math.min(FL,smoke+3/3);
-    if(mode==='up')me=Math.min(FL,me+.5/3*1);else me=Math.max(1,me-.5/3);
-    draw(me,smoke,mode);
-    document.getElementById('rMe').textContent=me.toFixed(1)+' 樓';document.getElementById('rSmoke').textContent='已到 '+Math.floor(smoke)+' 樓';document.getElementById('rT').textContent=t+' 秒';
-    if(mode==='up'&&smoke>=me){clearInterval(timer);say('bad','被濃煙追上了！','往上跑的時候，煙在樓梯間往上衝得比你快很多，才 '+t+' 秒就追上你，而且越往頂樓煙越濃、越熱。')}
-    if(mode==='down'&&me<=1){clearInterval(timer);say('good','安全到達 1 樓！','煙往上衝，你往下走，離煙越來越遠。所以只要往下的通道沒有煙、安全暢通，就要<b>往下、往外</b>逃生。')}
-  },300);
+/* 樓梯間的煙：先從門縫滲出來、積在平臺上方，再順著樓梯間往上升。前緣是一大段由淡變濃的漸層，沒有明顯的邊。
+   front＝煙升到幾樓（小數），den＝濃度 0～1 */
+function stairSmoke(amb,Y,front,den){
+  const yb=Y(5)-26,yt=Y(front)-84,h=yb-yt,soft1=Math.min(h*.62,FH*1.25),low=Math.min(h-soft1,64);let s='';
+  const d=den*.86;s+=R(92,yt,520,h,band(SMK,[[0,0],[soft1/h*.5,d*.36],[soft1/h,d],[1-low/h,d],[1,0]]));
+  const N=24;for(let i=0;i<N;i++){const k=(sph+i/N)%1,y=mix(yb-10,yt+10,k),wide=Math.min(1,.35+k*1.4+(front-5)*.4),x=mix(170,110+((i*197)%470),wide)+Math.sin(amb*.8+i*2)*12;
+    s+=O(Math.sin(k*Math.PI)*den*.9,puff(x,y,24+k*30,amb,i,i%3?SMK:'#717a83'))}
+  return s;
 }
-document.getElementById('up').addEventListener('click',function(){document.getElementById('rMe').textContent='5 樓';run('up')});
-document.getElementById('down').addEventListener('click',function(){run('down')});
-document.getElementById('flat').addEventListener('click',function(){run('flat')});
-draw(5,3,'up');
+function shaft(amb,dt){
+  const Y=f=>408-(f-cam)*FH;let s=R(90,-10,510,580,'#f6e7cd');
+  for(let k=Math.max(1,Math.floor(cam)-2);k<=Math.min(10,Math.floor(cam)+3);k++){
+    const y=Y(k),lf=k%2,x=lf?90:XB,dx=lf?116:544;
+    s+=R(90,y-FH+18,510,4,'#ead6b5');
+    /* 平臺和住家的門 */
+    const hot=k===5;s+=R(dx,y-112,46,112,hot?'#ffb45e':'#9b6a45',3,line(2.5))+(hot?clip(dx,y-112,46,112,fire(dx+24,y+4,50,96,amb)):R(dx+7,y-102,32,40,'#b98358',2)+C(dx+(lf?38:8),y-52,4,'#ffd64d'));
+    s+=tagT(lf?139:567,y-150,46,k+'F',hot?'#c73a22':'#1f4b41','#fff',20);
+    s+=R(x,y,lf?XA-90:600-XB,20,'#b98a5e',0,line(2.5));
+  }
+  for(let k=Math.max(1,Math.floor(cam)-3);k<=Math.min(9,Math.floor(cam)+3);k++)s+=stairs(k,Y(k));
+  if(Y(1)<560){s+=R(90,Y(1)+4,510,400,'#8a9a5b')+R(90,Y(1)+4,510,10,'#a9bd6d')+exit(212,Y(1)-134,.8,-1)}
+  if(Y(10)>-200)s+=R(90,Y(11)-400,510,400-FH*.05,'#cfe6f0')+T(345,Y(11)+44,24,'頂樓的門可能鎖住','#8a5a35');
+  /* 人：跑步的步伐和樓梯的坡度、速度配在一起 */
+  const x=posX(me),y=Y(me)+(me>=9.99||me<=1.01?0:2),right=Math.floor(me)%2===1,up=mode==='up',o={x,y,k:1.2,ph};
+  const who=mode==='idle'?act('idle',dt,{...o,x:x+6}):run?act(up?'up':'down',dt,{...o,flip:right!==up}):up?act('cough',dt,{...o,flip:!right}):act('relief',dt,o);
+  /* 煙 */
+  let sm='';const leak=mode==='idle'?.12:clamp(t/HEAD),on=mode!=='idle',front1=5+.5*ease(leak)+Math.max(0,smoke-5-.5*clamp((smoke-5)/.8))+(!run&&mode==='up'?Math.min(.75,after*.42):0);
+  if(on&&t>.4)sm+=stairSmoke(amb,Y,front1,clamp(.5*Math.pow(leak,1.3)+clamp((t-HEAD)/3)*.42));
+  for(let i=0;i<7;i++){const k=(amb*.24+i/7)%1;sm+=O(Math.sin(k*Math.PI)*(.25+.65*leak),puff(150+k*70+Math.sin(amb+i*2)*7,Y(5)-98-k*64,(8+k*22)*(.6+leak*.6),amb,i))}
+  s+=who+sm;
+  if(mode==='idle')s+=bub(250,Y(5)-190,214,['往上？還是往下？'],x+30,Y(5)-128,22);
+  if(on&&run&&t<HEAD)s+=O(clamp(t/2)*clamp((HEAD-t)/1.5),tagT(262,mode==='down'?Math.max(6,Y(5)-196):Math.min(514,Y(5)+4),250,'煙慢慢飄進樓梯間','#4a545d','#fff',20));
+  if(!run&&mode==='up')s+=O(clamp(after*1.2),bub(clamp(x-120,100,350),y-216,230,['煙追上來了！'],x,y-134,24,'#ffe1dc'));
+  /* 左邊：整棟樓 */
+  const m=f=>506-(f-1)*46;s+=R(0,-10,92,580,'#fff8ec')+L('M92 -10V570','#c99b62',4)+R(12,m(10)-46,68,460,'#fff',4,line(3))+P(`M4 ${m(10)-44}L46 ${m(10)-66}L88 ${m(10)-44}Z`,'#c98f62',line(3));
+  if(on){const a=m(Math.min(10.2,front1))-50,z=m(5)-16,q=Math.min(60,(z-a)*.6);s+=clip(14,m(10)-44,64,600,R(14,a,64,z-a,band('#68717a',[[0,0],[q/(z-a),1],[1,1]])))}
+  for(let f=1;f<=10;f++)s+=L(`M12 ${m(f)}H80`,'#d9c3a3',2)+T(28,m(f)-16,18,f,(f>5||f===5)&&smoke>=f&&t>=HEAD&&mode!=='idle'?'#fff':'#7a5a40');
+  s+=fire(66,m(5)-2,20,26,amb)+fig('stairs','head',0,{x:50,y:m(me)+86,k:1.22});
+  return s;
+}
+/* 走廊的煙：貼著天花板往前伸，前端薄薄的、後面慢慢變厚 */
+function hallSmoke(amb,w,yC,th){
+  let s='';const st=20,sh=(amb*16)%st;
+  for(let i=-3;i*st<w+30;i++){const x=i*st+sh-20,q=clamp((w+14-x)/190),r=mix(12,th*.62,Math.pow(q,.7));if(q<=0)continue;const j=i-Math.floor(amb*16/st);
+    s+=C(x,yC+r*.55+Math.sin(j*2.1+amb*.7)*5*q,r*1.7,soft(SMK,.3+.35*q))+(j%2?C(x+8,yC+r*.9+Math.sin(j*1.3-amb*.8)*7*q,r*1.05,soft('#7a838b',.28*q)):'')}
+  return R(0,yC-20,Math.max(0,w),0,'none')+s;
+}
+function hall(amb,dt){
+  const X=v=>62+v/30*470,yF=420,yC=170,x=X(pm);
+  let s=R(0,-10,600,580,'#f6e7cd')+R(0,yC,600,yF-yC,'#fbf1de')+R(0,yC-14,600,14,'#d9b48c')+R(0,yF,600,150,'#c99a6b')+R(0,yF-12,600,12,'#b98a5e');
+  s+=T(300,80,30,'平平的走廊，30 公尺')+T(300,120,22,'煙會沿著天花板前進','#7a5a40');
+  for(let i=0;i<4;i++)s+=R(110+i*105,yF-190,62,178,'#b98358',3,line(2.5))+C(162+i*105,yF-96,5,'#ffd64d');
+  s+=R(0,yF-196,44,184,'#ffb45e',3,line(2.5))+clip(0,yF-196,44,184,fire(20,yF-10,54,150,amb))+R(546,yF-196,54,184,'#d9f0dc',3,line(2.5))+exit(546,yC+26,.85);
+  for(let i=0;i<=30;i+=10)s+=L(`M${X(i)} ${yF+18}v16`,'#fff',4)+T(X(i),yF+62,22,i+(i===30?' 公尺':''),'#fff',i===30?'end':'middle');
+  s+=E(x,yF+11,30,5,'#5a3a20','opacity=".2"')+act(run?'walk':'relief',dt,{x,y:yF+10,k:1.72,ph});
+  return s+clip(0,yC,600,yF-yC,O(clamp(.35+t*.12),hallSmoke(amb,X(ps)-44,yC,34+Math.min(40,t*1.6))));
+}
+function draw(amb,dt){
+  sp=near(sp,mode==='flat'||t<HEAD-.6||smoke>=10?FAST:1,dt,6);
+  if(run){const d=dt*sp;t+=d;ph+=dt*(mode==='flat'?cadence(1.1*sp*470/30/1.72,'walk'):cadence(.5/3*sp*(XB-XA)/1.2,'stair'));
+    if(mode==='flat'){pm=Math.min(30,pm+1.1*d);ps=Math.min(30,ps+.75*d);put(pm.toFixed(0)+' 公尺',ps.toFixed(0)+' 公尺',Math.round(t));
+      if(pm>=30){run=false;say('good','在走廊，你跑贏了','水平方向煙比人走路慢一點。但煙越積越多、越來越往下，所以還是要快點離開，不要停下來。')}
+    }else{
+      me=clamp(me+(mode==='up'?1:-1)*.5/3*d,1,10);if(t>HEAD)smoke=Math.min(10,5+(t-HEAD));
+      put(me.toFixed(1)+' 樓',t<HEAD?'鄰居家':'已到 '+Math.floor(smoke)+' 樓',Math.round(t));
+      if(mode==='up'&&t>HEAD&&smoke>=me){run=false;after=0;say('bad','被濃煙追上了！','你先跑了 '+HEAD+' 秒，才爬不到 2 層樓。煙竄進樓梯間以後，只花大約 '+Math.max(1,Math.round(t-HEAD))+' 秒就追上你，而且越往頂樓煙越濃、越熱。')}
+      if(mode==='down'&&me<=1){run=false;say('good','安全到達 1 樓！','煙往上衝，你往下走，離煙越來越遠。所以只要往下的通道沒有煙、安全暢通，就要<b>往下、往外</b>逃生。')}
+    }}
+  after+=dt;sph+=dt*(.16+.3*clamp((smoke-5)/2));cam=near(cam,me,dt,5);
+  return mode==='flat'?hall(amb,dt):shaft(amb,dt);
+}
+const st=SCENE.stage($('raceSvg'),draw);
+const go=m=>()=>{if((m==='flat')!==(mode==='flat'))act.reset();mode=m;run=true;t=pm=ps=after=0;sp=FAST;me=smoke=cam=5;put(m==='flat'?'0 公尺':'5 樓',m==='flat'?'0 公尺':'鄰居家',0);say('','跑跑跑！','看看誰比較快……');st.step(0)};
+$('up').addEventListener('click',go('up'));$('down').addEventListener('click',go('down'));$('flat').addEventListener('click',go('flat'));
+})();
 
 var myths=[
   {q:'用塑膠袋套住頭，裡面可以裝空氣。',a:'塑膠袋遇熱會<b>融化</b>，黏在臉上造成燙傷；袋子裡那一點空氣也撐不了多久。',book:1},

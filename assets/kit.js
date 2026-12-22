@@ -341,12 +341,10 @@
     });
 
     document.documentElement.classList.add("k-paged");
-    /* 大螢幕把情境插圖放到右邊（kit.css 的 .k-wide）。第三單元第三課的 5 份動畫還在重做，先不套用 */
-    if (!/\/u3-3[a-e]-/.test(location.pathname)) {
-      document.documentElement.classList.add("k-wide");
-      /* 只有 1～2 張插圖的才移到旁邊；更多張的是互相比較用，維持原本一排 */
-      [].forEach.call(document.querySelectorAll(".k-pics"), function (g) { if (g.children.length < 3) g.classList.add("few"); });
-    }
+    /* 大螢幕把情境插圖放到右邊（kit.css 的 .k-wide） */
+    document.documentElement.classList.add("k-wide");
+    /* 只有 1～2 張插圖的才移到旁邊；更多張的是互相比較用，維持原本一排 */
+    [].forEach.call(document.querySelectorAll(".k-pics"), function (g) { if (g.children.length < 3) g.classList.add("few"); });
     /* 封面上「從第 1 站開始」 */
     var start = h("div", "k-start"); var sb = h("button", "btn fill", "從" + (pages[0].no || "第一站") + "開始 →"); sb.type = "button";
     start.appendChild(sb); nav.parentNode.insertBefore(start, nav.nextSibling);

@@ -11,8 +11,9 @@
 .parts svg{display:block;width:100%;height:auto}
 .part{cursor:pointer}
 .part:focus{outline:none}
-.part .hl{fill:transparent;stroke:transparent;stroke-width:4}
-.part:hover .hl,.part:focus-visible .hl,.part.on .hl{stroke:var(--accent);stroke-dasharray:6 5}
+.parts svg,.down svg{border-radius:12px}
+.part .hl{fill:transparent;stroke:transparent;stroke-width:5}
+.part:hover .hl,.part:focus-visible .hl{stroke:var(--accent);stroke-dasharray:6 5}
 .down svg{display:block;width:100%;height:auto}
 .range{width:100%;height:46px;accent-color:var(--accent);cursor:pointer}
 </style>
@@ -37,19 +38,8 @@
   <div class="k-sec-head"><span class="no">第 1 站</span><h2>緩降機長什麼樣子？</h2></div>
   <div class="two">
     <figure class="fig parts">
-      <svg viewBox="0 0 460 440" role="group" aria-label="緩降機構造圖">
-        <rect width="460" height="440" fill="var(--surface)"/>
-        <rect x="0" y="0" width="60" height="440" fill="#ECEFF1"/><rect x="60" y="0" width="6" height="440" fill="#B0BEC5"/>
-        <rect x="66" y="180" width="140" height="10" fill="#9E9E9E"/>
-        <g class="part" data-p="0" tabindex="0" role="button" aria-label="固定架"><path d="M66 60 H200 V80 H86 V300 H66 Z" fill="#78909C"/><path d="M190 80 l0 30" stroke="#78909C" stroke-width="8"/><rect class="hl" x="56" y="50" width="160" height="260" rx="10"/></g>
-        <g class="part" data-p="1" tabindex="0" role="button" aria-label="掛鉤"><path d="M190 110 q-14 0 -14 14 q0 14 14 14" stroke="#455A64" stroke-width="7" fill="none"/><circle class="hl" cx="188" cy="124" r="26"/></g>
-        <g class="part" data-p="2" tabindex="0" role="button" aria-label="調速器"><rect x="160" y="138" width="56" height="56" rx="14" fill="#E53935"/><circle cx="188" cy="166" r="12" fill="#FFCDD2"/><rect class="hl" x="150" y="128" width="76" height="76" rx="16"/></g>
-        <g class="part" data-p="3" tabindex="0" role="button" aria-label="繩索"><path d="M176 194 L140 420 M200 194 L300 300" stroke="#5D4037" stroke-width="4"/><path class="hl" d="M120 200 L330 200 L330 430 L120 430 Z" stroke-width="0"/></g>
-        <g class="part" data-p="4" tabindex="0" role="button" aria-label="安全帶"><ellipse cx="310" cy="316" rx="34" ry="20" fill="none" stroke="#FB8C00" stroke-width="8"/><circle cx="292" cy="300" r="6" fill="#455A64"/><ellipse class="hl" cx="310" cy="316" rx="50" ry="34"/></g>
-        <g class="part" data-p="5" tabindex="0" role="button" aria-label="捲繩輪盤"><circle cx="140" cy="404" r="26" fill="#90A4AE" stroke="#546E7A" stroke-width="3"/><circle cx="140" cy="404" r="8" fill="#546E7A"/><circle class="hl" cx="140" cy="404" r="38"/></g>
-        <g font-size="14" fill="var(--muted)"><text x="220" y="72">固定架</text><text x="220" y="124">掛鉤</text><text x="228" y="172">調速器</text><text x="236" y="236">繩索</text><text x="356" y="320">安全帶</text><text x="176" y="410">捲繩輪盤</text></g>
-      </svg>
-      <figcaption>緩降機構造示意圖・點一點每個零件</figcaption>
+      <svg viewBox="0 0 600 520" role="group" aria-label="緩降機構造圖" id="partSvg"></svg>
+      <figcaption>緩降機構造示意圖・點一點每個零件，看它和其他零件怎麼一起動</figcaption>
     </figure>
     <div class="stack">
       <div class="say" id="partInfo" aria-live="polite"></div>
@@ -73,7 +63,7 @@
       <div class="btnrow"><button class="btn" type="button" id="fall">沒有調速器</button><button class="btn fill" type="button" id="slow">用緩降機下降</button></div>
       <div class="say" id="downMsg" aria-live="polite"><div class="t">比較看看</div><p>按上面的按鈕。</p></div>
     </div>
-    <figure class="fig down"><svg viewBox="0 0 360 420" aria-hidden="true" id="downSvg"></svg><figcaption>示意動畫，非實際速度</figcaption></figure>
+    <figure class="fig down"><svg viewBox="0 0 640 540" role="img" aria-label="比較沙包直接掉落和用緩降機下降的動畫" id="downSvg"></svg><figcaption>示意動畫，非實際速度。每隔相同時間畫一個點</figcaption></figure>
   </div>
  </div>
 </section>
@@ -107,6 +97,8 @@
 </footer>
 
 <script src="../assets/kit.js"></script>
+<script src="../assets/scene.js"></script>
+<script src="../assets/figures/desc.js"></script>
 <script>
 var parts=[
   {n:'固定架',d:'裝在窗邊或陽臺的金屬架。使用前要先<b>展開</b>，讓緩降機可以掛在牆外面，下降時才不會撞到牆。'},
@@ -117,20 +109,143 @@ var parts=[
   {n:'捲繩輪盤',d:'繩子捲在這裡。使用時要先往下<b>丟</b>，並確認下面沒有東西擋住。'}
 ];
 function pickPart(i){document.querySelectorAll('.part').forEach(function(p){p.classList.toggle('on',+p.dataset.p===i)});var m=document.getElementById('partInfo');m.className='say';m.innerHTML='<div class="t">'+parts[i].n+'</div><p class="big">'+parts[i].d+'</p>'}
+/* 構造圖：整組裝置一起畫，按任何一個零件，都用同一組狀態示範它和相連的零件怎麼一起動。
+   ST() 算出「按下零件 on 之後第 n 秒」每個東西的位置，示範完再平順回到原位（REST）。 */
+(function(){
+const {R,P,L,C,E,T,G,O,line,clamp,mix,ease,span,puppet,tagT}=SCENE,$=i=>document.getElementById(i),sv=$('partSvg');
+const tip=394,LX=376,RX=412,GY=212,K=1.15,TX=176,TY=452,TK=1.35;   // 掛點、左右兩條繩、調速器高度、人物大小、室內老師的位置
+const part=(i,n,s)=>`<g class="part" data-p="${i}" tabindex="0" role="button" aria-label="${n}">${s}</g>`;
+sv.innerHTML='<g id="partArt"></g>'
+ +part(0,'固定架','<rect class="hl" x="96" y="60" width="272" height="54" rx="12"/><rect x="92" y="114" width="76" height="344" fill="transparent"/>')
+ +part(1,'掛鉤','<ellipse class="hl" cx="394" cy="134" rx="34" ry="34"/>')
+ +part(3,'繩索','<rect class="hl" x="358" y="262" width="72" height="50" rx="14"/><rect x="396" y="310" width="34" height="90" fill="transparent"/>')
+ +part(2,'調速器','<circle class="hl" cx="394" cy="212" r="46"/>')
+ +part(4,'安全帶','<ellipse class="hl" cx="372" cy="352" rx="50" ry="44"/>')
+ +part(5,'捲繩輪盤','<circle class="hl" cx="430" cy="446" r="46"/>');
+const REST={arm:1,ux:0,uy:0,latch:1,nut:0,a:318,b:410,reel:1,rx:430,ry:446,rr:1,spin:0,p1:0,p2:0,load:0,dip:0,brake:0,inn:0,ring:1,low:0,tea:0};
+const LAST=[6,5.8,6.4,7.2,6.6,5.4],back=.7;
+let on=-1,n=0;
+const old=pickPart;pickPart=function(i){old(i);on=i;n=0;st.step(0)};
+function ST(){
+  const s={...REST},t=n;let cap='';
+  if(on===0){s.arm=mix(.1,1,span(t,.1,1.4));s.p1=span(t,1.7,2.2);s.a=300+18*(1-s.p1);s.dip=4*s.p1+Math.sin(clamp((t-1.8)/.9)*Math.PI*3)*3*(1-clamp((t-1.8)/.9));s.load=span(t,2.4,2.9);s.reel=1-s.p1;s.b=mix(410,396,s.p1);
+    cap=t<1.6?'轉出窗外，架好':'撐住底下全部的重量'}
+  if(on===1){s.ux=mix(46,0,span(t,.6,1.5));s.uy=mix(96,0,span(t,.1,1.3));s.latch=span(t,1.6,2);s.nut=720*span(t,2.1,3.4);const q=clamp((t-3.7)/1.3);s.dip=6*Math.abs(Math.sin(q*Math.PI*2));s.a=318+s.dip*.8;
+    cap=t<1.7?'把整組掛上固定架':t<3.6?'鎖頭轉緊，才不會鬆開':'拉一拉，確定很牢'}
+  if(on===2){s.p1=span(t,0,.4);s.reel=1-s.p1;const d=clamp((t-.6)/4.6)*100;s.a=mix(318,288,span(t,0,.5))+d;s.b=mix(410,396,span(t,0,.5))-d;s.brake=t>.6&&t<5.2?1:0;s.dip=3*s.p1;
+    cap=t<3?'人的重量拉著繩子，齒輪就轉動':'齒輪和煞車讓繩子慢慢放'}
+  if(on===3){const d=100*ease((t-.4)/2.6),u=100*ease((t-3.8)/2.6);s.reel=1-span(t,0,.4);s.p1=span(t,0,.4)*(1-span(t,3,3.4));s.p2=span(t,3.4,3.8);s.a=mix(318,288,span(t,0,.4))+d-u;s.b=mix(410,396,span(t,0,.4))-d+u;s.dip=3*Math.max(s.p1,s.p2);
+    cap=t<3.2?'一邊往下，另一邊就往上':'換另一邊，下一個人接著用'}
+  if(on===4){s.tea=span(t,0,.4);s.inn=span(t,.2,1.3);s.low=span(t,1.6,2.6);s.ring=1-span(t,2.8,3.4);
+    cap=t<1.5?'把安全帶拿進來':t<2.7?'從頭套進去，套在腋下':'束環拉緊，再連著繩子下降'}
+  if(on===5){const f=clamp((t-1.1)/1.3);s.rx=t<1.1?mix(430,316,span(t,0,.8)):mix(316,RX,Math.min(1,f*1.5));s.ry=t<1.1?mix(446,250,span(t,0,.8)):250-150*f+470*f*f;s.rr=mix(1,.45,f);s.spin=t<1.1?-120*span(t,0,.8):900*f;
+    cap=t<1.1?'先看清楚樓下有沒有人':t<2.6?'丟下去，繩子跟著放開':'繩子直直垂到地面'}
+  return [s,cap];
+}
+const gear=(x,y,r,m,c,a)=>{let d='';for(let i=0;i<m*4;i++){const b=(i+.5)/m/4*Math.PI*2+a*Math.PI/180,q=i%4<2?r:r*.76;d+=(i?'L':'M')+(x+Math.cos(b)*q).toFixed(1)+' '+(y+Math.sin(b)*q).toFixed(1)}return P(d+'Z',c,line(2))+C(x,y,r*.26,'#fff',line(2))};
+/* 安全帶：(x,y) 是上端；w＝圈的大小（1 是鬆的） */
+const loop=(x,y,w,half)=>{const rx=mix(17,36,w),ry=mix(7,18,w),cy=y+34,arc=h=>`M${x-rx} ${cy}A${rx} ${ry} 0 0 ${h} ${x+rx} ${cy}`,one=(d)=>L(d,'#27407c',12)+L(d,'#3f63b5',8);return (half!==2?one(arc(1)):'')+(half!==1?one(arc(0))+one(`M${x} ${y}V${cy+ry-8}`)+R(x-9,y+mix(24,8,w),18,11,'#d8402f',3,line(2)):'')};
+const cord=(d,off)=>L(d,'#8a5a35',7)+L(d,'#dcb685',4,`stroke-dasharray="7 6" stroke-dashoffset="${off.toFixed(1)}"`);
+const A1=puppet('desc'),A2=puppet('desc'),A3=puppet('desc');
+const lab=(x,y,t,o)=>O(o,R(x-10,y-24,t.length*22+20,34,'#fff',17,'opacity=".92"')+T(x,y,22,t,SCENE.INK,'start'));
+function draw(amb,dt){
+  n+=dt;let s=REST,cap='',w=1;                                    // w：1＝在原位
+  if(on>=0&&n<LAST[on]+back){const q=ST();s=q[0];cap=q[1];const k=span(n,LAST[on],LAST[on]+back),i=1-span(n,0,.25);w=Math.max(k,i);if(k>0){const o={};for(const z in REST)o[z]=mix(s[z],REST[z],k);s=o}}
+  const ax=130+(tip-130)*s.arm,ox=ax-tip+s.ux,oy=s.uy+s.dip,by=78+s.dip,X=v=>v+ox,Y=v=>v+oy,sway=Math.sin(amb*1.3)*1.5;
+  const ga=(s.a-318)*3.2,hide=1-Math.max(s.p1,0);
+  let h=R(0,0,600,520,'#bfe4f4')+E(470,70,54,18,'#fff')+E(520,56,40,18,'#fff')+P('M300 520V430H350V400H420V440H480V390H560V430H600V520Z','#a9d0df')
+   +R(0,0,262,520,'#fdebcb')+R(0,458,262,62,'#c9935f')+R(0,446,262,12,'#d8a976');
+  /* 固定架：直柱、伸出去的橫桿 */
+  h+=R(262,-6,30,44,'#d8c3a4',0,line(3))+R(92,440,76,18,'#7b8a93',3,line(3))+R(118,96,24,346,'#90a0a9',3,line(3))+R(124,130,5,280,'#b9c6cd',2)
+   +P(`M108 78H${ax+2}Q${ax+14} ${78+s.dip} ${ax+14} ${by+12}V${by+24}H${ax-10}L108 102Z`,'#90a0a9',line(3))+L(`M122 86L${ax} ${86+s.dip}`,'#c3cfd5',4)+(s.arm>.4?L(`M142 160L${130+66*s.arm} 102`,'#6c7b84',9):'')+R(108,72,44,38,'#7b8a93',5,line(3))
+   +E(ax,by+36,9,12,'none','stroke="#4c5a62" stroke-width="6"');
+  h+=R(262,300,30,220,'#d8c3a4',0,line(3))+R(254,288,46,16,'#b98a5e',3,line(3));
+  /* 老師在室內套安全帶 */
+  const wx=TX+9,ringY=mix(mix(318,248,s.inn),TY-66*TK-34,s.low),ringX=mix(X(LX),wx,s.inn),worn=on===4&&n>3.4&&w<.5;
+  const inside=s.inn>.02;
+  /* 右邊的繩子和輪盤（或另一條安全帶） */
+  const rb=Y(GY+34);
+  if(s.reel>.02){const sag=s.rx<RX-8?`Q${X(RX)} ${mix(s.ry,rb,.2)+30} ${s.rx+ox} ${s.ry+(on===5?0:oy)}`:`L${s.rx+ox-14*s.rr} ${s.ry+(on===5?0:oy)-10}`;h+=O(s.reel,cord(`M${X(RX)} ${rb-6}${sag}`,s.spin*.3))}
+  if(s.reel<.98)h+=O(1-s.reel,cord(`M${X(RX)} ${rb-6}V${Y(s.b)}`,s.b)+(s.p2<.98?O(1-s.p2,loop(X(RX),Y(s.b),.55)):''));
+  /* 左邊的繩子：放下去多少，右邊就升上來多少 */
+  if(inside)h+=O(1,cord(`M${X(LX)} ${rb-6}L${mix(X(LX),300,s.inn)} ${mix(Y(300),284,s.inn)}L${mix(X(LX),256,s.inn)} ${mix(Y(310),284,s.inn)}L${worn?wx:ringX} ${worn?TY-78*TK:ringY}`,0));
+  else h+=cord(`M${X(LX)} ${rb-6}V${Y(s.a)}`,-s.a);
+  if(s.p1<.98&&!inside)h+=O(1-s.p1,G(`rotate(${sway},${X(LX)},${Y(s.a)})`,loop(X(LX),Y(s.a),1)));
+  if(inside&&!worn)h+=loop(ringX,ringY,s.ring,1);
+  if(s.tea>.02)h+=E(TX,TY+2,30,5,'#5a3a20',`opacity="${.2*s.tea}"`)+A3(n<1.2?'tidle':n<2.7?'arms':n<3.4?'puton':'wear',dt,{x:TX,y:TY,k:TK,op:s.tea});
+  if(inside&&!worn)h+=loop(ringX,ringY,s.ring,2);
+  if(s.p1>.02)h+=A1('dang',dt,{x:X(LX)-8,y:Y(s.a)+78*K,k:K,op:s.p1});
+  if(s.p2>.02)h+=A2('dang',dt,{x:X(RX)-8,y:Y(s.b)+78*K,k:K,op:s.p2});
+  if(s.reel>.02)h+=O(s.reel,G(`translate(${s.rx+ox},${s.ry+(on===5?0:oy)}) rotate(${s.spin})`,C(0,0,34,'#3a3f45',line(3))+C(0,0,12+15*s.rr,'#d8b07c')+[0,60,120].map(a=>L('M0 -29V29','#3a3f45',7,`transform="rotate(${a})"`)).join('')+C(0,0,8,'#dfe5e8',line(2))));
+  /* 掛鉤 */
+  const hx=X(tip),hy=Y(0);
+  h+=P(`M${hx-10} ${hy+134}Q${hx-18} ${hy+164} ${hx} ${hy+168}Q${hx+18} ${hy+164} ${hx+10} ${hy+134}`,'none','stroke="#4c5a62" stroke-width="7" stroke-linecap="round"')+P(`M${hx-10} ${hy+136}Q${hx-10} ${hy+118} ${hx} ${hy+117}`,'none','stroke="#4c5a62" stroke-width="7" stroke-linecap="round"')
+   +G(`translate(${hx+11},${hy+138}) rotate(${mix(58,0,s.latch)})`,L('M0 2Q0 -18 -10 -21','#6c7b84',6)+R(-7,-9,14,19,'#d8922b',3,line(2))+[0,1,2].map(i=>{const q=((s.nut/120+i/3)%1);return L(`M${-6+q*12} -7V8`,'#a8661a',2)}).join(''));
+  /* 調速器 */
+  h+=R(hx-10,hy+164,20,18,'#5f6d75',3,line(2.5))+C(hx,Y(GY),40,'#dfe5e8',line(3))+C(hx,Y(GY),31,s.brake?'#79b6dc':'#5fa3cf',line(2))+gear(hx-8,Y(GY-4),20,10,'#ffd25e',ga)+gear(hx+17,Y(GY+10),12,7,'#f08a4b',-ga*1.6)+R(hx-22,Y(GY+19),26,8,s.brake?'#e8402c':'#b9564b',4,line(2));
+  /* 力量傳遞：人→安全帶→繩子→調速器→掛鉤→固定架→地板 */
+  if(s.load>.02){const path=[[X(LX),Y(s.a)],[X(LX),Y(GY)],[hx,by+34],[ax,by+14],[130,92],[130,440]],len=[];let tot=0;for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);len.push(d);tot+=d}
+    for(let j=0;j<9;j++){let d=((amb*.22+j/9)%1)*tot,i=0;while(i<len.length-1&&d>len[i])d-=len[i++];const u=Math.min(1,d/len[i]);h+=O(s.load,C(mix(path[i][0],path[i+1][0],u),mix(path[i][1],path[i+1][1],u),6,'#e8402c','stroke="#fff" stroke-width="2"'))}}
+  if((on===2||on===3)&&w<.5){const dn=on===2?(n>.6&&n<5.2?1:0):n<3?1:n>3.8&&n<6.4?-1:0;if(dn)h+=[[LX-52,dn],[RX+50,-dn]].map(([x,q])=>{const y=350;return L(`M${x} ${y-20*q}v${40*q}m-10 ${-10*q}l10 ${10*q}l10 ${-10*q}`,q>0?'#17734b':'#2a64a3',6)}).join('')}
+  /* 名稱和說明 */
+  h+=lab(176,204,'固定架',on===0?Math.max(w,span(n,1.5,1.8)):w)+lab(438+ox,140+oy,'掛鉤',on===1?1:w)+lab(448,220,'調速器',on===2?1:w)+lab(436,294,'繩索',w)+lab(434,360,'安全帶',w)+lab(476,454,'輪盤',w)+T(20,40,22,'室內','#8a5a35','start')+T(580,40,22,'窗外','#2b5a6e','end');
+  if(cap&&w<.9)h+=O(1-w,tagT(300,474,cap.length*22+36,cap,'#1f4b41','#fff',22));
+  return h;
+}
+const st=SCENE.stage(sv,draw,$('partArt'));
+})();
 document.querySelectorAll('.part').forEach(function(p){var go=function(){pickPart(+p.dataset.p)};p.addEventListener('click',go);p.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
 document.getElementById('partInfo').innerHTML='<div class="t">點一點</div><p>點左邊圖上的零件，看看它的功用。</p>';
 
-var dsvg=document.getElementById('downSvg'),anim=null;
-function scene(y,rope){return '<rect width="360" height="420" fill="var(--surface)"/><rect x="0" y="0" width="120" height="420" fill="#ECEFF1"/>'+[60,160,260].map(function(yy){return '<rect x="20" y="'+yy+'" width="80" height="60" fill="#B3E5FC" stroke="#90A4AE"/>'}).join('')+'<rect x="0" y="400" width="360" height="20" fill="#A5D6A7"/><rect x="120" y="40" width="70" height="8" fill="#78909C"/><rect x="178" y="48" width="24" height="24" rx="6" fill="#E53935"/>'+(rope?'<line x1="190" y1="72" x2="190" y2="'+y+'" stroke="#5D4037" stroke-width="3"/>':'')+'<circle cx="190" cy="'+(y+10)+'" r="12" fill="#FFD54F" stroke="#8D6E63" stroke-width="2"/><rect x="178" y="'+(y+22)+'" width="24" height="34" rx="8" fill="#42A5F5"/>'+(rope?'<ellipse cx="190" cy="'+(y+30)+'" rx="16" ry="6" fill="none" stroke="#FB8C00" stroke-width="4"/>':'')}
-function play(slow){clearInterval(anim);var y=60,v=0,t=0;var m=document.getElementById('downMsg');
-  anim=setInterval(function(){t++;if(slow){y+=6}else{v+=1.6;y+=v}
-    if(y>=344){y=344;clearInterval(anim);m.className='say '+(slow?'good':'bad');m.innerHTML=slow?'<div class="t">平安落地</div><p>調速器讓人一直用差不多的速度慢慢往下，落地時不會受傷。</p>':'<div class="t">越掉越快！</div><p>沒有調速器，掉下去的速度會越來越快，落地時非常危險。</p>'}
-    dsvg.innerHTML=scene(y,slow);
-  },40);
+/* ---------- 下降動畫 ----------
+   沒有調速器：用沙包示範，等加速度往下掉。用緩降機：等速下降，另一端的安全帶同時升上來。 */
+(function(){
+const {R,P,L,C,E,T,G,O,line,clamp,mix,span,puppet,tagT,puff,win}=SCENE,$=i=>document.getElementById(i);
+const act=puppet('desc'),K=1.3;
+const Y0=128,H=242,TF=1.8,TS=6.4,GAP=.3;               // 起點、高度、沙包落地秒數、緩降落地秒數、每幾秒畫一點
+let mode='',t=0,done=0,after=0,ga=0;const dots={fall:[],slow:[]};
+const pos=(m,t)=>m==='fall'?H*Math.min(1,(t/TF)**2):H*Math.min(1,t/TS);
+const msg=(c,h,p)=>{const m=$('downMsg');m.className='say'+(c?' '+c:'');m.innerHTML='<div class="t">'+h+'</div><p>'+p+'</p>'};
+const gear=(x,y,r,n,c,a)=>{let d='';for(let i=0;i<n*4;i++){const b=(i+.5)/n/4*Math.PI*2+a,q=i%4<2?r:r*.76;d+=(i?'L':'M')+(x+Math.cos(b)*q).toFixed(1)+' '+(y+Math.sin(b)*q).toFixed(1)}return P(d+'Z',c,line(2))+C(x,y,r*.28,'#fff',line(2))};
+function strap(x,y){return L(`M${x} ${y-34}V${y-12}`,'#3f63b5',7)+E(x,y,13,9,'none','stroke="#3f63b5" stroke-width="6"')+R(x-6,y-20,12,9,'#d8322b',3)}
+function draw(amb,dt){
+  after+=dt;
+  if(mode&&!done){t+=dt;if(mode==='slow')ga+=dt*2.4;
+    const lim=mode==='fall'?TF:TS,D=dots[mode];while(D.length*GAP<=Math.min(t,lim)+1e-6)D.push(pos(mode,D.length*GAP));
+    if(t>=lim){done=1;after=0;mode==='slow'?msg('good','平安落地','調速器讓人一直用差不多的速度慢慢往下，落地時不會受傷。右邊的點，間隔都<b>一樣大</b>。'):msg('bad','越掉越快！','沒有調速器，掉下去的速度會越來越快，落地時非常危險。右邊的點，間隔<b>越來越大</b>。')}
+  }
+  const d=mode?pos(mode,t):0,fall=mode==='fall',gy=Y0+H+134;
+  let s=R(0,0,640,540,'#bfe4f4')+E(330,60,46,15,'#fff')+E(370,48,34,15,'#fff')+R(0,gy,640,60,'#8fae5f')+R(0,gy,640,8,'#b0cc7a');
+  s+=R(-6,-10,156,gy+10,'#ecc79d',0,line(3));for(let i=0;i<4;i++)s+=L(`M0 ${112+i*110}H148`,'#d3a878',4)+win(34,24+i*110,76,58);
+  /* 固定架和調速器 */
+  s+=P('M144 34H204Q212 34 212 44V52H144Z','#90a0a9',line(3))+L('M178 52V72','#4c5a62',6)+R(156,70,44,36,'#dfe5e8',12,line(3))+C(178,88,10,'#5fa3cf',line(2));
+  if(fall){const y=Y0+106+d,sq=done?1-.25*Math.max(0,1-after*3):1;
+    if(!done&&t>.4)s+=L(`M212 ${y-60-d*.18}v${d*.16}M246 ${y-70-d*.24}v${d*.22}M280 ${y-60-d*.18}v${d*.16}`,'#fff',5);
+    if(done&&after<1.4)s+=[-1,1].map(q=>O(1-after/1.4,puff(246+q*(30+after*50),gy-10-after*12,16+after*14,amb,q,'#d9c7a8'))).join('');
+    s+=G(`translate(246,${y+28}) scale(${2-sq},${sq})`,P('M-34 0Q-44 -40 -20 -58H20Q44 -40 34 0Q0 8 -34 0Z','#d8a55e',line(3))+L('M-20 -58Q0 -48 20 -58','#8a5a35',5)+P('M-14 -58L-20 -74H20L14 -58Z','#c48e47',line(2.5))+T(0,-20,22,'沙包'));
+  }else{
+    const y=Y0+d,up=Y0+H+30-d;
+    s+=L(`M188 106V${up-30}`,'#8a5a35',5)+strap(188,up);
+    /* 人的腳在 y+134；安全帶連著繩子的地方在腳上方 78×K */
+    const dip=done?Math.sin(clamp(after/.7)*Math.PI)*12:0,ty=y+134-78*K+dip;
+    if(done)s+=E(178,gy+2,26,5,'#3f5a24','opacity=".3"');
+    s+=L(`M168 106V${ty+4}`,'#8a5a35',5)+act(done?['land','lstand']:'hang',dt,{x:177,y:y+134,k:K,flip:1});
+    if(mode&&!done)s+=L(`M262 ${y+60}v34m-9 -9l9 9l9 -9`,'#17734b',5)+L(`M286 ${up+10}v-34m-9 9l9 -9l9 9`,'#2a64a3',5);
+  }
+  /* 放大鏡：調速器裡面 */
+  if(!fall)s+=L('M202 90L306 112','#4a2f28',3,'stroke-dasharray="4 6"')+C(350,122,48,'#fff',line(4))+gear(338,118,24,10,'#ffd25e',ga)+gear(368,136,14,7,'#f08a4b',-ga*1.7)+R(322,146,32,9,'#d8322b',4,line(2))+T(350,194,20,'齒輪和煞車');
+  else s+=C(350,122,48,'#fff',line(4))+L('M330 102L370 142M370 102L330 142','#b0333d',8)+T(350,194,20,'沒有調速器');
+  /* 右邊的紀錄 */
+  s+=R(420,20,208,gy-34,'#fffaf0',14,line(3))+T(472,54,19,'沒有','#b0333d')+T(472,78,19,'調速器','#b0333d')+T(576,54,19,'用','#17734b')+T(576,78,19,'緩降機','#17734b')+L(`M524 40V${gy-28}`,'#d9c3a3',2,'stroke-dasharray="5 7"');
+  const yy=v=>100+v*1.36;[['fall',472,'#d8492f'],['slow',576,'#17734b']].forEach(([m,x,c])=>{
+    s+=L(`M${x} 100V${yy(H)}`,'#eadfc8',5);dots[m].forEach((v,i)=>s+=C(x,yy(v),6.5,c)+(m==='fall'&&i?L(`M${x+16} ${yy(dots[m][i-1])+4}V${yy(v)-4}`,c,3):''));
+    if(!dots[m].length)s+=T(x,300,18,'還沒試','#8a7a66')});
+  return s;
 }
-document.getElementById('fall').addEventListener('click',function(){play(false)});
-document.getElementById('slow').addEventListener('click',function(){play(true)});
-dsvg.innerHTML=scene(60,true);
+const st=SCENE.stage($('downSvg'),draw);
+const go=m=>()=>{mode=m;t=0;done=0;dots[m]=[];msg('',m==='fall'?'用沙包試試看':'慢慢往下……',m==='fall'?'真人不能這樣做，所以用沙包代替。':'看看另一端的安全帶往哪邊移動。');st.step(0)};
+$('fall').addEventListener('click',go('fall'));$('slow').addEventListener('click',go('slow'));
+})();
 
 KIT.order(document.getElementById('orderBox'),{
   steps:[
