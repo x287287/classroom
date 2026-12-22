@@ -2,11 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="live-play" content="plan,send">
+<meta name="live-play" content="plan,home,send">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>我家的兩條路</title>
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="../assets/kit.css">
+<link rel="stylesheet" href="../assets/home-plan.css">
 <style>
 /* 平面圖路線規畫：點相鄰的房間一步步畫出逃生路線 */
 .plan{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.2rem;align-items:start}
@@ -28,7 +29,7 @@
 .mission button .st{float:right;font-size:.85rem;color:var(--good);font-weight:700}
 </style>
 <style>
-/* 第 3／4 站「交給老師」的輸入欄 */
+/* 第 4 站「交給老師」的輸入欄 */
 .wk{display:grid;gap:.9rem;margin-top:1rem}
 .wk label{display:grid;gap:.35rem;font-weight:700}
 .wk .txt,.wk select{width:100%;font:inherit;font-size:1.2rem;padding:.55rem .8rem;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);min-height:3rem}
@@ -43,11 +44,12 @@
   <div class="wrap">
     <div class="k-kicker">健康與體育 四上｜單元 3 第 2 課 防火安全檢查・延伸學習</div>
     <h1>我家的兩條路</h1>
-    <p class="k-lede">火災發生時，可能只有短短幾分鐘可以逃出來，沒有時間慢慢想。先在平面圖上規畫好<b>兩條往不同方向的路</b>，真的遇到時才不會慌張。來當家裡的逃生規畫師吧！</p>
+    <p class="k-lede">火災發生時，可能只有短短幾分鐘可以逃出來，沒有時間慢慢想。先在平面圖上規畫好<b>兩條往不同方向的路</b>，真的遇到時才不會慌張。先用範例的家練習，再排出<b>你自己的家</b>，畫出逃生路線！</p>
     <nav class="k-nav" aria-label="章節">
-      <a href="#plan"><span class="no">第 1 站</span><b>畫出逃生路線</b><span>依火點換路線</span></a>
-      <a href="#meet"><span class="no">第 2 站</span><b>逃出來之後</b><span>集合點與演練</span></a>
-      <a href="#send"><span class="no">第 3 站</span><b>交給老師</b><span>我的逃生計畫</span></a>
+      <a href="#plan"><span class="no">第 1 站</span><b>先練習一次</b><span>依火點換路線</span></a>
+      <a href="#home"><span class="no">第 2 站</span><b>排出我家</b><span>用方塊畫平面圖和路線</span></a>
+      <a href="#meet"><span class="no">第 3 站</span><b>逃出來之後</b><span>集合點與演練</span></a>
+      <a href="#send"><span class="no">第 4 站</span><b>交給老師</b><span>我的逃生計畫</span></a>
     </nav>
   </div>
 </header>
@@ -76,9 +78,27 @@
  </div>
 </section>
 
+<section class="k-sec" id="home">
+ <div class="wrap">
+  <div class="k-sec-head"><span class="no">第 2 站</span><h2>排出我家，畫出兩條路</h2></div>
+  <div id="homeApp"></div>
+  <details class="teacher"><summary>老師補充資料（點開）</summary><div class="inner">
+    <ul>
+      <li><b>對應課本：</b>p.70～71 家庭逃生計畫步驟 1（畫平面圖）、2（找 2 個以上出口）、3（假設火點畫路線）、5（標示防火設備）。步驟 4「鐵窗預留逃生口」用「逃生口」標示，步驟 6 的集合點在第 4 站寫。</li>
+      <li><b>上課前一天：</b>請學生回家看一看有哪些房間、門開在哪裡、除了大門還有哪裡能出去、鐵窗打不打得開。</li>
+      <li><b>建議一節課（40 分鐘）：</b>示範 5 分鐘、排房間和開門口 15 分鐘、畫路線和放設備 10 分鐘、繳交後用作品牆討論 10 分鐘。</li>
+      <li><b>只有一個出口的家很常見。</b>學生可以勾「我家找不到第二個出口」照樣繳交，不要為了交作業編一個出口，請他們帶回家和家人討論。</li>
+      <li><b>陽臺和窗戶不是跳下去的地方。</b>住在高樓層時，逃生口要有逃生設備或能通到安全的地方；出不去就關門、塞門縫、打 119 等待救援（第 3 課）。</li>
+      <li><b>隱私：</b>平面圖會透露家裡的樣子，作品牆預設隱藏座號；不想畫自己家的學生，可以選範例的家來做。</li>
+      <li>畫到一半的平面圖會自動存在學生的平板（依班級座號分開），同一台平板下次打開可以繼續。</li>
+    </ul>
+  </div></details>
+ </div>
+</section>
+
 <section class="k-sec alt" id="meet">
  <div class="wrap">
-  <div class="k-sec-head"><span class="no">第 2 站</span><h2>逃出來之後，才是計畫的最後一步</h2></div>
+  <div class="k-sec-head"><span class="no">第 3 站</span><h2>逃出來之後，才是計畫的最後一步</h2></div>
   <div class="k-pics one"><figure class="k-pic ok"><img src="../files/health/ep-meet.webp" alt="夜晚，公寓對面的路燈下，一家人站在一起互相確認，遠處一台紅色消防車開過來" loading="lazy" width="1200" height="900"><figcaption>逃出來後到集合點，確認家人都在</figcaption></figure></div>
   <div class="cards">
     <div class="card"><h3>約好集合點</h3><p>例如對面的便利商店、公園的大樹下。全家到齊才能確認<b>有沒有人還在裡面</b>，告訴消防員。</p></div>
@@ -94,7 +114,7 @@
     <ul>
       <li>課本 p.70～71 家庭逃生計畫七步驟：畫平面圖、找 2 個以上出口、假設火點畫 2 條不同方向路線、鐵窗預留逃生口、標示防火設備、決定戶外集合點、每 6 個月演練。</li>
       <li>本頁互動規則：火點所在房間不能通過；與火點相鄰的房間視為「濃煙區」，可以通過但會提示改走另一個方向。</li>
-      <li>延伸作業：請學生回家與家人畫出自己家的平面圖，用紅筆圈出兩個出口。</li>
+      <li>延伸作業：請學生把第 2 站排好的平面圖給家人看，一起走一次兩條路線。</li>
     </ul>
   </div></details>
  </div>
@@ -102,10 +122,10 @@
 
 <section class="k-sec" id="send">
  <div class="wrap">
-  <div class="k-sec-head"><span class="no">第 3 站</span><h2>把我的逃生計畫交給老師</h2></div>
-  <p class="big">先在第 1 站完成「任務 1」，找到<b>兩個不同方向</b>的出口（其他任務做越多越好）。再寫下你家的集合點，選班級和座號繳交。</p>
+  <div class="k-sec-head"><span class="no">第 4 站</span><h2>把我的逃生計畫交給老師</h2></div>
+  <p class="big">先在<a href="#home">第 2 站</a>排出你家的平面圖、畫好逃生路線。再寫下你家的集合點，選班級和座號繳交。</p>
   <div class="wk">
-    <label>如果真的失火，我家的戶外集合點會約在：<input class="txt" id="meetAt" maxlength="20" placeholder="例如：對面的便利商店"></label>
+    <label>如果真的失火，我家的戶外集合點會約在：<span class="hint">（寫地點就好，不要寫家裡的地址）</span><input class="txt" id="meetAt" maxlength="20" placeholder="例如：對面的便利商店"></label>
     <label><span>我要提醒家人的一件事：<span class="hint">（可以不寫）</span></span><input class="txt" id="remind" maxlength="30" placeholder="例如：鐵窗逃生口的鑰匙放在門邊"></label>
   </div>
   <div id="submitBox" style="margin-top:1rem"></div>
@@ -126,6 +146,8 @@
 
 <script src="../assets/kit.js"></script>
 <script src="../assets/submit.js"></script>
+<script src="../assets/home-plan.js"></script>
+<script src="../assets/home-plan-ui.js"></script>
 <script>
 var R={
   bal:{n:'陽臺',x:20,y:20,w:120,h:150,exit:1},
@@ -144,7 +166,7 @@ var M=[
   {t:'任務 3：客廳失火了！',fire:'liv'},
   {t:'任務 4：爸媽的臥室失火了！',fire:'bed2'}
 ];
-var cur=0,path=['me'],reached={},done={},ROUTES={};
+var cur=0,path=['me'],reached={},done={};
 function cen(k){var r=R[k];return [r.x+r.w/2,r.y+r.h/2]}
 function smoky(k){var f=M[cur].fire;return f&&ADJ[f].indexOf(k)>=0}
 function draw(){
@@ -179,12 +201,12 @@ function tap(k){
 function finish(k){
   var fire=M[cur].fire,usedSmoky=path.some(function(p){return smoky(p)});
   if(cur===0){
-    reached[k]=1;ROUTES['m0'+k]=path.slice();
+    reached[k]=1;
     if(Object.keys(reached).length>=2){done[0]=1;say('good','兩條路都找到了！','一條往<b>大門</b>、一條往<b>陽臺</b>。不管火從哪裡燒起來，至少還有另一條路。按下一個任務繼續。')}
     else{say('good','找到一個出口：'+R[k].n,'很好！現在按「重畫」，找<b>另一個方向</b>的出口。')}
   }else{
-    done[cur]=1;ROUTES[cur]={p:path.slice(),smoky:usedSmoky};
-    if(usedSmoky)say('','逃出來了，但是經過了濃煙區','這條路可以走，但經過火旁邊很危險。如果有另一條離火更遠的路，最好選那一條；真的要經過濃煙，就用<b>低姿勢</b>快速通過。');
+    done[cur]=1;
+    if(usedSmoky)say('','逃出來了，但是經過了濃煙區','這條路可以走，但經過火旁邊很危險。如果有另一條離火更遠的路，最好選那一條；煙很濃就不要硬闖，關門等待救援。');
     else say('good','安全逃出來了！','你選了一條<b>避開火和煙</b>的路線。到戶外集合點等家人。');
   }
 }
@@ -208,40 +230,36 @@ KIT.order(document.getElementById('orderBox'),{
   done:'正確！先示警、再逃生、集合清點、最後報案。'
 });
 
-/* 第 3 站：交給老師（assets/submit.js） */
-function rname(p){return p.map(function(k){return R[k].n}).join(' → ')}
-function planSvg(by){
-  var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 470" font-family="Huninn,\'Noto Sans TC\',\'Microsoft JhengHei\',sans-serif"><rect width="600" height="470" fill="#FFFDF8"/>';
-  Object.keys(R).forEach(function(k){var r=R[k];s+='<rect x="'+r.x+'" y="'+r.y+'" width="'+r.w+'" height="'+r.h+'" fill="'+(r.exit?'#E8F5E9':'#FFFFFF')+'" stroke="#5D4037" stroke-width="3"/>'});
-  [['m0door','#1D5FBF',-6],['m0bal','#C2410C',6]].forEach(function(z){var p=ROUTES[z[0]];if(!p)return;s+='<polyline fill="none" stroke="'+z[1]+'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".7" points="'+p.map(function(k){var c=cen(k);return (c[0]+z[2])+','+(c[1]+z[2])}).join(' ')+'"/>'});
-  Object.keys(R).forEach(function(k){var r=R[k];s+='<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.h/2+7)+'" text-anchor="middle" font-size="20" fill="#1F2A27" stroke="#FFFFFF" stroke-width="5" paint-order="stroke">'+r.n+'</text>'+(r.exit?'<text x="'+(r.x+r.w/2)+'" y="'+(r.y+r.h/2+32)+'" text-anchor="middle" font-size="14" fill="#2E7D32" stroke="#FFFFFF" stroke-width="4" paint-order="stroke">出口</text>':'')});
-  var c=cen('me');s+='<circle cx="'+(c[0]-60)+'" cy="'+(c[1]-30)+'" r="15" fill="#FFD54F" stroke="#8D6E63" stroke-width="2"/><text x="'+(c[0]-60)+'" y="'+(c[1]-24)+'" text-anchor="middle" font-size="15">我</text>';
-  s+='<rect x="20" y="398" width="22" height="8" fill="#1D5FBF"/><text x="50" y="408" font-size="17" fill="#1F2A27">往大門</text><rect x="130" y="398" width="22" height="8" fill="#C2410C"/><text x="160" y="408" font-size="17" fill="#1F2A27">往陽臺</text>';
-  var meet=document.getElementById('meetAt').value.trim();
-  s+='<text x="20" y="444" font-size="20" fill="#1F2A27">集合點：'+KIT_esc(meet)+'</text>';
-  if(by)s+='<text x="580" y="444" text-anchor="end" font-size="18" fill="#4A5550">'+KIT_esc(by)+'</text>';
-  return s+'</svg>';
-}
-function KIT_esc(t){return String(t||'').replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var SUB=SUBMIT.mount(document.getElementById('submitBox'),{
+/* 第 2 站：排出我家（assets/home-plan.js、home-plan-ui.js） */
+var SUB=null,meetEl=document.getElementById('meetAt'),remindEl=document.getElementById('remind');
+HOMEAPP.mount(document.getElementById('homeApp'),{onChange:function(){
+  var st=HOMEAPP.state();
+  if(document.activeElement!==meetEl)meetEl.value=st.meet;
+  if(document.activeElement!==remindEl)remindEl.value=st.remind;
+  if(SUB)SUB.refresh();
+}});
+function homeStn(){document.documentElement.classList.toggle('hp-in',location.hash==='#home')}
+window.addEventListener('kit-page',homeStn);homeStn();
+
+/* 第 4 站：交給老師（assets/submit.js）。plan 是平面圖資料，老師後台用它做「哪裡失火」考驗 */
+SUB=SUBMIT.mount(document.getElementById('submitBox'),{
   assignment:'u3-2d-escape',
-  collect:function(who){
-    if(!ROUTES.m0door||!ROUTES.m0bal)return null;
-    var meet=document.getElementById('meetAt').value.trim();if(!meet)return null;
-    var by=who.seat?who.cls+' '+who.seat+' 號':'';
-    var lines=['往大門：'+rname(ROUTES.m0door),'往陽臺：'+rname(ROUTES.m0bal)];
-    [1,2,3].forEach(function(i){var r=ROUTES[i];lines.push(M[i].t.replace(/^任務 \d：/,'')+(r?rname(r.p)+(r.smoky?'（經過濃煙區）':''):'（沒有做）'))});
-    lines.push('集合點：'+meet);
-    var rm=document.getElementById('remind').value.trim();if(rm)lines.push('提醒家人：'+rm);
-    return {title:'我家的逃生計畫',svg:planSvg(by),lines:lines};
+  collect:function(){
+    var st=HOMEAPP.state();
+    if(HOMEAPP.missing().length||!st.meet)return null;
+    return {title:'我家的逃生計畫',svg:HOMEPLAN.drawSheet(HOMEAPP.model(),{alt:'我的家庭逃生平面圖'}),lines:HOMEPLAN.linesOf(st),plan:HOMEPLAN.clone(st)};
   },
   preview:function(d){
-    if(!d){var miss=[];if(!ROUTES.m0door||!ROUTES.m0bal)miss.push('回到第 1 站完成「任務 1」：找到大門和陽臺兩個出口');if(!document.getElementById('meetAt').value.trim())miss.push('寫下你家的集合點');
-      return '<b style="color:var(--bad)">還差一點：</b><ul style="margin:.3rem 0 0;padding-left:1.3em">'+miss.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>'}
-    return '<div style="display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:1rem;align-items:center"><img alt="我的逃生計畫" style="width:100%;border-radius:10px" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(d.svg)+'"><div><b>要交出去的內容</b><ul style="margin:.3rem 0 0;padding-left:1.2em">'+d.lines.map(function(t){return '<li>'+KIT_esc(t)+'</li>'}).join('')+'</ul></div></div>';
+    if(!d){
+      var miss=HOMEAPP.missing().map(function(x){return '<a href="#home">第 2 站</a>：'+x[1]});
+      if(!HOMEAPP.state().meet)miss.push('寫下你家的集合點');
+      return '<b style="color:var(--bad)">還差一點：</b><ul style="margin:.3rem 0 0;padding-left:1.3em">'+miss.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>';
+    }
+    return '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;align-items:center"><img alt="我的逃生計畫" style="width:100%;max-height:60vh;object-fit:contain;border-radius:10px" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(d.svg)+'"><div><b>要交出去的內容</b><ul style="margin:.3rem 0 0;padding-left:1.2em">'+d.lines.map(function(t){return '<li>'+HOMEPLAN.esc(t)+'</li>'}).join('')+'</ul></div></div>';
   }
 });
-['meetAt','remind'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){SUB.refresh()})});
+function typed(){HOMEAPP.set({meet:meetEl.value.trim(),remind:remindEl.value.trim()});SUB.refresh()}
+meetEl.addEventListener('input',typed);remindEl.addEventListener('input',typed);
 window.addEventListener('kit-page',function(){SUB.refresh()});
 
 KIT.quiz(document.getElementById('quizBox'),[

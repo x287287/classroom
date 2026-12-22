@@ -1,0 +1,50 @@
+/* 我家的兩條路｜排平面圖的樣式（.hp 是 HOMEAPP.mount 的元素） */
+.hp .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.hp .steps button{appearance:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;min-height:3rem;cursor:pointer;font-family:var(--font-display);font-size:1.02rem;padding:.2rem .4rem;display:flex;align-items:center;justify-content:center;gap:.45rem}
+.hp .steps i{font-style:normal;flex:none;width:1.6rem;height:1.6rem;line-height:1.6rem;border-radius:50%;background:var(--sunk);font-size:.9rem}
+.hp .steps button.ok i{background:var(--good);color:var(--surface)}
+.hp .steps button[aria-current]{border-color:var(--accent);background:var(--accent-soft)}
+.hp .work{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(17rem,1fr);gap:1rem;padding:.7rem 0;align-items:start}
+.hp .boardcol{display:grid;gap:.5rem;justify-items:center}
+.hp .boardcol>*{width:100%}
+.hp #hp-board{display:block;width:100%;max-height:calc(100dvh - 22rem);min-height:300px;border:2px solid var(--line);border-radius:16px;background:#FFFDF6;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--font-display);cursor:pointer}
+.hp .bar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.hp .bar .sp{flex:1}
+.hp .b{appearance:none;border:2px solid var(--line);background:var(--surface);border-radius:12px;min-height:44px;padding:.2rem .85rem;cursor:pointer;font-size:.95rem;font-weight:700}
+.hp .b:disabled{opacity:.45;cursor:default}
+.hp .b[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.hp .b.fill{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hp .b.del{color:var(--bad);border-color:var(--bad)}
+.hp .say{min-height:3rem;padding:.5rem .9rem;font-size:1rem}
+.hp .side{display:grid;gap:.8rem}
+.hp .side h2{font-size:1.35rem}
+.hp .side p{line-height:1.6}
+.hp .pal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.hp .pal button{appearance:none;border:2px solid #3B332B;border-radius:10px;min-height:4.3rem;cursor:grab;display:grid;justify-items:center;align-content:center;color:#3B332B;font-weight:700;font-size:.98rem;touch-action:none;padding:.2rem}
+.hp .pal svg{width:44px;height:36px}
+.hp .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr));gap:.45rem}
+.hp .tool{appearance:none;border:2px solid var(--line);border-radius:12px;background:var(--surface);min-height:3.3rem;padding:.35rem .7rem;text-align:left;cursor:pointer;line-height:1.35;display:flex;gap:.5rem;align-items:center}
+.hp .tool svg{flex:none;width:38px;height:38px}
+.hp .tool small{display:block;color:var(--muted);font-size:.8rem}
+.hp .tool[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.hp .tool .ln{flex:none;width:30px;height:9px;border-radius:9px}
+.hp .todo{list-style:none;margin:0;padding:0;display:grid;gap:.3rem;font-size:.97rem}
+.hp .todo li{display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;gap:.4rem;line-height:1.5}
+.hp .todo li::before{content:"○";color:var(--muted);font-weight:700;text-align:center}
+.hp .todo li.y::before{content:"✓";color:var(--good)}
+.hp .todo li.w::before{content:"！";color:var(--warn)}
+.hp .nav2{display:flex;gap:.5rem}
+.hp .nav2 .fill{flex:1;min-height:3.2rem;font-size:1.1rem}
+.hp .sel{display:grid;gap:.5rem;padding:.7rem;border:2px solid #1769C2;border-radius:14px;background:var(--surface)}
+.hp .sel .row{display:flex;flex-wrap:wrap;gap:.4rem}
+.hp button{touch-action:manipulation}.hp a.b{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.hp .smp{display:grid;gap:.45rem}.hp label.f{display:grid;gap:.3rem;font-weight:700}
+.hp label.ck{display:flex;gap:.6rem;align-items:center;min-height:44px;cursor:pointer;line-height:1.5}.hp label.ck input{width:1.5rem;height:1.5rem;flex:none;accent-color:var(--accent)}
+.hp input.t{width:100%;min-height:3rem;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);padding:.3rem .8rem;font-size:1.05rem}
+.fly{position:fixed;z-index:90;pointer-events:none;border:2px dashed #3B332B;border-radius:6px;opacity:.85;display:grid;place-items:center;font-weight:700;color:#3B332B;transform:translate(-50%,-50%)}
+.hp .glow{animation:hpglow 1.4s ease-in-out infinite alternate}@keyframes hpglow{from{opacity:.35}to{opacity:.85}}
+/* 排平面圖這一站用整個寬度，收起左右兩邊的換站按鈕，免得畫線時誤觸（上面的頁籤還是可以換站） */
+html.k-in #home .wrap{max-width:1400px;padding-inline:clamp(12px,2vw,28px)}html.hp-in .k-side{display:none}
+#home.k-sec{padding-top:1rem}#home .k-sec-head{margin-bottom:.3rem;padding-right:8rem}#home .k-sec-head h2{font-size:1.5rem}
+@media (max-width:820px){.hp .work{grid-template-columns:minmax(0,1fr)}.hp #hp-board{max-height:none;min-height:0}.hp .steps button{font-size:.9rem;flex-direction:column;gap:.1rem;padding:.3rem .1rem}}
+@media (prefers-reduced-motion:reduce){.hp .glow{opacity:.75}}

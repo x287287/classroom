@@ -83,7 +83,7 @@ function drawAsg(){
 }
 
 /* ---------- 作品 ---------- */
-function openView(a){cur=a;cls='';seen={};$('view').hidden=false;$('vTitle').textContent=a.title;loadSubs(true).then(function(){$('view').scrollIntoView({behavior:'smooth'});});poll();}
+function openView(a){cur=a;cls='';hpFire='';hpHide=true;seen={};$('view').hidden=false;$('vTitle').textContent=a.title;loadSubs(true).then(function(){$('view').scrollIntoView({behavior:'smooth'});});poll();}
 $('closeView').addEventListener('click',function(){cur=null;$('view').hidden=true;clearTimeout(timer);loadAsg();});
 function poll(){clearTimeout(timer);timer=setTimeout(function(){if(cur&&!document.hidden&&$('show').hidden)loadSubs(false).then(poll,poll);else poll();},8000);}
 function loadSubs(first){
@@ -93,6 +93,33 @@ function loadSubs(first){
   }).catch(function(){});
 }
 function list(){return subs.filter(function(s){return !cls||s.class_name===cls});}
+/* ---------- 我家的兩條路：「哪裡失火」考驗（data.plan，畫圖與計算在 home-plan.js） ----------
+   學生端傳來的 plan 先用 HOMEPLAN.clean 過濾；圖一律用 <img> 顯示。 */
+var HP=window.HOMEPLAN, hpFire='', hpHide=true, hpRoom=null;
+var HPF=[['','沒有失火'],['kitchen','廚房失火'],['living','客廳失火'],['hall','走廊失火'],['bed','自己的臥室失火']];
+var HPR={clear:'可以走',smoke:'會經過起火房間的隔壁，可能有煙',block:'被火擋住了'};
+function hpOf(s){ /* 每份作品只整理一次；更新過的會是新的物件 */
+  if(s._hp===undefined){var p=HP&&s.data&&s.data.plan?HP.clean(s.data.plan):null; s._hp=p?{st:p,m:HP.build(p)}:null; if(s._hp)s._hp.v=HP.review(s._hp.m);}
+  return s._hp;
+}
+function hpRoomOf(h){if(!hpFire)return null; if(hpFire==='bed')return h.v.start||null; for(var f=0;f<h.st.floors.length;f++){var r=h.st.floors[f].find(function(o){return o.t===hpFire});if(r)return r;} return null;}
+function hpVerdict(h){
+  if(!hpFire)return h.v.diff?['clear','兩條路']:h.v.A.exit?['smoke','一個出口']:['none','還沒畫完'];
+  var r=hpRoomOf(h); if(!r)return ['none','沒有這個房間'];
+  var b=HP.burn(h.m,r), a=[b.A,b.B];
+  return a.indexOf('clear')>=0?['clear','逃得出去']:a.indexOf('smoke')>=0?['smoke','可能有濃煙']:['block','路都被擋住'];
+}
+function hpSrc(h,r){return svgSrc(HP.drawSheet(h.m,{fire:r||null,burn:r?HP.burn(h.m,r):null}));}
+function isHp(){return !!(cur&&cur.id==='u3-2d-escape')||subs.some(function(s){return hpOf(s)});}
+function drawHpTest(L){
+  var box=$('hpTest'), P=L.filter(function(s){return hpOf(s)}); box.hidden=!isHp()||!L.length; if(box.hidden)return;
+  box.innerHTML='<b class="h">🔥 全班考驗</b>'+HPF.map(function(f){return '<button class="b sm" type="button" data-f="'+f[0]+'" aria-pressed="'+(hpFire===f[0])+'">'+f[1]+'</button>'}).join('')+'<label class="sw"><input type="checkbox" '+(hpHide?'checked':'')+'>隱藏座號</label><p></p>';
+  var c={clear:0,smoke:0,block:0,none:0}; P.forEach(function(s){c[hpVerdict(hpOf(s))[0]]++});
+  box.querySelector('p').textContent=hpFire?c.clear+' 份逃得出去、'+c.smoke+' 份可能有濃煙、'+c.block+' 份的路都被擋住'+(c.none?'、'+c.none+' 份沒有這個房間':'')+'。點作品可以放大，再換別的房間失火。':'找到兩條路的有 '+c.clear+' 份，只找到一個出口的有 '+c.smoke+' 份。';
+  [].forEach.call(box.querySelectorAll('[data-f]'),function(b){b.addEventListener('click',function(){hpFire=b.getAttribute('data-f');drawView({});});});
+  box.querySelector('input').addEventListener('change',function(e){hpHide=e.target.checked;drawView({});});
+}
+function whoOf(s,i,full){return (isHp()&&hpHide?'作品 '+(i+1):(full||!cls?s.class_name+' ':'')+s.seat+' 號')+(s.star?' ⭐':'');}
 function svgSrc(svg){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg||'');}
 function drawView(fresh){
   var classes=(cur.classes||[]).slice(); subs.forEach(function(s){if(classes.indexOf(s.class_name)<0)classes.push(s.class_name)});
@@ -105,6 +132,7 @@ function drawView(fresh){
     var have={}; L.forEach(function(s){have[s.seat]=1}); var miss=[]; for(var i=1;i<=cur.seats;i++)if(!have[i])miss.push(i);
     st.innerHTML='<span class="big">'+L.length+' / '+cur.seats+'</span><span>已交</span><div class="missing"><b>還沒交：</b>'+(miss.length?miss.map(function(n){return '<span>'+n+'</span>'}).join(''):'<b style="color:var(--leaf)">全部都交了！</b>')+'</div>';
   } else st.innerHTML='<span class="big">'+L.length+'</span><span>件作品（選一個班級可以看還沒交的座號）</span>';
+  drawHpTest(L);
   var g=$('grid'); g.innerHTML='';
   if(!L.length){g.innerHTML='<div class="card empty">還沒有作品。打開「開放繳交」，請學生用平板掃 QR Code 繳交。</div>';return;}
   L.forEach(function(s,idx){
@@ -112,8 +140,10 @@ function drawView(fresh){
     w.innerHTML=(d.svg?'<button class="img" type="button" aria-label="放大展示"><img alt=""></button>':'')+
       '<div class="body"><div class="who"></div><ul class="lines"></ul><div class="counts"></div></div>'+
       '<div class="acts"><button class="b sm st" type="button"></button>'+(d.svg?'<a class="b sm dl">下載</a>':'')+'<button class="b sm del" type="button">刪除</button></div>';
-    w.querySelector('.who').textContent=(cls?'':s.class_name+' ')+s.seat+' 號'+(s.star?' ⭐':'');
-    if(d.svg){w.querySelector('img').src=svgSrc(d.svg);w.querySelector('.img').addEventListener('click',function(){openShow(idx);});
+    w.querySelector('.who').textContent=whoOf(s,idx);
+    var hp=hpOf(s);
+    if(hp){var vd=hpVerdict(hp),ve=document.createElement('span');ve.className='vd '+vd[0];ve.textContent=vd[1];w.querySelector('.who').after(ve);}
+    if(d.svg){w.querySelector('img').src=hp?hpSrc(hp,hpRoomOf(hp)):svgSrc(d.svg);w.querySelector('.img').addEventListener('click',function(){openShow(idx);});
       var dl=w.querySelector('.dl');dl.href=svgSrc(d.svg);dl.setAttribute('download',cur.title+'-'+s.class_name+'-'+s.seat+'號.svg');}
     var ul=w.querySelector('.lines'); (d.lines||[]).forEach(function(l){var li=document.createElement('li');li.textContent=l;ul.appendChild(li);});
     if(d.text){var li=document.createElement('li');li.textContent=d.text;ul.appendChild(li);}
@@ -132,26 +162,39 @@ function drawView(fresh){
 /* ---------- 全螢幕展示 ---------- */
 var si=0;
 function showList(){return list().filter(function(s){return s.data&&s.data.svg&&(!$('shStar').checked||s.star)});}
-function openShow(idx){var L=list(), target=L[idx]; var S=showList(); si=Math.max(0,target?S.indexOf(target):0); $('show').hidden=false; drawShow();
+function openShow(idx){var L=list(), target=L[idx]; var S=showList(); si=Math.max(0,target?S.indexOf(target):0); $('show').hidden=false; hpRoom=null; if(target&&hpOf(target)){var r0=hpRoomOf(hpOf(target)); hpRoom=r0?r0.id:null;} drawShow();
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(function(){});}catch(e){} }
 function drawShow(){
   var S=showList();
-  if(!S.length){$('shWho').textContent=$('shStar').checked?'還沒有精選作品':'沒有作品';$('shImg').removeAttribute('src');$('shLines').innerHTML='';$('shCnt').textContent='';$('shPrev').disabled=$('shNext').disabled=true;return;}
+  if(!S.length){$('shWho').textContent=$('shStar').checked?'還沒有精選作品':'沒有作品';$('shImg').removeAttribute('src');$('shLines').innerHTML='';$('shCnt').textContent='';$('shFire').hidden=true;$('shPrev').disabled=$('shNext').disabled=true;return;}
   si=Math.max(0,Math.min(S.length-1,si)); var s=S[si], d=s.data||{};
-  $('shWho').textContent=s.class_name+' '+s.seat+' 號'+(s.star?' ⭐':'');
-  $('shImg').src=svgSrc(d.svg); $('shImg').alt=s.class_name+' '+s.seat+' 號的作品';
+  $('shWho').textContent=whoOf(s,list().indexOf(s),true);
+  $('shImg').src=svgSrc(d.svg); $('shImg').alt=$('shWho').textContent+' 的作品';
   var ul=$('shLines'); ul.innerHTML=''; (d.lines||[]).forEach(function(l){var li=document.createElement('li');li.textContent=l;ul.appendChild(li);});
+  drawShFire(hpOf(s),ul);
   $('shCnt').textContent=(si+1)+' / '+S.length; $('shPrev').disabled=si<=0; $('shNext').disabled=si>=S.length-1;
 }
+/* 放大展示時點房間放火，看兩條路還能不能走 */
+function drawShFire(h,ul){
+  var box=$('shFire'); box.hidden=!h; box.innerHTML=''; if(!h)return;
+  var all=[]; h.st.floors.forEach(function(rs,f){rs.forEach(function(r){all.push({r:r,t:(h.st.floors.length>1?(f+1)+' 樓':'')+r.n})})});
+  var hit=all.filter(function(o){return o.r.id===hpRoom})[0], room=hit&&hit.r;
+  var lb=document.createElement('b'); lb.textContent='🔥 哪裡失火？'; box.appendChild(lb);
+  all.forEach(function(o){var b=document.createElement('button');b.type='button';b.className='b sm';b.textContent=o.t;b.setAttribute('aria-pressed',o.r===room);b.addEventListener('click',function(){hpRoom=o.r===room?null:o.r.id;drawShow();});box.appendChild(b);});
+  $('shImg').src=hpSrc(h,room); if(!room)return;
+  var b=HP.burn(h.m,room), out=[hit.t+'失火了！']; if(b.mine)out.push('火在自己的房間，馬上離開並關門'); if(b.A)out.push('路線 1：'+HPR[b.A]); if(b.B)out.push('路線 2：'+HPR[b.B]);
+  if((!b.A||b.A==='block')&&(!b.B||b.B==='block'))out.push('走不出去就關門、塞住門縫，打 119 等待救援');
+  ul.innerHTML=''; out.forEach(function(l){var li=document.createElement('li');li.textContent=l;ul.appendChild(li);});
+}
 $('showBtn').addEventListener('click',function(){openShow(0)});
-$('shPrev').addEventListener('click',function(){si--;drawShow();});
-$('shNext').addEventListener('click',function(){si++;drawShow();});
+$('shPrev').addEventListener('click',function(){hpRoom=null;si--;drawShow();});
+$('shNext').addEventListener('click',function(){hpRoom=null;si++;drawShow();});
 $('shStar').addEventListener('change',function(){si=0;drawShow();});
 function closeShow(){$('show').hidden=true;try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
 $('shClose').addEventListener('click',closeShow);
 document.addEventListener('keydown',function(e){if($('show').hidden)return;
-  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();if(!$('shNext').disabled){si++;drawShow();}}
-  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(!$('shPrev').disabled){si--;drawShow();}}
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();if(!$('shNext').disabled){hpRoom=null;si++;drawShow();}}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();if(!$('shPrev').disabled){hpRoom=null;si--;drawShow();}}
   else if(e.key==='Escape')closeShow();});
 
 window.addEventListener('cls-status',function(){if(CLS.status==='off')gate();});

@@ -59,6 +59,7 @@
       <div class="view-h"><h2 id="vTitle"></h2><button class="b" type="button" id="showBtn">▶ 全螢幕展示</button><button class="b" type="button" id="closeView">關閉</button></div>
       <div class="tabs" id="tabs" role="group" aria-label="班級"></div>
       <div class="stat" id="stat"></div>
+      <div class="hp-test" id="hpTest" hidden></div>
       <div class="grid" id="grid"></div>
     </section>
     </div>
@@ -68,10 +69,11 @@
 <div class="show" id="show" hidden role="dialog" aria-modal="true" aria-label="作品展示">
   <div class="sh-top"><b id="shWho"></b><label class="sw" style="color:#fff"><input type="checkbox" id="shStar">只看精選</label><button class="b" type="button" id="shClose">關閉</button></div>
   <div class="sh-main"><button class="nav" type="button" id="shPrev" aria-label="上一件">‹</button><div class="sh-art"><img id="shImg" alt=""><ul id="shLines"></ul></div><button class="nav" type="button" id="shNext" aria-label="下一件">›</button></div>
-  <div class="sh-foot"><span id="shCnt"></span></div>
+  <div class="sh-foot"><span class="sh-fire" id="shFire" hidden></span><span id="shCnt"></span></div>
 </div>
 
 <script src="assets/vendor/qrcode.js"></script>
+<script src="assets/home-plan.js"></script>
 <script src="assets/teacher.js"></script>
 </body>
 </html>
