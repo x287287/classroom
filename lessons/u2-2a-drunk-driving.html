@@ -116,8 +116,8 @@ function scene(carX,stopped,hit){
   var s='<rect width="900" height="220" fill="#E8F5E9"/><rect x="0" y="60" width="900" height="110" fill="#616161"/><path d="M0 115 H900" stroke="#FFF" stroke-width="4" stroke-dasharray="26 18"/>';
   for(var i=0;i<8;i++)s+='<rect x="'+(px(KID)-30)+'" y="'+(62+i*14)+'" width="60" height="9" fill="#fff"/>';
   for(var m=0;m<=35;m+=5)s+='<text x="'+px(m)+'" y="200" text-anchor="middle" font-size="13" fill="#2E7D32">'+m+' m</text><line x1="'+px(m)+'" y1="172" x2="'+px(m)+'" y2="182" stroke="#2E7D32" stroke-width="2"/>';
-  var kx=px(KID);s+='<image href="../assets/figures/still/cross.webp" x="'+(kx+-13.7)+'" y="58.9" width="21.8" height="64.8" style="transform:scaleX(-1);transform-box:fill-box;transform-origin:center"/>';
-  var cx=px(carX);s+='<g transform="translate('+(cx-60)+',122)"><rect width="60" height="34" rx="8" fill="'+(hit?'#C62828':'#1E88E5')+'"/><rect x="34" y="5" width="18" height="24" rx="4" fill="#BBDEFB"/><circle cx="12" cy="36" r="6" fill="#212121"/><circle cx="48" cy="36" r="6" fill="#212121"/></g>';
+  var kx=px(KID);s+='<image href="../assets/figures/still/cross.webp" x="'+(kx+-11.1)+'" y="77.1" width="17.6" height="52.3" style="transform:scaleX(-1);transform-box:fill-box;transform-origin:center"/>';
+  var cx=px(carX);s+='<g transform="translate('+(cx-112)+',98)"><path d="M4 48V30q0-8 9-10l14-3 12-13q3-4 9-4h28q6 0 10 4l13 14q12 2 13 12v18z" fill="'+(hit?'#C62828':'#1E88E5')+'"/><path d="M33 18l9-10q2-2 5-2h12v12zM64 6h11q3 0 5 2l9 10H64z" fill="#BBDEFB"/><circle cx="28" cy="49" r="10" fill="#212121"/><circle cx="28" cy="49" r="4" fill="#B0BEC5"/><circle cx="88" cy="49" r="10" fill="#212121"/><circle cx="88" cy="49" r="4" fill="#B0BEC5"/><rect x="107" y="30" width="5" height="7" rx="2" fill="#FFF59D"/></g>';
   if(stopped)s+='<text x="'+cx+'" y="56" text-anchor="middle" font-size="16" fill="'+(hit?'#C62828':'#2E7D32')+'">'+(hit?'撞到了！':'停住了')+'</text>';
   document.getElementById('roadSvg').innerHTML=s;
 }

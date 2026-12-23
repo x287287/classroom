@@ -31,7 +31,7 @@ async function precache() {
     /* 第三單元第三課動畫的人物圖（tools/figure 產生） */
     lessons = lessons.concat(["stairs", "room", "roll", "low", "desc"].flatMap(n => [`assets/figures/${n}.js`, `assets/figures/${n}.webp`]));
     /* 其他教材的靜態人物圖（tools/figure/stills.py 產生） */
-    lessons = lessons.concat("baby bed chase1 chase2 coughkid cross dart diag front gma gpa guard heal hurt kidwalk kidx manA0 manA1 manA2 manA3 manB0 manB1 manB2 manB3 me0 me1 me2 mom move mumwalk no00 no01 no10 no11 pal1 pal2 phone rider scar seat smoker suit suithi todd umb you".split(" ").map(n => `assets/figures/still/${n}.webp`));
+    lessons = lessons.concat("baby bed belt00 belt11 belt12 belt21 belt22 belt32 chase1 chase2 coughkid cross dart diag front gma gpa guard heal hurt kidwalk kidx manA0 manA1 manA2 manA3 manB0 manB1 manB2 manB3 me0 me1 me2 mom move mumwalk no00 no01 no10 no11 pal1 pal2 phone rider scar suit suithi todd umb you".split(" ").map(n => `assets/figures/still/${n}.webp`));
     /* 友善校園、性別平等自製教材的情境插圖（Canva 生成，2026-12-02） */
     lessons = lessons.concat(["bs-bubble", "bs-tell", "bs-trust", "os-chat", "os-stop", "os-help", "sn-joke", "sn-no", "sn-ask", "sn-help", "om-rate", "om-real", "om-think", "gc-color", "gc-toys", "gc-jobs", "gh-all", "gh-tired", "gh-me", "mw-hurt", "mw-kind", "mw-stand", "md-watch", "md-remake", "md-princess", "pb-change", "pb-respect", "pb-ask", "hr-react", "hr-help"].map(n => `files/scenes/${n}.webp`));
   } catch (e) {}

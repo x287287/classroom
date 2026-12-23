@@ -41,7 +41,7 @@
 <!-- shared defs -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <clipPath id="sceneTall"><rect x="-80" y="0" width="800" height="430"/></clipPath><clipPath id="sceneBox"><rect x="0" y="0" width="800" height="304"/></clipPath>
+    <clipPath id="sceneTall"><rect x="-80" y="0" width="800" height="430"/></clipPath>
     <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
     <filter id="halo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f4efe4"/></marker>
@@ -52,12 +52,8 @@
 <!-- 1 一根菸，兩股煙 -->
 <svg class="scene" viewBox="0 0 800 450" role="img" aria-label="一根點燃的菸冒出兩股煙">
   <g filter="url(#soft)" data-smoke="566 196 26 50 -10 230 11 6 #cfd3da"></g>
-  <g filter="url(#soft)" data-smoke="186 206 12 34 -20 160 10 5 #cfd3da"></g>
-  <!-- smoker face profile -->
-  <g>
-    <image href="../assets/figures/still/smoker.webp" x="95" y="148" width="84" height="418.8" clip-path="url(#sceneBox)"/>
-  </g>
-  <!-- cigarette -->
+  <g filter="url(#soft)" data-smoke="170 222 14 40 -40 176 10 5 #cfd3da"></g>
+    <!-- cigarette -->
   <rect x="175" y="218" width="95" height="26" rx="5" fill="#d98a3d"/>
   <rect x="270" y="218" width="290" height="26" fill="#f6f3ec"/>
   <rect x="556" y="218" width="16" height="26" rx="4" fill="var(--ember)" class="glow"/>
@@ -77,7 +73,7 @@
     <text x="390" y="328" class="small">經過濾嘴，被吸菸者吸進肺裡</text>
   </g>
   <g class="pop" style="--t:2.6s">
-    <text x="222" y="112" class="tag">吐出來的煙</text>
+    <text x="196" y="112" class="tag">吐出來的煙</text>
   </g>
   <g class="pop" style="--t:3.6s">
     <rect x="150" y="372" width="500" height="54" rx="27" fill="#2c3f53"/>

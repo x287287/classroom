@@ -57,7 +57,7 @@ S={
  'pal1':(pose(face='smile',**{**N,'hl':(4,13,-23),'fl':(.1,1,-.25),'pl':(1,0,0),'cl':.12,'sl':.7,'el':(-.1,-1,-.8)},**GIRL),60,5),
  'pal2':(pose(face='smile',**{**N,**STOPH,'hl':(8,11,-23)},**col(0x7cb86a,0x5b6274,DK)),60,5),
  # 坐車（正面）
- 'seat':(fc(sit(y=24,f=17,hl=(14.5,28,-9),hr=(14.5,28,9)),**FACE['soft'],**col(0x5b8dc9,0x2f4f6f)),90,12),
+**{f'belt{a}{b}':(fc(sit(y=24,x=0,f=20,lean=-6,bend=5,hl=(17,29,-10.5),hr=(17,29,10.5),turn=6),**FACE['soft'],seat=1,bsh=a,blp=b,**col(0x5b8dc9,0x2f4f6f)),70,22) for a,b in((0,0),(1,1),(1,2),(2,1),(2,2),(3,2))},
  # 我的泡泡
  'me0':(pose(face='smile',**N,**col(0x5a5aa0,0x8f7a5c)),50,5),'me1':(pose(face='flat',**N,**col(0x5a5aa0,0x8f7a5c)),50,5),
  'me2':(pose(face='uneasy',lean=-7,**{**N,'hl':(13,-3,-8),'hr':(14,-5,8),'fl':(.2,1,0),'fr':(.2,1,0),'pl':(1,0,0),'pr':(1,0,0),'cl':.15,'cr':.15,'el':(-.3,-1,-.5),'er':(-.3,-1,.5)},**col(0x5a5aa0,0x8f7a5c)),50,5),
@@ -77,7 +77,6 @@ S={
  'todd':(fc(pose(face='smile',**TODD),y=34,nod=-14,al=(0,4.6,-5),ar=(0,4.6,5),hwr=1,hr=(16,63,8),fr=(.3,1,0),pr=(1,0,0),cr=.25,sr=.5,er=(-.2,-1,.6),hwl=1,hl=(15,56,-8),fl=(.4,1,0),pl=(1,0,0),cl=.25,sl=.5,el=(-.2,-1,-.6)),35,6),
  'gma':(fc(sit(),**FACE['smile'],**GRANMA),48,8),
  # 二手菸
- 'smoker':(pose(**{**N,'turn':0},**FACE['puff'],**dict(DAD,cshirt=0x6d7686)),6,0),
  'gpa':(fc(sit(hl=(15,30,-7),hwr=0,hr=(16,2,9),fr=(.55,.8,-.1),pr=(-.3,0,-1),cr=.75,er=(-.3,-1,.6)),**FACE['puff'],**GRANPA),40,6),
  'mom':(fc(sit(bend=5,nod=12,hwr=2,hr=(12.5,-11,3.5),fr=(-.35,.8,-.4),pr=(-1,-.2,-.2),cr=1.2,hl=(17,33,-7),fl=(.3,-.4,.9),pl=(-1,0,0)),**FACE['cough'],**MOM),52,6),
  'coughkid':(fc(coughP,**col(0x6fae6a,0x4a5570)),52,6),

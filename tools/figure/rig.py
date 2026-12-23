@@ -26,7 +26,7 @@ BASE=dict(who=0, x=0,y=46.8,z=0, yaw=0,lean=0,roll=0,           # 骨盆位置�
   cl=.55,cr=.55,sl=.25,sr=.25,                                   # 手指彎曲、張開
   al=(0,4.6,-5),ar=(0,4.6,5),tl=0,tr=0,kl=(1,.1,-.12),kr=(1,.1,.12),ydl=None,ydr=None, # 腳踝位置（世界）、腳尖下壓角度、膝蓋朝向、腳的方向
   brow=0,browy=0,eye=1,sqz=0,mcur=0,mopen=0,mw=1.5,look=0,sweat=0,belt=0,phone=0,
-  hb=1.09,limb=1,style=-1,slv=-1,lng=-1,belly=0,glass=0,helm=-1,burn=0,flush=0,cshirt=-1,cpants=-1,chair=-1,cshoe=-1,chelm=-1,  # 角色外觀（-1 用 who 的預設；limb 是手腳長度的倍數，嬰幼兒用）
+  hb=1.09,limb=1,style=-1,slv=-1,lng=-1,belly=0,glass=0,helm=-1,burn=0,flush=0,cshirt=-1,cpants=-1,chair=-1,cshoe=-1,chelm=-1,seat=0,bsh=0,blp=0,  # seat 汽車後座；bsh 肩帶 1 勒脖子 2 正確 3 夾手臂下；blp 腰帶 1 肚子 2 大腿； 角色外觀（-1 用 who 的預設；limb 是手腳長度的倍數，嬰幼兒用）
   spin=(0,0,0),lift=(0,0,0))                                     # 全身再轉（躺下、翻滾）和平移
 FACE=dict(firm=dict(brow=.12,mcur=0,mw=1.3),worry=dict(brow=.75,browy=.25,mcur=-.8,mw=1.4),tense=dict(brow=.6,browy=.4,eye=1.12,mopen=1.0,mw=1.0),
   wow=dict(brow=.3,browy=.9,eye=1.15,mopen=1.25,mw=1.1),shout=dict(brow=.5,browy=.3,eye=.95,mopen=2.0,mw=1.9),hurt=dict(brow=.9,browy=-.5,sqz=1,mopen=1.5,mw=1.9),
@@ -45,7 +45,7 @@ def lerp(a,b,t):
     o={}
     for k in BASE:
         u,v=a[k],b[k]
-        if k in('hb','limb','style','slv','lng','belly','glass','helm','burn','cshirt','cpants','chair','cshoe','chelm','who','sqz','hwl','hwr','belt','phone','sweat'): o[k]=u if t<.5 else v
+        if k in('hb','limb','style','slv','lng','belly','glass','helm','burn','cshirt','cpants','chair','cshoe','chelm','seat','bsh','blp','who','sqz','hwl','hwr','belt','phone','sweat'): o[k]=u if t<.5 else v
         elif u is None or v is None: o[k]=(u if t<.5 else v)
         else: o[k]=tuple(A(u,float)*(1-t)+A(v,float)*t) if np.ndim(u) else u*(1-t)+v*t
     return o
@@ -69,7 +69,7 @@ def solve(p,look=-9):
         R=rot(*p['spin']); isdir=[i%4!=0 for i in range(28)]+[False]*12+[True]*2; V=[R@v if d else R@v+A(p['lift'],float) for v,d in zip(V,isdir)]
     return V
 def pack(p,cam):
-    V=solve(p); f=[p['cl'],p['cr'],p['sl'],p['sr'],p['who'],p['brow'],p['browy'],p['eye'],p['sqz'],p['mcur'],p['mopen'],p['mw'],p['belt'],p['phone'],0,np.radians(cam['yaw']),np.radians(cam['pitch']),cam['cx'],cam['cy'],cam['scale'],p['look'],p['sweat'],p['hb'],w if (w:=p['style'])>=0 else {0:0,1:1,2:0}[p['who']],p['slv'],p['lng'] if p['lng']>=0 else p['who']!=0,p['belly'],p['glass'],p['helm'] if p['helm']>=0 else p['who']==2,p['burn'],p['flush'],p['cshirt'],p['cpants'],p['chair'],p['cshoe'],p['chelm']]
+    V=solve(p); f=[p['cl'],p['cr'],p['sl'],p['sr'],p['who'],p['brow'],p['browy'],p['eye'],p['sqz'],p['mcur'],p['mopen'],p['mw'],p['belt'],p['phone'],0,np.radians(cam['yaw']),np.radians(cam['pitch']),cam['cx'],cam['cy'],cam['scale'],p['look'],p['sweat'],p['hb'],w if (w:=p['style'])>=0 else {0:0,1:1,2:0}[p['who']],p['slv'],p['lng'] if p['lng']>=0 else p['who']!=0,p['belly'],p['glass'],p['helm'] if p['helm']>=0 else p['who']==2,p['burn'],p['flush'],p['cshirt'],p['cpants'],p['chair'],p['cshoe'],p['chelm'],p['seat'],p['bsh'],p['blp']]
     return np.concatenate([np.concatenate(V),f]).astype(np.float32)
 def render(poses,W,H,yaw=35,pitch=7,cx=None,cy=-6,scale=2.,ss=3):
     cam=dict(yaw=yaw,pitch=pitch,cx=-W/2/scale if cx is None else cx,cy=cy,scale=scale)

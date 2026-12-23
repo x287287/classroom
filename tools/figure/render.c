@@ -18,13 +18,14 @@ typedef struct{V o,x,y,z;}F;                      /* 座標框：原點和三個
 static inline V loc(const F*f,V p){V d=sub(p,f->o);return v3(dot(d,f->x),dot(d,f->y),dot(d,f->z));}
 static inline float ell(V p,float a,float b,float c){float k0=len(v3(p.x/a,p.y/b,p.z/c)),k1=len(v3(p.x/(a*a),p.y/(b*b),p.z/(c*c)));return k0*(k0-1)/(k1+1e-6f);}
 static inline float cone(V p,V a,V b,float r1,float r2,float*t){V d=sub(b,a);float h=cl(dot(sub(p,a),d)/dot(d,d),0,1);if(t)*t=h;return len(sub(p,add(a,mul(d,h))))-mixf(r1,r2,h);}
-enum{SKIN=1,SHIRT,PANTS,SOCK,SHOE,SOLE,HAIR,HELM,BELT,PHONE,TOWEL,BUCK};
+enum{SKIN=1,SHIRT,PANTS,SOCK,SHOE,SOLE,HAIR,HELM,BELT,PHONE,TOWEL,BUCK,SEAT};
 typedef struct{F pel,ch,hd,hL,hR,fL,fR;V sL,eL,wL,sR,eR,wR,pL,kL,aL,pR,kR,aR,nL,nR; /* nL、nR：膝蓋朝向（垂直於小腿） */
  float curlL,curlR,spL,spR,who,brow,browy,eye,sqz,mcur,mopen,mw,belt,phone,towel,yaw,pitch,cx,cy,scale,look,sweat,
- hb,style,slv,lng,belly,glass,helm,burn,flush,cshirt,cpants,chair,cshoe,chelm;}P; /* 第二行是角色外觀：頭的大小、髮型（0 短髮 1 齊耳 3 兩條辮子 4 嬰兒）、長袖、長褲、孕肚、眼鏡、安全帽、手臂傷口、臉紅、顏色（-1 用預設） */
+ hb,style,slv,lng,belly,glass,helm,burn,flush,cshirt,cpants,chair,cshoe,chelm,seat,bsh,blp;}P; /* 第二行是角色外觀：頭的大小、髮型（0 短髮 1 齊耳 3 兩條辮子 4 嬰兒）、長袖、長褲、孕肚、眼鏡、安全帽、手臂傷口、臉紅、顏色（-1 用預設） */
 #define NF (sizeof(P)/4)
 typedef struct{float d;int m,id;}H;               /* 距離、材質、部位（畫線用） */
 static inline void un(H*h,float d,int m,int id){if(d<h->d){h->d=d;h->m=m;h->id=id;}}
+static inline float rbox(V p,V b,float r){V a=v3(fabsf(p.x)-b.x+r,fabsf(p.y)-b.y+r,fabsf(p.z)-b.z+r);return len(v3(mx(a.x,0),mx(a.y,0),mx(a.z,0)))+mn(mx(a.x,mx(a.y,a.z)),0)-r;}
 static float hairline(float a,int who){ if(who==4){float f=fabsf(a);return mixf(5.2f+.7f*sinf(a*4),mixf(1.8f,-5.5f,ss(1.5f,2.1f,f)),ss(.7f,1.25f,f));}if(who==3){float f=fabsf(a),t=ss(.98f,1.2f,f);return mixf(3.0f+.9f*fabsf(sinf(a*3.4f+.5f))-.8f*f*f,mixf(-4.5f,-6.8f,ss(1.4f,2.f,f)),t);} /* a：0 是正前方。回傳頭髮下緣的高度 */
   float f=fabsf(a),fr=3.0f+.9f*fabsf(sinf(a*3.4f+.5f))-.8f*f*f;
   float back=who==1?-10.5f:-6.6f,side=who==1?-10.f:-2.6f;
@@ -94,6 +95,14 @@ static H map(V p,const P*c){
      const F*f=s?&c->fR:&c->fL;V r=loc(f,p);float z=cone(r,v3(-1.6f,-1.5f,0),v3(6.2f,-2.4f,0),2.95f,2.35f,0);z=smin(z,ell(sub(r,v3(4.3f,-2.2f,0)),4.6f,2.3f,3.0f),1.2f);z=smin(z,cone(r,v3(0,1,0),v3(0,-1,0),2.8f,3.0f,0),1);z=smax(z,-4.5f-r.y,.4f);
      un(&h,z,r.y<-3.35f?SOLE:SHOE,id+2);}
    un(&h,d,PANTS,12);}
+  /* 汽車後座和安全帶（世界座標；帶子貼在身上的部分在上色時畫） */
+  if(c->seat>.5f){
+    un(&h,rbox(sub(p,v3(1.5f,12.6f,0)),v3(12.5f,4.6f,17),2.6f),SEAT,70);
+    V b=sub(p,v3(-13.2f,42,0));b.x+=b.y*.10f;un(&h,rbox(b,v3(3.6f,27,16),3.f),SEAT,71);
+    V q=sub(p,v3(-17.2f,77,0));un(&h,rbox(q,v3(2.8f,7,8.5f),2.6f),SEAT,72);
+    if(c->bsh>.5f&&c->bsh<2.5f)un(&h,cone(p,v3(-1.5f,c->bsh<1.5f?54.2f:50.8f,c->bsh<1.5f?-4.3f:-8.2f),v3(-13.5f,c->bsh<1.5f?68:59,c->bsh<1.5f?-7.5f:-13.f),1.25f,1.5f,0)*.8f,BELT,73);
+    if(c->blp>1.5f){float a=fabsf(p.z)-10.2f+5,e=fabsf(p.y-24.3f)-5.9f+5,d2=sqrtf(mx(a,0)*mx(a,0)+mx(e,0)*mx(e,0))+mn(mx(a,e),0)-5;d2=mx(fabsf(d2)-.45f,mx(fabsf(p.x-9.6f)-2.2f,19-p.y));un(&h,d2*.9f,BELT,75);}
+    if(c->blp>.5f)un(&h,rbox(sub(p,v3(c->blp>1.5f?9.6f:4,c->blp>1.5f?21.5f:29.f,9.2f)),v3(1.6f,3,1.2f),.6f),BUCK,74);}
   if(c->phone>.5f){V r=loc(&c->hR,p);r=sub(r,v3(3.4f,-1.9f,0));V a=v3(fabsf(r.x)-3.9f,fabsf(r.y)-.35f,fabsf(r.z)-1.75f);float d=len(v3(mx(a.x,0),mx(a.y,0),mx(a.z,0)))+mn(mx(a.x,mx(a.y,a.z)),0)-.3f;un(&h,d,PHONE,63);}
   return h;
 }
@@ -106,7 +115,7 @@ static V pal(int m,int who,int sh){
   return hsv(C[who][m][sh]);}
 static V chex(float f,int sh){V b=hsv((int)f);return sh?v3(b.x*.86f,b.y*.80f,b.z*.82f):b;}
 static V palc(const P*c,int m,int sh){if(m==SHIRT&&c->cshirt>=0)return chex(c->cshirt,sh);if(m==PANTS&&c->cpants>=0)return chex(c->cpants,sh);if(m==HAIR&&c->chair>=0)return chex(c->chair,sh);if(m==SHOE&&c->cshoe>=0)return chex(c->cshoe,sh);if(m==HELM&&c->chelm>=0)return chex(c->chelm,sh);
-  int w=(int)c->who;if(m==HELM)w=2;return pal(m,w,sh);}
+  int w=(int)c->who;if(m==HELM)w=2;if(m==SEAT)return hsv(sh?0x9aa7ad:0xc3ccd0);if(c->seat>.5f&&m==BELT)return hsv(sh?0xb83228:0xe8483b);if(c->seat>.5f&&m==BUCK)return hsv(sh?0x2b2f36:0x474d57);return pal(m,w,sh);}
 static V lerp3(V a,V b,float t){return add(a,mul(sub(b,a),t));}
 static float seg(float x,float y,float ax,float ay,float bx,float by){float dx=bx-ax,dy=by-ay,h=cl(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy+1e-6f),0,1);x-=ax+dx*h;y-=ay+dy*h;return sqrtf(x*x+y*y);}
 /* 臉：在頭的座標上畫五官 */
@@ -139,11 +148,15 @@ int main(){int hd[4];if(fread(hd,4,4,stdin)!=4)return 1;int n=hd[0],W=hd[1],HH=h
   V Lg=nrm(add(add(mul(rt,-.45f),mul(up,.75f)),mul(fw,-.62f)));
   for(int j=0;j<hg;j++)for(int i=0;i<w;i++){int o=j*w+i;float X=((i+.5f)/S)/c->scale+c->cx,Y=((hg-j-.5f)/S)/c->scale+c->cy;
     V ro=add(add(mul(rt,X),mul(up,Y)),mul(fw,-130)),p;float t=30;H h;int hit=0;
-    for(int s=0;s<110;s++){p=add(ro,mul(fw,t));h=map(p,c);if(h.d<.02f){hit=1;break;}t+=h.d*.88f;if(t>235)break;}
+    for(int s=0;s<(c->seat>.5f?220:110);s++){p=add(ro,mul(fw,t));h=map(p,c);if(h.d<.02f){hit=1;break;}t+=h.d*.88f;if(t>235)break;}
     Z[o]=hit?t:1e4;I[o]=hit?h.id:0;M[o]=hit?h.m:0;if(!hit)continue;
     const float e=.06f;V a=v3(1,-1,-1),b=v3(-1,-1,1),d=v3(-1,1,-1),g=v3(1,1,1);
     V N=nrm(add(add(mul(a,map(add(p,mul(a,e)),c).d),mul(b,map(add(p,mul(b,e)),c).d)),add(mul(d,map(add(p,mul(d,e)),c).d),mul(g,map(add(p,mul(g,e)),c).d))));
     float df=dot(N,Lg),ao=cl(map(add(p,mul(N,2.2f)),c).d/2.2f,0,1);float lit=ss(-.12f,.30f,df)*ss(.05f,.62f,ao);int who=(int)c->who;
+    if(c->seat>.5f&&(h.m==SHIRT||h.m==PANTS||h.id==5||h.id==40||h.id==50)){int on=0;
+      if(c->bsh>.5f&&(h.m==SHIRT||h.id==5)){float y1=c->bsh<1.5f?56:c->bsh<2.5f?52:43,z1=c->bsh<1.5f?-3.2f:c->bsh<2.5f?-7.8f:-8.5f,y2=22,z2=8.8f,dy=y2-y1,dz=z2-z1,L2=dy*dy+dz*dz,u=((p.y-y1)*dy+(p.z-z1)*dz)/L2,q=fabsf((p.z-z1)*dy-(p.y-y1)*dz)/sqrtf(L2);if(q<1.75f&&u>-.2f&&u<1.02f&&p.x>-2.5f&&(c->bsh<2.5f||p.z>-7.6f))on=1;}
+      if(c->blp>.5f&&c->blp<1.5f&&h.m==SHIRT&&fabsf(p.y-34.5f)<1.75f&&fabsf(p.z)<8.4f)on=1;
+      if(on){h.m=BELT;M[o]=BELT;I[o]=73;}}
     V bs=palc(c,h.m,0),sh=palc(c,h.m,1);
     if(h.m==SHIRT){V r=loc(&c->ch,p);
       if(who==2){V b2=loc(&c->pel,p);if(fabsf(r.y+11)<1.1f||fabsf(b2.y-3)<1.1f){bs=hsv(0xf6e36a);sh=hsv(0xcfb840);}for(int s=0;s<2;s++){V E=s?c->eR:c->eL,WW=s?c->wR:c->wL;float u=dot(sub(p,E),nrm(sub(WW,E)));if(u>5&&u<7.2f&&len(sub(p,add(E,mul(nrm(sub(WW,E)),u))))<4.4f){bs=hsv(0xf6e36a);sh=hsv(0xcfb840);}}}

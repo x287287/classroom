@@ -11,7 +11,7 @@
 <style>
 /* 交通安全・四年級：坐汽車的好習慣（翻翻卡）→ 安全帶繫對了嗎（看圖選）→ 兩段式開車門（排順序）→ 搭公車校車（分類）→ 挑戰 */
 .beltq .opts button{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:.6rem}
-.beltq .opts svg{width:7.5rem;height:auto;max-width:100%}
+.beltq .opts svg{width:6.8rem;height:auto;max-width:100%}
 .beltq .k-quiz{grid-template-columns:1fr}
 .door{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1.2rem;align-items:start;margin-top:1rem}
 @media (max-width:760px){.door{grid-template-columns:1fr}}
@@ -141,16 +141,10 @@ FC.flips(document.getElementById('flipBox'),[
 ],{cols:3,hint:'點我翻面'});
 
 /* 第 2 站：安全帶圖 */
+/* 人物、座椅和安全帶一起算圖（tools/figure/stills.py）：belt＋肩帶（0 沒有、1 勒脖子、2 正確、3 夾手臂下）＋腰帶（0 沒有、1 肚子、2 大腿） */
+var BELT={'00':'<image href="../assets/figures/still/belt00.webp" x="2.4" y="17" width="42.5" height="97.9"/>','11':'<image href="../assets/figures/still/belt11.webp" x="2.4" y="17" width="42.5" height="97.9"/>','12':'<image href="../assets/figures/still/belt12.webp" x="2.4" y="17" width="42.5" height="97.9"/>','21':'<image href="../assets/figures/still/belt21.webp" x="2.4" y="17" width="42.5" height="97.9"/>','22':'<image href="../assets/figures/still/belt22.webp" x="2.4" y="17" width="42.5" height="97.9"/>','32':'<image href="../assets/figures/still/belt32.webp" x="2.4" y="17" width="42.5" height="97.9"/>'};
 function kid(sh,lap){
-  var s='<svg viewBox="0 0 120 130" aria-hidden="true"><rect x="22" y="10" width="76" height="112" rx="14" fill="#C9CFCB"/>'+
-    '<image href="../assets/figures/still/seat.webp" x="37.1" y="25.2" width="45.7" height="128.6"/>';
-  var c='#E0453A';
-  if(sh==='neck') s+='<path d="M65 49 L43 108" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';
-  if(sh==='mid') s+='<path d="M75 55 L43 108" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';
-  if(sh==='arm') s+='<path d="M75 76 L43 108" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';
-  if(lap==='belly') s+='<path d="M41 90 H79" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';
-  if(lap==='hip') s+='<path d="M39 111 H81" stroke="'+c+'" stroke-width="6" stroke-linecap="round"/>';
-  return s+'</svg>';
+  return '<svg viewBox="0 14 48 102" aria-hidden="true">'+BELT[{none:0,neck:1,mid:2,arm:3}[sh]+''+{none:0,belly:1,hip:2}[lap]]+'</svg>';
 }
 KIT.quiz(document.getElementById('beltBox'),[
   {q:'肩帶（斜斜的那條）要經過哪裡？',o:[kid('neck','hip')+'勒到脖子',kid('mid','hip')+'經過肩膀中間和胸口',kid('arm','hip')+'夾在手臂下面'],a:1,e:'肩帶要經過肩膀中間和胸口。勒到脖子表示你需要增高座墊；夾在手臂下或放到背後，撞車時身體會往前飛。'},
