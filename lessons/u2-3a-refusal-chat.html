@@ -193,13 +193,10 @@ book();start();
 
 /* 姿勢 */
 var P={eye:1,voice:1,att:1};
+/* 人物圖由 tools/figure/stills.py 產生：no＋眼神＋態度 */
+var NO={no11:'<image href="../assets/figures/still/no11.webp" x="89" y="65.5" width="98.6" height="242.6"/>',no01:'<image href="../assets/figures/still/no01.webp" x="89" y="72.1" width="86.5" height="236"/>',no10:'<image href="../assets/figures/still/no10.webp" x="82.4" y="67.1" width="107.9" height="240.9"/>',no00:'<image href="../assets/figures/still/no00.webp" x="87.3" y="71.5" width="67.4" height="236.6"/>'};
 function kid(){var s='<rect width="280" height="320" fill="var(--surface)"/>';
-  var hy=P.eye?80:96;
-  s+='<circle cx="140" cy="'+hy+'" r="44" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="3"/><path d="M98 '+(hy-8)+' c6 -40 78 -40 84 0 c-14 -12 -70 -12 -84 0z" fill="#3a2a22"/>';
-  if(P.eye)s+='<circle cx="124" cy="'+(hy+2)+'" r="5" fill="#3a2a22"/><circle cx="156" cy="'+(hy+2)+'" r="5" fill="#3a2a22"/>';else s+='<path d="M118 '+(hy+10)+' h12 M150 '+(hy+10)+' h12" stroke="#3a2a22" stroke-width="3" stroke-linecap="round"/>';
-  if(P.att)s+='<path d="M124 '+(hy+22)+' q16 10 32 0" stroke="#3a2a22" stroke-width="3" fill="none" stroke-linecap="round"/>';else s+='<path d="M120 '+(hy+28)+' q20 -12 40 0" stroke="#3a2a22" stroke-width="3" fill="none"/><path d="M116 '+(hy-14)+' l14 6 M164 '+(hy-14)+' l-14 6" stroke="#3a2a22" stroke-width="3"/>';
-  s+='<rect x="100" y="'+(hy+46)+'" width="80" height="110" rx="26" fill="#26A69A"/>';
-  if(P.att)s+='<path d="M180 '+(hy+70)+' l50 -20" stroke="var(--skin)" stroke-width="16" stroke-linecap="round"/><rect x="222" y="'+(hy+36)+'" width="26" height="30" rx="8" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2"/>';else s+='<path d="M180 '+(hy+70)+' l46 -36" stroke="var(--skin)" stroke-width="16" stroke-linecap="round"/><text x="230" y="'+(hy+24)+'" font-size="22" fill="var(--bad)">!</text>';
+  s+=NO['no'+P.eye+P.att];
   var bubble=P.voice?'不，謝謝。':'嗯……不太……';s+='<rect x="10" y="10" width="'+(P.voice?120:150)+'" height="40" rx="18" fill="'+(P.voice?'var(--accent-soft)':'var(--sunk)')+'" stroke="var(--line)"/><text x="'+(P.voice?70:85)+'" y="37" text-anchor="middle" font-size="'+(P.voice?20:15)+'" fill="var(--fg)">'+bubble+'</text>';
   document.getElementById('kid').innerHTML=s;
   document.querySelectorAll('.tog .chip').forEach(function(b){b.setAttribute('aria-pressed',P[b.dataset.g]==+b.dataset.v?'true':'false')});

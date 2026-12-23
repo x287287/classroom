@@ -73,18 +73,12 @@
     <figure class="fig"><svg viewBox="0 0 520 300" aria-hidden="true">
       <circle id="bub" class="bub" cx="170" cy="170" r="110" fill="#DDF3E7" stroke="#2E9E5B" stroke-width="4" stroke-dasharray="10 8"/>
       <g id="me">
-        <circle cx="170" cy="120" r="34" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="3"/>
-        <circle cx="158" cy="116" r="4" fill="#333"/><circle cx="182" cy="116" r="4" fill="#333"/>
-        <path id="mouth" d="M156 134 Q170 146 184 134" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <rect x="140" y="156" width="60" height="80" rx="22" fill="#4A4A8A"/>
-        <text x="170" y="270" text-anchor="middle" font-size="18" fill="currentColor" font-family="sans-serif">我</text>
+        <image href="../assets/figures/still/me0.webp" x="149.8" y="86.2" width="44.1" height="179.3" class="mk" data-m="0"/><image href="../assets/figures/still/me1.webp" x="149.8" y="86.2" width="44.1" height="179.3" class="mk" data-m="1" style="display:none"/><image href="../assets/figures/still/me2.webp" x="145.3" y="86.2" width="54.6" height="179.3" class="mk" data-m="2" style="display:none"/>
+        <text x="170" y="297" text-anchor="middle" font-size="18" fill="currentColor" font-family="sans-serif">我</text>
       </g>
       <g id="you">
-        <circle cx="0" cy="120" r="32" fill="#E8BE9C" stroke="#B98463" stroke-width="3"/>
-        <circle cx="-11" cy="116" r="4" fill="#333"/><circle cx="11" cy="116" r="4" fill="#333"/>
-        <path d="M-12 133 Q0 141 12 133" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <rect x="-28" y="154" width="56" height="80" rx="22" fill="#E3A11B"/>
-        <text x="0" y="270" text-anchor="middle" font-size="18" fill="currentColor" font-family="sans-serif">別人</text>
+        <g transform="translate(0 0) scale(-1 1)"><image href="../assets/figures/still/you.webp" x="-28.3" y="86.2" width="54.2" height="179.3"/></g>
+        <text x="0" y="297" text-anchor="middle" font-size="18" fill="currentColor" font-family="sans-serif">別人</text>
       </g>
     </svg></figure>
     <div class="stack">
@@ -276,13 +270,13 @@
 <script>
 /* 第 1 站：泡泡 */
 (function(){
-  var d=document.getElementById('d'), you=document.getElementById('you'), bub=document.getElementById('bub'), mouth=document.getElementById('mouth'), msg=document.getElementById('bubMsg');
+  var d=document.getElementById('d'), you=document.getElementById('you'), bub=document.getElementById('bub'), faces=document.querySelectorAll('#me .mk'), msg=document.getElementById('bubMsg');
   function upd(){
     var v=+d.value, x=230+v*2.2; you.setAttribute('transform','translate('+x+',0)');
     var inside=x<290, close=x<250;
     bub.setAttribute('fill', close?'#FBE3E5':inside?'#FCEFD6':'#DDF3E7');
     bub.setAttribute('stroke', close?'#D2414B':inside?'#E3A11B':'#2E9E5B');
-    mouth.setAttribute('d', close?'M156 140 Q170 128 184 140':inside?'M156 136 L184 136':'M156 134 Q170 146 184 134');
+    faces.forEach(function(f,i){f.style.display=i===(close?2:inside?1:0)?'':'none'});
     msg.className='say '+(close?'bad':inside?'':'good');
     msg.innerHTML= close?'<div class="t">太近了！</div><p>對方進到我的泡泡裡，我覺得不舒服。可以說：「<b>請你退後一點，我不喜歡這樣。</b>」</p>'
       : inside?'<div class="t">有點近</div><p>如果是好朋友，可能還好；如果是不熟的人，會覺得怪怪的。</p>'

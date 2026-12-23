@@ -120,6 +120,8 @@ h1 em{font-style:normal;color:var(--ember)}
 @keyframes fall{from{transform:translate(var(--fx,0px),var(--fy,-200px));opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
 .twinkle{animation:glow .9s ease-in-out infinite alternate;animation-delay:var(--tw,0s)}
 .hand{transform-box:fill-box;transform-origin:right center;animation:hand 2.4s ease-in-out infinite}
+.crawl{animation:crawl 3.4s steps(16) infinite}
+@keyframes crawl{to{transform:translateX(var(--w))}}
 @keyframes hand{0%,30%{transform:translate(0,0)}55%,80%{transform:translate(-28px,-40px)}100%{transform:translate(0,0)}}
 .cough{animation:cough .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes cough{from{transform:translateY(0)}to{transform:translateY(-3px)}}
@@ -133,7 +135,7 @@ h1 em{font-style:normal;color:var(--ember)}
 @media (prefers-reduced-motion:reduce){
   .puff{animation:none;opacity:.3;transform:translate(calc(var(--dx) * .5),calc(var(--dy) * .5)) scale(1.4)}
   .cap.on .ln,.on .pop,.on .grow,.on .fall,.on .slidein,.fade{animation:none}
-  .flow,.glow,.ring,.breathe,.twinkle,.hand,.cough{animation:none}
+  .flow,.glow,.ring,.breathe,.twinkle,.hand,.crawl,.cough{animation:none}
   .scene{transition:none}
 }
 

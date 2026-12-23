@@ -533,30 +533,22 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
   var pg=document.getElementById("people");for(var p=0;p<100;p++){var pi=document.createElement("i");if(p<46)pi.className="on";pg.appendChild(pi);}
 
   /* ---------- 1. faces + simulation ---------- */
-  var faceSVG =
-    '<circle cx="60" cy="62" r="50" fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2.5"/>' +
-    '<circle class="tint" cx="60" cy="62" r="48.5" fill="var(--flush)" opacity="0"/>' +
-    '<path d="M22 40 C30 14 90 14 98 40 C86 30 34 30 22 40Z" fill="var(--face-ink)"/>' +
-    '<circle cx="42" cy="58" r="5" fill="var(--face-ink)"/><circle cx="78" cy="58" r="5" fill="var(--face-ink)"/>' +
-    '<ellipse class="cheek" cx="32" cy="76" rx="11" ry="7" fill="var(--flush)" opacity="0"/>' +
-    '<ellipse class="cheek" cx="88" cy="76" rx="11" ry="7" fill="var(--flush)" opacity="0"/>' +
-    '<path class="mouth" d="M46 86 Q60 96 74 86" fill="none" stroke="var(--face-ink)" stroke-width="3" stroke-linecap="round"/>' +
-    '<g class="dizzy" opacity="0"><path d="M100 26 q6 -6 12 0 q-6 6 -12 0" fill="none" stroke="var(--flush)" stroke-width="2.5"/><path d="M8 30 q6 -6 12 0 q-6 6 -12 0" fill="none" stroke="var(--flush)" stroke-width="2.5"/></g>';
+/* 臉紅四格，由 tools/figure/stills.py 產生 */
+  function faceSVG(who){return ['<image href="../assets/figures/still/man@@0.webp" x="26.1" y="27.1" width="69.7" height="255.3" class="fr"/>','<image href="../assets/figures/still/man@@1.webp" x="26.1" y="27.1" width="69.7" height="255.3" class="fr"/>','<image href="../assets/figures/still/man@@2.webp" x="26.1" y="27.1" width="69.7" height="255.3" class="fr"/>','<image href="../assets/figures/still/man@@3.webp" x="26.1" y="27.1" width="69.7" height="255.3" class="fr"/>'].join('').replace(/@@/g, who) +
+    '<g class="dizzy" opacity="0"><path d="M100 26 q6 -6 12 0 q-6 6 -12 0" fill="none" stroke="var(--flush)" stroke-width="2.5"/><path d="M8 30 q6 -6 12 0 q-6 6 -12 0" fill="none" stroke="var(--flush)" stroke-width="2.5"/></g>'; }
 
-  function makeBody(el, aldh2Rate){
-    el.querySelector(".face").innerHTML = faceSVG;
+  function makeBody(el, aldh2Rate, who){
+    el.querySelector(".face").innerHTML = faceSVG(who);
     return {
       el: el, rate: aldh2Rate, eth: 100, ald: 0, done: 0, peak: 0,
       fills: el.querySelectorAll(".fill"),
       status: el.querySelector(".status"),
-      tint: el.querySelector(".tint"),
-      cheeks: el.querySelectorAll(".cheek"),
-      mouth: el.querySelector(".mouth"),
+      frames: el.querySelectorAll(".fr"),
       dizzy: el.querySelector(".dizzy")
     };
   }
-  var A = makeBody(document.getElementById("bodyA"), 4.5);
-  var B = makeBody(document.getElementById("bodyB"), 0.45);
+  var A = makeBody(document.getElementById("bodyA"), 4.5, "A");
+  var B = makeBody(document.getElementById("bodyB"), 0.45, "B");
   var ADH = 2.2, timer = null, started = false;
 
   function render(b){
@@ -564,10 +556,9 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
     b.fills[1].style.width = Math.min(100, b.ald * 1.6) + "%";
     b.fills[2].style.width = b.done + "%";
     var red = Math.min(1, b.ald / 35);
-    b.tint.setAttribute("opacity", (red * 0.38).toFixed(2));
-    b.cheeks.forEach(function(c){ c.setAttribute("opacity", (red * 0.9).toFixed(2)); });
+    /* 相鄰兩格疊著淡入，臉慢慢變紅 */
+    b.frames.forEach(function(f, i){ f.setAttribute("opacity", Math.max(0, Math.min(1, i ? red * 3 - i + 1 : 1)).toFixed(2)); });
     b.dizzy.setAttribute("opacity", red > 0.75 ? "1" : "0");
-    b.mouth.setAttribute("d", red > 0.6 ? "M46 90 Q60 82 74 90" : "M46 86 Q60 96 74 86");
     var s, cls;
     if(!started){ s = "準備好了"; cls = "ok"; }
     else if(red > 0.75){ s = "臉好紅！心跳變快、頭暈想吐"; cls = "bad"; }

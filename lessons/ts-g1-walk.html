@@ -79,7 +79,7 @@
     <g><rect x="380" y="196" width="110" height="52" rx="12" fill="#3E7CB1"/><rect x="398" y="204" width="74" height="20" rx="5" fill="#BFD9EE"/><circle cx="405" cy="250" r="9" fill="#222"/><circle cx="465" cy="250" r="9" fill="#222"/></g>
     <g><rect x="520" y="196" width="110" height="52" rx="12" fill="#C2554A"/><rect x="538" y="204" width="74" height="20" rx="5" fill="#F2D0C9"/><circle cx="545" cy="250" r="9" fill="#222"/><circle cx="605" cy="250" r="9" fill="#222"/></g>
     <!-- 行駛中的機車 -->
-    <g><rect x="150" y="330" width="70" height="22" rx="10" fill="#E3A02A"/><circle cx="160" cy="356" r="10" fill="#222"/><circle cx="212" cy="356" r="10" fill="#222"/><circle cx="190" cy="318" r="10" fill="#F2C9A0"/><rect x="183" y="326" width="14" height="10" fill="#555"/><path d="M110 340h30M100 350h30" stroke="#C9CEC9" stroke-width="4" stroke-linecap="round"/></g>
+    <g><circle cx="158" cy="352" r="11" fill="#222"/><circle cx="158" cy="352" r="4.5" fill="#9aa39d"/><circle cx="220" cy="352" r="11" fill="#222"/><circle cx="220" cy="352" r="4.5" fill="#9aa39d"/><image href="../assets/figures/still/rider.webp" x="175.7" y="300.7" width="21.7" height="50.2"/><path d="M146 336 Q148 325 162 325 L186 326 Q192 327 192 334 L194 342 L204 342 L206 312 L213 312 L217 334 Q226 336 228 345 L212 345 L208 351 L170 351 Q166 340 156 340 Q149 340 146 336 Z" fill="#E3A02A" stroke="#a8701a" stroke-width="1.2"/><path d="M200 311h13" stroke="#444" stroke-width="3.5" stroke-linecap="round"/><circle cx="217" cy="324" r="3.4" fill="#fff6cf"/><path d="M110 340h30M100 350h30" stroke="#C9CEC9" stroke-width="4" stroke-linecap="round"/></g>
     <!-- 行駛中的汽車 -->
     <g><rect x="20" y="214" width="120" height="54" rx="14" fill="#6E8B3D"/><rect x="60" y="222" width="66" height="22" rx="5" fill="#DDE9C8"/><circle cx="45" cy="270" r="10" fill="#222"/><circle cx="115" cy="270" r="10" fill="#222"/><path d="M150 230h28M150 246h22" stroke="#C9CEC9" stroke-width="4" stroke-linecap="round"/></g>
 
@@ -87,53 +87,48 @@
     <!-- 好：牽著大人走騎樓 -->
     <g class="hot" data-k="ok1">
       <circle class="ring0" cx="120" cy="80" r="44" fill="transparent"/>
-      <circle cx="105" cy="52" r="11" fill="#F2C9A0"/><rect x="96" y="63" width="18" height="38" rx="6" fill="#7A5AA8"/>
-      <circle cx="135" cy="66" r="8" fill="#F2C9A0"/><rect x="129" y="74" width="13" height="26" rx="5" fill="#F0B429"/>
-      <path d="M114 78l15 4" stroke="#F2C9A0" stroke-width="4" stroke-linecap="round"/>
+      <image href="../assets/figures/still/mumwalk.webp" x="90.3" y="39.2" width="31.2" height="79.4"/><image href="../assets/figures/still/kidwalk.webp" x="122.9" y="60.6" width="17.5" height="57.3"/>
       <circle class="ring" cx="120" cy="80" r="44"/>
     </g>
     <!-- 危險：邊走邊看手機，快走下人行道 -->
     <g class="hot" data-k="phone">
       <circle class="ring0" cx="300" cy="160" r="40" fill="transparent"/>
-      <circle cx="300" cy="136" r="9" fill="#F2C9A0"/><rect x="292" y="145" width="16" height="30" rx="5" fill="#2F9E8F"/>
-      <rect x="306" y="146" width="9" height="14" rx="2" fill="#222"/>
+      <image href="../assets/figures/still/phone.webp" x="294.1" y="120.6" width="18.6" height="61.6"/>
       <circle class="ring" cx="300" cy="160" r="40"/>
     </g>
     <!-- 危險：從兩台停著的車中間衝出來 -->
     <g class="hot" data-k="between">
       <circle class="ring0" cx="505" cy="240" r="38" fill="transparent"/>
-      <circle cx="505" cy="222" r="9" fill="#F2C9A0"/><rect x="497" y="231" width="16" height="28" rx="5" fill="#E86A92"/>
+      <image href="../assets/figures/still/dart.webp" x="494.6" y="214.2" width="23.1" height="58"/>
       <path d="M520 246h18M520 256h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
       <circle class="ring" cx="505" cy="240" r="38"/>
     </g>
     <!-- 危險：在馬路上追逐 -->
     <g class="hot" data-k="chase">
       <circle class="ring0" cx="330" cy="330" r="50" fill="transparent"/>
-      <circle cx="305" cy="312" r="9" fill="#F2C9A0"/><rect x="297" y="321" width="16" height="28" rx="5" fill="#3B82C4"/>
-      <circle cx="352" cy="318" r="9" fill="#F2C9A0"/><rect x="344" y="327" width="16" height="28" rx="5" fill="#D9822B"/>
-      <circle cx="330" cy="368" r="9" fill="#F5F5F5" stroke="#333" stroke-width="2"/>
+      <image href="../assets/figures/still/chase1.webp" x="296.1" y="303.7" width="25.3" height="60.1"/>
+      <image href="../assets/figures/still/chase2.webp" x="347" y="307.7" width="20" height="59.4"/>
+      <circle cx="386" cy="360" r="8" fill="#F5F5F5" stroke="#333" stroke-width="2"/>
       <circle class="ring" cx="330" cy="330" r="50"/>
     </g>
     <!-- 危險：不走斑馬線，斜斜穿過馬路 -->
     <g class="hot" data-k="diag">
       <circle class="ring0" cx="560" cy="330" r="40" fill="transparent"/>
       <path d="M600 390 L520 290" stroke="#FFE46B" stroke-width="4" stroke-dasharray="8 7"/>
-      <circle cx="560" cy="322" r="9" fill="#F2C9A0"/><rect x="552" y="331" width="16" height="28" rx="5" fill="#8A6BC4"/>
+      <g transform="translate(1124 0) scale(-1 1)"><image href="../assets/figures/still/diag.webp" x="552.1" y="303.5" width="22.4" height="62.4"/></g>
       <circle class="ring" cx="560" cy="330" r="40"/>
     </g>
     <!-- 危險：大傘擋住眼睛，低頭走 -->
     <g class="hot" data-k="umbrella">
       <circle class="ring0" cx="420" cy="430" r="34" fill="transparent"/>
-      <path d="M388 428 Q420 396 452 428 Z" fill="#244A7A"/>
-      <rect x="413" y="428" width="14" height="26" rx="5" fill="#B9473F"/>
+      <image href="../assets/figures/still/umb.webp" x="405.5" y="406.6" width="18.7" height="52.6"/><path d="M423 430V396" stroke="#7b8790" stroke-width="2.5"/><path d="M388 424 Q392 388 424 386 Q456 388 460 424 Q451 418 442 424 Q433 418 424 424 Q415 418 406 424 Q397 418 388 424 Z" fill="#244A7A"/><path d="M406 424 Q408 398 424 386 Q440 398 442 424" fill="none" stroke="#3b6699" stroke-width="1.5"/>
       <circle class="ring" cx="420" cy="430" r="34"/>
     </g>
     <!-- 好：跟著導護志工走斑馬線 -->
     <g class="hot" data-k="ok2">
       <circle class="ring0" cx="700" cy="280" r="46" fill="transparent"/>
-      <circle cx="690" cy="252" r="11" fill="#F2C9A0"/><rect x="680" y="263" width="20" height="38" rx="6" fill="#F4E04D"/>
-      <rect x="664" y="246" width="12" height="30" rx="3" fill="#D23B47"/><text x="670" y="266" font-size="10" fill="#fff" text-anchor="middle">停</text>
-      <circle cx="722" cy="270" r="8" fill="#F2C9A0"/><rect x="716" y="278" width="13" height="26" rx="5" fill="#3E9E5A"/>
+      <image href="../assets/figures/still/guard.webp" x="677.3" y="239.2" width="25.6" height="80.2"/><path d="M675 268V238" stroke="#c9a77a" stroke-width="3"/><circle cx="675" cy="232" r="12" fill="#D23B47" stroke="#fff" stroke-width="2"/><text x="675" y="237" font-size="13" fill="#fff" text-anchor="middle">停</text>
+      <image href="../assets/figures/still/kidx.webp" x="718.8" y="259.6" width="20.9" height="58.3"/>
       <circle class="ring" cx="700" cy="280" r="46"/>
     </g>
    </svg>
