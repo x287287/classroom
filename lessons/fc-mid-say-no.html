@@ -272,7 +272,7 @@
 /* 配對：先點左邊，再點右邊（也可以先點右邊） */
 function matchGame(el,cfg){
   function build(){
-    var tk=KIT.track(el,'配對',cfg.pairs.length);
+    var tk=KIT.track(el,'配對',cfg.pairs.length,build);
     el.innerHTML='';
     var g=document.createElement('div');g.className='match';
     var L=document.createElement('div');L.className='col k';var R=document.createElement('div');R.className='col v';
@@ -305,7 +305,7 @@ function matchGame(el,cfg){
         msg.innerHTML='<div class="t">配對成功</div><p><b>'+p.k+'</b>：'+p.v+'</p>';
         if(!left){
           msg.innerHTML+='<p style="margin-top:.5rem"><b>'+(cfg.done||'全部配對完成！')+'</b></p>';
-          var again=document.createElement('button');again.type='button';again.className='btn fill';again.textContent='再玩一次';
+          var again=document.createElement('button');again.type='button';again.className='btn fill k-again';again.textContent='再玩一次';
           again.addEventListener('click',build);msg.appendChild(again);
         }
       }else{
@@ -316,6 +316,7 @@ function matchGame(el,cfg){
     }
     cfg.pairs.forEach(function(p,i){mk(L,p.k,i,'k');});
     KIT.shuffle(cfg.pairs.map(function(p,i){return {v:p.v,i:i};})).forEach(function(o){mk(R,o.v,o.i,'v');});
+    tk.replay(function(i){L.querySelector('[data-i="'+i+'"]').click();R.querySelector('[data-i="'+i+'"]').click();});
   }
   build();
 }

@@ -610,7 +610,10 @@ const qs=[
   {q:"嚼檳榔的人口水紅紅的，主要原因是什麼？",o:["嘴巴流血了","檳榔裡的單寧酸碰到石灰起變化","檳榔被加了紅色色素"],a:1,e:"單寧酸碰到鹼性的石灰，和口水混在一起，就變成暗紅色的檳榔汁。"},
   {q:"為什麼山坡上種滿檳榔樹，下大雨時泥土容易被沖走？",o:["檳榔樹的根很深","檳榔樹根淺，又只有一層樹葉擋雨","檳榔樹會吸光雨水"],a:1,e:"淺淺的鬚根抓不住泥土，高高的單層樹冠擋不住雨滴，泥土就容易流失。"}
 ];
-const qb=document.getElementById('quizBox'), tk=KIT.track(qb,'小測驗',qs.length); /* 作答紀錄（kit.js） */
+const qb=document.getElementById('quizBox');
+function buildQuiz(){
+const tk=KIT.track(qb,'小測驗',qs.length,buildQuiz); /* 作答紀錄（kit.js） */
+qb.innerHTML='';
 qs.forEach((x,i)=>{
   const d=document.createElement('div');d.className='q';
   d.innerHTML='<p class="qt">'+(i+1)+'. '+x.q+'</p><div class="opts"></div><p class="feedback" aria-live="polite"></p>';
@@ -618,6 +621,16 @@ qs.forEach((x,i)=>{
   x.o.forEach((t,k)=>{
     const b=document.createElement('button');b.type='button';b.textContent=t;b.id='q'+i+'o'+k;
     b.addEventListener('click',()=>{
+      const stu=window.CLS_STU&&window.CLS_STU.on; /* 學生平板每題只能選一次，老師的大螢幕可以一直試 */
+      if(stu&&d.dataset.end) return;
+      if(stu){
+        d.dataset.end='1'; tk.hit(i,x.q,k===x.a,t,x.o[x.a],true);
+        opts.children[x.a].classList.add('right');
+        if(k!==x.a) b.classList.add('wrong');
+        fb.className='feedback '+(k===x.a?'ok':'no');
+        fb.textContent=(k===x.a?'答對了！':'再想想！正確答案是「'+x.o[x.a]+'」。')+x.e;
+        return;
+      }
       opts.querySelectorAll('button').forEach(z=>z.classList.remove('right','wrong'));
       tk.hit(i,x.q,k===x.a,t,x.o[x.a],k===x.a);
       if(k===x.a){b.classList.add('right');fb.className='feedback ok';fb.textContent='答對了！'+x.e}
@@ -627,6 +640,9 @@ qs.forEach((x,i)=>{
   });
   qb.appendChild(d);
 });
+tk.replay((i,p)=>{ const b=[...qb.children[i].querySelectorAll('.opts button')].find(z=>z.textContent===p); if(b) b.click(); });
+}
+buildQuiz();
 </script>
 
 <script src="../assets/home-fab.js"></script>

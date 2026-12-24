@@ -41,7 +41,7 @@
 
   function match(el, cfg) {
     function build() {
-      var tk = KIT.track(el, "配對", cfg.pairs.length);
+      var tk = KIT.track(el, "配對", cfg.pairs.length, build);
       el.innerHTML = "";
       var g = h("div", "match"), L = h("div", "col k"), R = h("div", "col v");
       g.appendChild(L); g.appendChild(R); el.appendChild(g);
@@ -71,7 +71,7 @@
           msg.innerHTML = '<div class="t">配對成功</div><p><b>' + p.k + "</b>：" + p.v + "</p>";
           if (!left) {
             msg.innerHTML += '<p style="margin-top:.5rem"><b>' + (cfg.done || "全部配對完成！") + "</b></p>";
-            var again = h("button", "btn fill", "再玩一次"); again.type = "button";
+            var again = h("button", "btn fill k-again", "再玩一次"); again.type = "button";
             again.addEventListener("click", build); msg.appendChild(again);
           }
         } else {
@@ -82,6 +82,7 @@
       }
       cfg.pairs.forEach(function (p, i) { mk(L, p.k, i, "k"); });
       KIT.shuffle(cfg.pairs.map(function (p, i) { return { v: p.v, i: i }; })).forEach(function (o) { mk(R, o.v, o.i, "v"); });
+      tk.replay(function (i) { L.querySelector('[data-i="' + i + '"]').click(); R.querySelector('[data-i="' + i + '"]').click(); });
     }
     build();
   }

@@ -7,6 +7,8 @@
      ・老師在任何一站按左下角「📱 給平板練習」→ 平板打開同一站自己練習（配對、分一分、小測驗…）；按「👀 收回平板」或換站就回到看大螢幕
      ・<meta name="live" content="play"> 的頁面（平板遊戲：個人挑戰、小豬消防隊）→ 平板打開同一份一起玩
      ・<meta name="live" content="screen">（兩隊對戰、全班共戰老師頁）或 "none"（書櫃首頁）→ 看大螢幕
+     ・打開的站有小挑戰（kit.js 的 KIT.track）時，每個座號只能作答一次：送出後平板跳回「專心上課」，大螢幕右下角顯示「完成 N／M 人」
+       （資料表 live_done，學生用 RPC live_done(p_id,p_act,p_device,p_seat)；同一個課堂、同一站、同一個座號只記一次，開新的課堂就能再做一次）
    老師結束課堂，或 6 小時沒有換頁，學生平板就停止跟隨。
    資料表 live_sessions（id、class_name、url、title、open；只有老師能讀寫）、live_seen（哪些平板在跟）；
    學生只用 RPC live_state(p_id,p_device,p_seat)，老師用 live_host(p_id) 看幾台平板在跟。
@@ -55,7 +57,11 @@
     "html.cls-live-lock .k-home,html.cls-live-lock .k-tablist,html.cls-live-lock .k-side,html.cls-live-lock .k-start{display:none!important}" +
     ".cls-live-screen b{display:block;font-size:clamp(28px,7vw,44px);margin:.3em 0;color:#FFD54F}" +
     ".cls-live-toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:2147483005;background:#1E3A34;color:#fff;border-radius:999px;padding:10px 20px;font:700 17px/1.4 'Noto Sans TC',sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3)}" +
-    "@media print{.cls-live-pill,.cls-live-stu,.cls-live-screen{display:none}}";
+    ".cls-live-done{position:fixed;z-index:2147483000;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box;min-width:270px;background:#fff;color:#1F2A27;border:3px solid #1E7A4F;border-radius:22px;padding:12px 20px 16px;text-align:center;font:700 20px/1.4 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28)}" +
+    ".cls-live-done b{font:700 56px/1.15 'Huninn','Noto Sans TC',sans-serif;color:#1E7A4F}" +
+    ".cls-live-done .pb{height:14px;border-radius:99px;background:#DDE7E1;overflow:hidden;margin-top:8px}.cls-live-done .pb i{display:block;height:100%;background:#1E7A4F;border-radius:99px;transition:width .4s}" +
+    ".cls-live-done.all{background:#1E7A4F;color:#fff}.cls-live-done.all b{color:#FFD54F}.cls-live-done.all .pb i{background:#FFD54F}" +
+    "@media print{.cls-live-done,.cls-live-pill,.cls-live-stu,.cls-live-screen{display:none}}";
   function addCss() { if (document.getElementById("cls-live-css")) return; var s = document.createElement("style"); s.id = "cls-live-css"; s.textContent = css; (document.head || document.documentElement).appendChild(s); }
   function onReady(fn) { if (document.body) fn(); else document.addEventListener("DOMContentLoaded", fn); }
   function toast(t) { onReady(function () { var d = document.createElement("div"); d.className = "cls-live-toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4000); }); }
@@ -85,10 +91,10 @@
     }, true);
     function holdStation() { if (want != null && location.hash !== want) location.hash = want || "#"; }
     window.addEventListener("kit-page", function () { setTimeout(holdStation, 0); });
-    function showScreen(title) {
+    function showScreen(title, done) {
       onReady(function () {
         if (!screenOv) { screenOv = document.createElement("div"); screenOv.className = "cls-live-screen"; screenOv.setAttribute("role", "status"); document.body.appendChild(screenOv); }
-        screenOv.innerHTML = "<div><div style='font-size:64px'>👀</div><b>請看大螢幕，認真上課</b><div>" + esc(title || "") + "</div><div style='font-size:16px;opacity:.8;margin-top:1em'>" + (seat() ? "我是 " + seat() + " 號・" : "") + "要玩遊戲、交作品或寫想法時，這裡會自動打開。</div>" +
+        screenOv.innerHTML = "<div><div style='font-size:64px'>" + (done ? "✅" : "👀") + "</div>" + (done ? "<div style='font-size:24px;font-weight:700'>答案已經送出，你完成了！</div>" : "") + "<b>請看大螢幕，" + (done ? "專心" : "認真") + "上課</b><div>" + esc(title || "") + "</div><div style='font-size:16px;opacity:.8;margin-top:1em'>" + (seat() ? "我是 " + seat() + " 號・" : "") + "要玩遊戲、交作品或寫想法時，這裡會自動打開。</div>" +
           (seat() ? "<button type='button' class='re' style='margin-top:1.4em;appearance:none;border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;min-height:46px;padding:0 20px;font:700 16px/1 inherit;cursor:pointer'>選錯座號？請老師幫忙</button>" : "") + "</div>";
         var re = screenOv.querySelector(".re");
         if (re) re.onclick = function () { var stu = sget("clsStu") || {}; moving = true; location.href = ROOT + "join.html?re=1&s=" + sid + (stu.cls ? "&c=" + encodeURIComponent(stu.cls) : ""); };
@@ -96,12 +102,20 @@
       });
     }
     function stop(msg) { clearInterval(timer); timer = null; sset("clsSess", null); L.id = null; if (screenOv) screenOv.hidden = true; var p = document.querySelector(".cls-live-stu"); if (p) p.remove(); if (msg) toast(msg); }
+    /* 小挑戰送出：記錄這個座號完成了，平板跳回專心上課（沒網路時，下一次輪詢會再補送） */
+    var openUrl = "", openTitle = "";
+    function sentHere() { return !!openUrl && noHash(openUrl) === noHash(rel(location.href)) && hashOf(openUrl) === location.hash && !!(window.KIT && window.KIT.once && window.KIT.once.done()); }
+    function sendDone() { rpc("live_done", { p_id: sid, p_act: openUrl, p_device: device, p_seat: seat() || null }).catch(function () {}); }
+    window.addEventListener("kit-submit", function () { if (!L.id || !sentHere()) return; sendDone(); showScreen(openTitle, true); });
     function poll() {
       if (moving || document.hidden) return;
       rpc("live_state", { p_id: sid, p_device: device, p_seat: seat() || null }).then(function (d) {
         if (!d || !d.open) { stop(d && d.err ? "" : "老師結束了課堂"); return; }
         var url = d.url || "";
-        if (!url || url.indexOf("screen:") === 0) { showScreen(url.slice(7)); return; }
+        if (!url || url.indexOf("screen:") === 0) { openUrl = ""; showScreen(url.slice(7)); return; }
+        openUrl = url; openTitle = d.title || "";
+        /* 這個座號已經做完這一站：不能再作答 */
+        if (d.done || sentHere()) { if (!d.done) sendDone(); showScreen(openTitle, true); return; }
         if (screenOv) screenOv.hidden = true;
         var cur = rel(location.href);
         if (noHash(url) === noHash(cur)) {
@@ -236,8 +250,26 @@
     shareBtn.classList.toggle("on", isOpen);
     shareBtn.setAttribute("aria-label", isOpen ? "學生平板正打開這一站，按一下收回，改成請看大螢幕" : "把這一站打開在學生平板上，讓學生自己練習");
     if (shareBtn.parentNode !== bar) bar.appendChild(shareBtn);
+    drawDone();
+  }
+  /* 平板正在做小挑戰時，大螢幕右下角顯示完成人數（只有人數，不顯示座號） */
+  var doneBox = null, doneTimer = null;
+  function drawDone() {
+    var url = L.id ? hereUrl() : "screen:", bar = document.querySelector(".cls-fabs");
+    var on = !!bar && url.indexOf("screen:") !== 0 && !!(window.KIT && window.KIT.once && window.KIT.once.has());
+    if (!on) { if (doneBox) { doneBox.remove(); doneBox = null; } clearInterval(doneTimer); doneTimer = null; return; }
+    if (!doneBox) { doneBox = document.createElement("div"); doneBox.className = "cls-live-done"; doneBox.setAttribute("role", "status"); }
+    if (doneBox.parentNode !== bar.parentNode) bar.parentNode.appendChild(doneBox);
+    if (!doneTimer) doneTimer = setInterval(hostTick, 2000);
+    /* 剛換站時，伺服器回的可能還是上一站的人數 */
+    var h = L.host || {}, n = h.act === url ? h.done || 0 : 0, all = Math.max(n, (h.act === url ? h.total : h.count) || 0);
+    var full = all > 0 && n >= all, key = url + n + "/" + all;
+    if (doneBox.dataset.k === key) return;
+    doneBox.dataset.k = key; doneBox.classList.toggle("all", full);
+    doneBox.innerHTML = "<div>" + (full ? "🎉 全部完成了！" : "✅ 小挑戰完成人數") + "</div><b>" + n + "</b> ／ " + all + " 人<div class='pb'><i style='width:" + (all ? Math.round(n / all * 100) : 0) + "%'></i></div>";
   }
   window.addEventListener("cls-live", drawPill);
+  window.addEventListener("cls-live", drawDone);
 
   /* ---------- 書櫃首頁的「📡 課堂 QR」視窗：選班級 → 開課堂 → 顯示加入用的 QR ---------- */
   var SITE = /github\.io$/.test(location.hostname) ? ROOT : "https://x287287.github.io/classroom/";

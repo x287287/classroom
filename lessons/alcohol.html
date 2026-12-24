@@ -488,7 +488,7 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
     <div class="takeaway">
       <p><small id="scoreSmall">答對題數</small><span class="score" id="score">0 / 6</span></p>
       <div class="btnrow">
-        <button class="btn" id="quizReset">全部重來</button>
+        <button class="btn k-again" id="quizReset">全部重來</button>
       </div>
     </div>
     <div class="care">
@@ -667,7 +667,7 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
     document.getElementById("scoreSmall").textContent = n === Q.length ? "全部完成！答對題數" : "答對題數";
   }
   function buildQuiz(){
-    var tk = KIT.track(grid, "是非題", Q.length); /* 作答紀錄（kit.js） */
+    var tk = KIT.track(grid, "是非題", Q.length, buildQuiz); /* 作答紀錄（kit.js） */
     grid.innerHTML = ""; answered = {};
     Q.forEach(function(q, idx){
       var card = document.createElement("div"); card.className = "qc";
@@ -694,6 +694,7 @@ footer{padding-block:1.8rem 2.5rem;font-size:.8rem}
       });
       grid.appendChild(card);
     });
+    tk.replay(function(i, p){ grid.children[i].querySelector('.ox [data-v="' + (p === "O" ? 1 : 0) + '"]').click(); });
     updateScore();
   }
   document.getElementById("quizReset").addEventListener("click", buildQuiz);

@@ -5,7 +5,8 @@
    KIT.sort(el, {bins:[{id, t, d}], items:[{t, bin, e}]})
    KIT.stepper(el, steps, render(i, step))   -> {go(i)}
    KIT.shuffle(arr)
-   KIT.track(el, 種類, 題數)  作答紀錄：上面幾種互動都已經內建，教材自己寫的互動也可以用（說明在 track 上面） */
+   KIT.track(el, 種類, 題數, 重建函式)  作答紀錄：上面幾種互動都已經內建，教材自己寫的互動也可以用（說明在 track 上面）
+   KIT.once                  學生平板每個小挑戰只能作答一次（說明在「只能作答一次」那一段） */
 (function () {
   function h(tag, cls, html) {
     var e = document.createElement(tag);
@@ -21,7 +22,7 @@
   function scoreBar(el, total, onReset) {
     var bar = h("div", "k-score");
     var s = h("span", "", "答對 0 / " + total);
-    var b = h("button", "btn", "全部重來"); b.type = "button";
+    var b = h("button", "btn k-again", "全部重來"); b.type = "button";
     b.addEventListener("click", onReset);
     bar.appendChild(s); bar.appendChild(b); el.appendChild(bar);
     return function (r, n) { s.textContent = (n === total ? "全部完成！" : "") + "答對 " + r + " / " + total; };
@@ -35,20 +36,122 @@
      全部做完時傳送一次；還沒做完就換站或離開頁面時，先傳目前做到的部分（data.part=true），
      之後做完會用同一個 session 再傳一次，後台只看最後那一筆。 */
   var tracks = [];
+
+  /* ---------- 學生平板：每個小挑戰只能作答一次 ----------
+     只在學生模式（選好座號）有作用；老師的大螢幕、平板遊戲（<meta name="live" content="play">）不受影響。
+     ・「全部重來／再玩一次」（class 加 k-again）不顯示；做到一半重新整理，會接著原本的作答，不能重選。
+     ・一站裡的小挑戰全部做完 → 下方出現「送出答案」，看完說明按下去（20 秒沒按會自動送出）
+       → 發出 kit-submit 事件（detail.id 是站的 id）。課堂中由 live.js 記錄完成、跳回「專心上課」；不在課堂中就在這裡顯示。
+     ・記在平板 localStorage kitOnce：課堂中以「課堂代碼＋座號」為準，老師開新的課堂就能再做一次；
+       不在課堂中以「班級＋座號＋當天」為準。3 天前的會清掉。
+     教材自己寫的互動：track 的第 4 個參數給重建函式，重建時呼叫 tk.replay(function(題號, 選的){…}) 把作答點回去。 */
+  var acts = [], onceKey = null, WAIT = 20, page = location.pathname.split("/").pop();
+  function jget(st, k) { try { return JSON.parse(st.getItem(k) || "null"); } catch (e) { return null; } }
+  function isGame() { var m = document.querySelector('meta[name="live"]'); return !!m && m.getAttribute("content") === "play"; }
+  function onceAll() { return jget(localStorage, "kitOnce") || {}; }
+  function findKey() {
+    var s = window.CLS_STU; if (!s || !s.on || !s.seat || isGame()) return null;
+    var d = new Date(), who = [d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), s.cls || "", s.seat].join("|");
+    var sess = (new URLSearchParams(location.search).get("s") || "").replace(/\D/g, "").slice(0, 6);
+    if (sess.length !== 6) sess = jget(sessionStorage, "clsSess");
+    if (sess) return sess + "|" + who;
+    /* 課堂結束後重新整理：沿用今天最近一次的作答 */
+    var all = onceAll(), ks = Object.keys(all).filter(function (k) { return k.slice(k.indexOf("|") + 1) === who; });
+    ks.sort(function (a, b) { return all[b].t - all[a].t; });
+    return ks[0] || "-|" + who;
+  }
+  function onceGet(k) { var r = onceKey && onceAll()[onceKey]; return r && r.d && r.d[page + "#" + k] || null; }
+  function onceSet(k, v) {
+    if (!onceKey) return;
+    var all = onceAll(), now = Date.now();
+    Object.keys(all).forEach(function (x) { if (now - (all[x].t || 0) > 3 * 864e5) delete all[x]; });
+    var r = all[onceKey] = all[onceKey] || { d: {} }; r.t = now; r.d[page + "#" + k] = v;
+    try { localStorage.setItem("kitOnce", JSON.stringify(all)); } catch (e) {}
+  }
+  function secOf(el) { return el.closest("section.k-sec") || document.body; }
+  function inSec(sec) { return acts.filter(function (a) { return secOf(a.el) === sec; }); }
+  function secNow() { var id = decodeURIComponent(location.hash.slice(1)), e = id && document.getElementById(id); return e ? e.closest("section.k-sec") || document.body : document.body; }
+  function submitted(sec) { return !!onceGet("sent:" + (sec.id || "")); }
+  var bar = null, barT = null;
+  function hideBar() { clearInterval(barT); if (bar) bar.remove(); bar = null; document.documentElement.classList.remove("k-sending"); }
+  function showBar(html) {
+    hideBar(); document.documentElement.classList.add("k-sending"); bar = h("div", "k-send", html); bar.setAttribute("role", "status");
+    (document.fullscreenElement || document.body).appendChild(bar); return bar;
+  }
+  /* 這一站做完了沒：全部做完就請學生送出 */
+  function checkSec(sec, quiet) {
+    if (!onceKey || submitted(sec)) return;
+    var list = inSec(sec), left = list.filter(function (a) { return !a.full; }).length;
+    if (!list.length) return;
+    if (left) {
+      if (!quiet) { showBar("<span>👍 完成一個！這一站還有 " + left + " 個小挑戰，全部做完才會送出。</span>"); barT = setTimeout(hideBar, 6000); }
+      return;
+    }
+    var n = WAIT, b = showBar('<span>🎉 全部做完了！看完說明，就把答案送出。</span><button type="button">送出答案（' + n + "）</button>").querySelector("button");
+    function submit() {
+      hideBar(); onceSet("sent:" + (sec.id || ""), 1);
+      try { window.dispatchEvent(new CustomEvent("kit-submit", { detail: { id: sec.id || "" } })); } catch (e) {}
+      if (!(window.CLS_LIVE && window.CLS_LIVE.id)) focusScreen();
+    }
+    b.addEventListener("click", submit);
+    barT = setInterval(function () { if (--n <= 0) submit(); else b.textContent = "送出答案（" + n + "）"; }, 1000);
+  }
+  function focusScreen() {
+    var o = h("div", "k-focus", '<div><div class="i">✅</div><b>答案已經送出</b><p>請看大螢幕，專心上課</p><button type="button">回到教材</button></div>');
+    o.setAttribute("role", "status"); (document.fullscreenElement || document.body).appendChild(o);
+    o.querySelector("button").addEventListener("click", function () { o.remove(); });
+  }
+  function attach() {
+    onceKey = findKey(); if (!onceKey) return;
+    if (!document.getElementById("k-once-css")) {
+      var st = h("style"); st.id = "k-once-css";
+      st.textContent = ".k-again{display:none!important}html.k-sending body{padding-bottom:210px!important}" +
+        ".k-send{position:fixed;z-index:2147483001;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 80px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;background:#1E3A34;color:#fff;border:2px solid #fff;border-radius:22px;padding:12px 18px;font:700 18px/1.5 'Noto Sans TC',sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.35)}" +
+        ".k-send button,.k-focus button{appearance:none;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:#FFD54F;color:#1F2A27;font:700 19px/1 'Noto Sans TC',sans-serif;cursor:pointer}" +
+        ".k-focus{position:fixed;inset:0;z-index:2147483002;background:linear-gradient(160deg,#1E5A44,#12302A);color:#fff;display:grid;place-items:center;padding:24px;text-align:center;font:400 22px/1.6 'Huninn','Noto Sans TC',sans-serif}" +
+        ".k-focus .i{font-size:64px}.k-focus b{display:block;font-size:clamp(28px,7vw,44px);color:#FFD54F}.k-focus p{margin:.3em 0 1.2em}" +
+        "@media print{.k-send,.k-focus{display:none}}";
+      document.head.appendChild(st);
+    }
+    hideBar();
+    acts.slice().forEach(function (a) { if (a.build && (a.used || onceGet("a" + a.i))) a.build(); });
+    checkSec(secNow(), true);
+  }
+  window.addEventListener("cls-seat", function () { tracks = []; attach(); });
+  window.addEventListener("kit-page", function () { if (onceKey) { hideBar(); checkSec(secNow(), true); } });
   function plain(t) { var d = document.createElement("div"); d.innerHTML = t == null ? "" : String(t); return d.textContent.replace(/\s+/g, " ").trim(); }
-  function track(el, kind, total) {
-    var items = {}, sent = "", sid = "k" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  function track(el, kind, total, build) {
+    var act = acts.filter(function (a) { return a.el === el; })[0];
+    if (!act) { act = { el: el, i: acts.length }; acts.push(act); }
+    act.build = build; act.full = false; act.used = false;
+    var items = {}, sent = "", silent = false, sid = "k" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    var old = onceGet("a" + act.i);
+    if (old) { items = old.items; sent = old.sent; sid = old.sid; act.used = true; act.full = old.full; }
+    function save() { onceSet("a" + act.i, { items: items, sent: sent, sid: sid, full: act.full }); }
     var tk = {
       el: el,
+      /* 把之前的作答點回畫面上（不會重複記錄） */
+      replay: function (fn) {
+        if (!old) return;
+        silent = true;
+        Object.keys(items).map(Number).sort(function (a, b) { return a - b; }).forEach(function (i) { if (items[i].end) fn(i, items[i].p); });
+        silent = false;
+      },
       hit: function (i, q, ok, pick, ans, end) {
+        if (silent) return;
+        act.used = true;
         var it = items[i] = items[i] || { q: plain(q), ok: true, tries: 0, r: plain(ans) };
-        if (it.done) return;
+        if (it.end) return;
         it.tries++;
         if (!ok) { it.ok = false; (it.w = it.w || []).push(plain(pick)); }
         if (end) it.done = ok;
-        if (end) it.end = true;
+        if (end) { it.end = true; it.p = plain(pick); }
         var n = 0; for (var k in items) if (items[k].end) n++;
+        var fin = n >= total && !act.full;
+        if (fin) act.full = true;
         if (n >= total) tk.send(false);
+        save();
+        if (fin) checkSec(secOf(el));
       },
       send: function (part) {
         if (!window.CLS_STU || !window.CLS_STU.on || !window.CLS_STU.seat || !window.STATS) return;
@@ -57,7 +160,7 @@
         var file = location.pathname.split("/").pop().replace(/\.html$/, "");
         var sec = el.closest(".k-sec, main section, body > section"), h1 = document.querySelector("h1");
         var lesson = plain((h1 || {}).innerHTML || document.title), st = sec ? plain((sec.querySelector("h2") || {}).innerHTML) : "";
-        sent = key;
+        sent = key; save();
         window.STATS.send(("q-" + file).toLowerCase().replace(/[^a-z0-9-]/g, "-").slice(0, 40), {
           title: lesson + "・" + (st || kind), session: sid, quiet: part,
           data: {
@@ -77,9 +180,11 @@
   window.addEventListener("kit-page", sendParts);
   document.addEventListener("visibilitychange", function () { if (document.hidden) sendParts(); });
 
+  function clickText(list, t) { [].some.call(list, function (b) { if (plain(b.innerHTML) !== t) return false; b.click(); return true; }); }
+
   function quiz(el, qs) {
     function build() {
-      var tk = track(el, "小測驗", qs.length);
+      var tk = track(el, "小測驗", qs.length, build);
       el.innerHTML = "";
       var grid = h("div", "k-quiz"); el.appendChild(grid);
       var res = {}, upd;
@@ -108,13 +213,14 @@
         grid.appendChild(d);
       });
       upd = scoreBar(el, qs.length, build);
+      tk.replay(function (i, p) { clickText(grid.children[i].querySelectorAll(".opts button"), p); });
     }
     build();
   }
 
   function ox(el, items) {
     function build() {
-      var tk = track(el, "是非題", items.length);
+      var tk = track(el, "是非題", items.length, build);
       el.innerHTML = "";
       var grid = h("div", "k-quiz"); el.appendChild(grid);
       var res = {}, upd;
@@ -144,6 +250,7 @@
         grid.appendChild(d);
       });
       upd = scoreBar(el, items.length, build);
+      tk.replay(function (i, p) { clickText(grid.children[i].querySelectorAll(".k-ox button"), p); });
     }
     build();
   }
@@ -151,7 +258,7 @@
   function order(el, cfg) {
     var steps = cfg.steps;
     function build() {
-      var tk = track(el, "排順序", steps.length), names = steps.map(function (s) { return plain(s.t); });
+      var tk = track(el, "排順序", steps.length, build), names = steps.map(function (s) { return plain(s.t); });
       function ask(i) { var h2 = (el.closest("section") || document).querySelector("h2"); return i ? "「" + names[i - 1] + "」的下一步是？" : "第一步要做什麼？" + (h2 ? "（" + plain(h2.innerHTML) + "）" : ""); }
       el.innerHTML = "";
       var wrap = h("div", "k-order"); el.appendChild(wrap);
@@ -165,7 +272,7 @@
       var msg = h("div", "say"); msg.setAttribute("aria-live", "polite");
       msg.innerHTML = '<div class="t">提示</div><p>' + (cfg.start || "想一想，第一步要做什麼？") + "</p>";
       wrap.appendChild(msg);
-      var next = 0;
+      var next = 0, btns = [];
       shuffle(steps.map(function (s, i) { return { s: s, i: i }; })).forEach(function (o) {
         var b = h("button", "", o.s.t); b.type = "button";
         b.addEventListener("click", function () {
@@ -179,7 +286,7 @@
             msg.innerHTML = '<div class="t">第 ' + (next + 1) + " 步：" + o.s.t + "</div><p>" + (o.s.d || "") + "</p>";
             next++;
             if (next === steps.length) {
-              var again = h("button", "btn fill", "再玩一次"); again.type = "button";
+              var again = h("button", "btn fill k-again", "再玩一次"); again.type = "button";
               again.addEventListener("click", build);
               msg.innerHTML += '<p style="margin-top:.5rem"><b>' + (cfg.done || "全部排對了！") + "</b></p>";
               msg.appendChild(again);
@@ -192,14 +299,16 @@
           }
         });
         pool.appendChild(b);
+        btns[o.i] = b;
       });
+      tk.replay(function (i) { btns[i].click(); });
     }
     build();
   }
 
   function sort(el, cfg) {
     function build() {
-      var tk = track(el, "分類", cfg.items.length);
+      var tk = track(el, "分類", cfg.items.length, build);
       el.innerHTML = "";
       var wrap = h("div", "k-sort"); el.appendChild(wrap);
       wrap.appendChild(h("p", "muted", cfg.hint || "先點一張卡片，再點它屬於的格子。"));
@@ -209,7 +318,7 @@
       msg.innerHTML = '<div class="t">提示</div><p>' + (cfg.start || "選一張卡片開始。") + "</p>";
       wrap.appendChild(msg);
       var picked = null, left = cfg.items.length, right = 0;
-      var binEls = {};
+      var binEls = {}, btns = [];
       cfg.bins.forEach(function (b) {
         var be = h("button", "bin", "<h4>" + b.t + "</h4>" + (b.d ? '<span class="muted" style="font-size:.85rem">' + b.d + "</span>" : "") + '<div class="got"></div>');
         be.type = "button";
@@ -230,7 +339,7 @@
           picked = null;
           Object.keys(binEls).forEach(function (k) { binEls[k].classList.remove("ready"); });
           if (!left) {
-            var again = h("button", "btn fill", "再玩一次"); again.type = "button";
+            var again = h("button", "btn fill k-again", "再玩一次"); again.type = "button";
             again.addEventListener("click", build);
             msg.innerHTML += '<p style="margin-top:.5rem"><b>' + (cfg.done || "全部分類完成！") + "</b></p>";
             msg.appendChild(again);
@@ -245,8 +354,9 @@
           btn.setAttribute("aria-pressed", "true"); picked = { it: it, btn: btn };
           Object.keys(binEls).forEach(function (k) { binEls[k].classList.add("ready"); });
         });
-        items.appendChild(btn);
+        items.appendChild(btn); btns[cfg.items.indexOf(it)] = btn;
       });
+      tk.replay(function (i) { btns[i].click(); binEls[cfg.items[i].bin].click(); });
     }
     build();
   }
@@ -276,7 +386,12 @@
     return { go: go };
   }
 
-  window.KIT = { quiz: quiz, ox: ox, order: order, sort: sort, stepper: stepper, shuffle: shuffle, h: h, track: track };
+  window.KIT = { quiz: quiz, ox: ox, order: order, sort: sort, stepper: stepper, shuffle: shuffle, h: h, track: track,
+    once: {
+      /* 目前這一站（網址 #站；沒有分站就是整頁）有沒有小挑戰、學生送出了沒 */
+      has: function () { return !isGame() && inSec(secNow()).length > 0; },
+      done: function () { return !!onceKey && submitted(secNow()); }
+    } };
 
   /* ---------- 分站換頁 ----------
      有 .k-nav 的教材會自動變成「一站一頁」：
@@ -474,4 +589,6 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paged);
   else setTimeout(paged, 0);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", attach);
+  else setTimeout(attach, 0);
 })();
