@@ -101,7 +101,7 @@
       }
     },
     {
-      id: 'low-bubble', icon: '🙅', title: '不喜歡的抱抱', from: '我的身體我做主',
+      id: 'low-bubble', pics: true, icon: '🙅', title: '不喜歡的抱抱', from: '我的身體我做主',
       intro: '小強是你的同學，很喜歡跟大家玩。可是最近，他玩得有點過頭了……',
       start: 'n1',
       nodes: {

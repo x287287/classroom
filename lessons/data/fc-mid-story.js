@@ -4,7 +4,7 @@
   grade: 'mid', label: '中年級（三、四年級）',
   list: [
     {
-      id: 'mid-gamefriend', icon: '🎮', title: '遊戲裡的新朋友', from: '網路安全小偵探',
+      id: 'mid-gamefriend', pics: true, icon: '🎮', title: '遊戲裡的新朋友', from: '網路安全小偵探',
       intro: '你在玩線上遊戲，有一位叫「小星星」的玩家常常跟你一起組隊，還很會教你過關……',
       start: 'n1',
       nodes: {
