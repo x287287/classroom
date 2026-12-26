@@ -55,7 +55,7 @@
       }
     },
     {
-      id: 'low-team', icon: '🏐', title: '沒人要一組的小芸', from: '維護兒權，霸凌不來！',
+      id: 'low-team', pics: true, icon: '🏐', title: '沒人要一組的小芸', from: '維護兒權，霸凌不來！',
       intro: '體育課要分組玩傳球。大家很快就找到隊友，只有小芸一個人站在旁邊……',
       start: 'n1',
       nodes: {
