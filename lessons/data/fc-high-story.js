@@ -45,7 +45,7 @@
       }
     },
     {
-      id: 'high-rumor', icon: '🤫', title: '「我沒說是誰喔」', from: '反霸凌案例、友善校園暨反霸凌宣導',
+      id: 'high-rumor', pics: true, icon: '🤫', title: '「我沒說是誰喔」', from: '反霸凌案例、友善校園暨反霸凌宣導',
       intro: '小野成績好、人緣也好。同班的小君每次都考輸他，心裡很不是滋味……',
       start: 'n1',
       nodes: {
@@ -86,7 +86,7 @@
       }
     },
     {
-      id: 'high-dm', icon: '🔒', title: '網友的私訊', from: '防制網路性剝削',
+      id: 'high-dm', pics: true, icon: '🔒', title: '網友的私訊', from: '防制網路性剝削',
       intro: '你在社群上認識一位自稱國中生的網友「阿翔哥」。他很會聊天，常常稱讚你……',
       start: 'n1',
       nodes: {
