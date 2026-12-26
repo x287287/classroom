@@ -5,7 +5,7 @@
   grade: 'u3', game: 'u3', name: '情境闖關', short: '第三單元', label: '第三單元〈熱與火的危機〉',
   list: [
     {
-      id: 'u3-kettle', icon: '♨️', title: '廚房的熱水壺', from: '預防燙傷、沖脫泡蓋送',
+      id: 'u3-kettle', pics: true, icon: '♨️', title: '廚房的熱水壺', from: '預防燙傷、沖脫泡蓋送',
       intro: '星期天中午，爸媽在客廳講電話，肚子餓的弟弟跑進廚房，想自己泡一碗泡麵……',
       start: 'n1',
       nodes: {
