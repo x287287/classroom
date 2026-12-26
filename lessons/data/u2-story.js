@@ -6,7 +6,7 @@
   grade: 'u2', game: 'u2', name: '情境闖關', short: '第二單元', label: '第二單元〈拒菸拒酒拒檳榔〉',
   list: [
     {
-      id: 'u2-cousin', icon: '🏮', title: '過年的那根菸', from: '拒絕菸、二手菸、拒絕技巧',
+      id: 'u2-cousin', pics: true, icon: '🏮', title: '過年的那根菸', from: '拒絕菸、二手菸、拒絕技巧',
       intro: '過年回阿嬤家，大家熱熱鬧鬧吃團圓飯。吃飽後，讀國中的堂哥把你拉到後院……',
       start: 'n1',
       nodes: {
@@ -152,7 +152,7 @@
       }
     },
     {
-      id: 'u2-home', icon: '🏠', title: '家裡的菸味', from: '三手菸、勸家人戒菸、戒菸資源',
+      id: 'u2-home', pics: true, icon: '🏠', title: '家裡的菸味', from: '三手菸、勸家人戒菸、戒菸資源',
       intro: '爸爸有抽菸的習慣，雖然都到陽台抽，可是你最近一直聞到怪怪的味道……',
       start: 'n1',
       nodes: {
