@@ -6,8 +6,8 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var got=load('fcStoryGot',{}), SET=Object.assign({secs:30,tts:1,story:{}},load('fcStorySet',{}));
-if([20,30,45,0].indexOf(SET.secs)<0)SET.secs=30;if([0,1].indexOf(SET.tts)<0)SET.tts=1;
+var got=load('fcStoryGot',{}), SET=Object.assign({secs:30,tts:0,story:{}},load('fcStorySetV2',{}));
+if([20,30,45,0].indexOf(SET.secs)<0)SET.secs=30;if([0,1].indexOf(SET.tts)<0)SET.tts=0;
 var gq=(location.search.match(/[?&]g=(ge-low|ge-mid|ge-high|low|mid|high|u2|u3)(?:&|$)/)||[])[1];
 /* 劇本家族：友善校園（low／mid／high）與性別平等（ge-low／ge-mid／ge-high）各有低中高年級切換；第二、三單元（u2／u3）沒有切換 */
 var FAM=gq&&/^ge-/.test(gq)?'ge-':'', GKEY=FAM?'geStoryG':'fcStoryG', GR=gq||load(GKEY,FAM+'low');if(!ALL[GR])GR=FAM+'low';if(!ALL[GR])GR='low';
@@ -38,8 +38,8 @@ function paintSetup(){
   $('h1').textContent='🧭 '+NAME()+(UNIT?'：'+D.short:'');document.title=NAME()+(UNIT?'：'+D.short:'');
 }
 $('gtabs').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b||!ALL[FAM+b.dataset.g])return;GR=FAM+b.dataset.g;paintSetup()});
-$('picks').addEventListener('click',function(e){var b=e.target.closest('.pick');if(!b)return;SET.story[GR]=b.dataset.id;save('fcStorySet',SET);paintSetup()});
-[].forEach.call(document.querySelectorAll('.seg[data-k]'),function(seg){seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;SET[seg.dataset.k]=+b.dataset.v;save('fcStorySet',SET);paintSetup()})});
+$('picks').addEventListener('click',function(e){var b=e.target.closest('.pick');if(!b)return;SET.story[GR]=b.dataset.id;save('fcStorySetV2',SET);paintSetup()});
+[].forEach.call(document.querySelectorAll('.seg[data-k]'),function(seg){seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;SET[seg.dataset.k]=+b.dataset.v;save('fcStorySetV2',SET);paintSetup()})});
 paintSetup();
 
 /* 班級（和書櫃共用 clsClass） */
@@ -204,7 +204,7 @@ function finish(eid){
       return '<div class="it"><b>第 '+(k+1)+' 次</b>　'+esc(nd.q)+'（'+p.votes[p.pick]+' / '+p.tot+' 票）<br>全班選：'+(ok?'<span class="g">🌟 ':'<em>')+L[p.pick]+'. '+esc(nd.o[p.pick])+(ok?'</span>':'</em>')+(ok?'':'<br><span class="g">🌟 最好的做法：'+L[nd.best]+'. '+esc(nd.o[nd.best])+'</span>')+'</div>'}).join('')+'</div>'+
     (rec?'<p class="note">'+rec+'</p>':'')+
     '<div class="row" style="justify-content:center">'+(G.room?'':'<button type="button" class="sec" id="eBack">↩ 回到最後一次選擇</button>')+'<button type="button" class="bigbtn" id="eAgain">'+(G.room?'再開一場':'從頭再玩一次')+'</button><button type="button" class="sec" id="eHome">換一個故事</button></div>';
-  show('scrEnd');SAY(e.title+'。'+e.text);
+  show('scrEnd');
   if($('eBack'))$('eBack').onclick=function(){G.node=G.path.pop().node;enter()};
   $('eAgain').onclick=function(){if(G.room){G=null;paintSetup();show('scrSetup');$('bCreate').click()}else{G={room:null,sp:sp,path:[],node:sp.start,norec:G.norec,cls:G.cls};enter()}};
   $('eHome').onclick=function(){G=null;paintSetup();show('scrSetup')};

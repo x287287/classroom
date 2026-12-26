@@ -16,7 +16,7 @@
                  票數最多的選項決定下一關，平手或沒人投票由老師決定；「重新投票」「回上一關」都是再呼叫一次 raid_next（新的一回合）。
                  到結局時 raid_finish(…,'win')，伺服器把每個座號的作答寫進 game_results（統計代號 fc-low-story／fc-mid-story／fc-high-story，ok＝選到最好的做法）。
        舉手計票：不用平板、不開房間，老師在大螢幕用 ＋／− 記錄舉手票數（不記錄作答統計）。
-     看過的結局記在 localStorage fcStoryGot（{故事id:[結局id]}），年級記在 fcStoryG，設定記在 fcStorySet，臨時班級記在 fcTmpCls（最近 6 個）。
+     看過的結局記在 localStorage fcStoryGot（{故事id:[結局id]}），年級記在 fcStoryG，設定記在 fcStorySetV2（2026-12-26 改名：「大螢幕唸情境」預設改成不唸，舊設定不沿用；結局一律不自動唸），臨時班級記在 fcTmpCls（最近 6 個）。
      2026-11-24：班級可選「其他班級」臨時輸入（到別班宣導用，不用加進班級名單）；可勾「這場不記錄作答」（平板投票用 raid_finish(…,'norec')）。
      走到結局時記錄全班走到的結局 ending＝{id,sid,st,type,icon,title,path:[{q,pick,ok,n,tot}]}：平板投票用 raid_story_end 存進 raid_rooms.story_end（raid_finish 寫進每筆 game_results 的 data.ending，平板也會顯示結局）；
      舉手計票在老師登入時直接寫一筆 game_results（seat 空白、session 'hand:時間'、data.mode='hand'）。老師後台「結局紀錄」依這些資料列出每一場。 -->
