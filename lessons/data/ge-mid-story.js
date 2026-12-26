@@ -5,7 +5,7 @@
   grade: 'ge-mid', game: 'ge-mid', name: '性別平等情境挑戰', label: '中年級（三、四年級）',
   list: [
     {
-      id: 'gem-dance', icon: '💃', title: '小翔愛跳舞', from: '說話的溫度：不用性別取笑人',
+      id: 'gem-dance', pics: true, icon: '💃', title: '小翔愛跳舞', from: '說話的溫度：不用性別取笑人',
       intro: '小翔參加了學校的舞蹈社，他跳得很好，還被選上在校慶表演……',
       start: 'n1',
       nodes: {
