@@ -1,6 +1,7 @@
 /* 友善校園「情境挑戰」低年級（一、二年級）劇本：全班投票、多數決、多種結局
    格式：window.FC_STORY.low／.mid／.high = { grade, label, list:[ 故事… ] }（低、中、高年級各一個檔案）
    故事：{ id, icon, title, from（對應的宣導教材）, intro（開場）, start（第一關 id）, nodes:{ 關卡… }, ends:{ 結局… } }
+   插圖：故事加 pics: true，圖放在 files/story/<故事 id>/<關卡或結局 id>.webp（4:3，960×720）；沒有圖的關卡會退回圖示加文字
    關卡：{ s（情境）, q（問題）, o:[選項…], go:[每個選項通往的關卡或結局 id], best（最好的選項，從 0 起算）, f:[每個選項的結果] }
    結局：{ type: good（好結局）／ok（還可以）／bad（再想想）, icon, title, text, tip（這個結局要記住的事） }
    全班投票，票數最多的選項決定下一關；平手由老師決定。選項順序就是畫面順序（不打亂），best 請放在不同位置。

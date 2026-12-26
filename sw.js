@@ -35,6 +35,13 @@ async function precache() {
     /* 友善校園、性別平等自製教材的情境插圖（Canva 生成，2026-12-02） */
     lessons = lessons.concat(["bs-bubble", "bs-tell", "bs-trust", "os-chat", "os-stop", "os-help", "sn-joke", "sn-no", "sn-ask", "sn-help", "om-rate", "om-real", "om-think", "gc-color", "gc-toys", "gc-jobs", "gh-all", "gh-tired", "gh-me", "mw-hurt", "mw-kind", "mw-stand", "md-watch", "md-remake", "md-princess", "pb-change", "pb-respect", "pb-ask", "hr-react", "hr-help"].map(n => `files/scenes/${n}.webp`));
   } catch (e) {}
+  /* 情境挑戰的故事插圖：有 pics:true 的故事，每一關、每個結局各一張 files/story/<故事 id>/<關卡或結局 id>.webp */
+  try {
+    const w = {};
+    for (const u of CORE.filter(u => /-story\.js$/.test(u))) new Function("window", await (await fetch(u, { cache: "no-cache" })).text())(w);
+    for (const g of Object.values(w.FC_STORY || {})) for (const s of g.list) if (s.pics)
+      lessons = lessons.concat([...Object.keys(s.nodes), ...Object.keys(s.ends)].map(k => `files/story/${s.id}/${k}.webp`));
+  } catch (e) {}
   try {
     const fcss = await (await fetch("assets/fonts.css", { cache: "no-cache" })).text();
     lessons = lessons.concat([...fcss.matchAll(/url\('(fonts\/[^']+-site\.woff2[^']*)'\)/g)].map(m => "assets/" + m[1]));
