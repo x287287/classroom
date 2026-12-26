@@ -9,7 +9,7 @@
   grade: 'low', label: '低年級（一、二年級）',
   list: [
     {
-      id: 'low-nickname', icon: '🏷️', title: '難聽的綽號', from: '友善校園暨反霸凌宣導',
+      id: 'low-nickname', pics: true, icon: '🏷️', title: '難聽的綽號', from: '友善校園暨反霸凌宣導',
       intro: '下課時間，你在座位上畫一隻小狗。阿凱走過來看了一眼……',
       start: 'n1',
       nodes: {

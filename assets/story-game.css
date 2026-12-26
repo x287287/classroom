@@ -95,6 +95,17 @@ button{font:inherit}
 .sum{display:grid;gap:8px;width:100%;max-width:52rem;text-align:left}
 .sum .it{background:#F7F5FA;border-radius:14px;padding:.6rem .9rem;font-size:1.05rem;line-height:1.6}
 .sum .it em{font-style:normal;color:#9B1C2A;font-weight:700}.sum .it .g{color:var(--ok);font-weight:700}
+/* 插圖（files/story/，故事有 pics:true 才會出現） */
+.spic,.sthumb,.sepic{display:block;height:auto;object-fit:cover;aspect-ratio:4/3;background:#F3EBDD}
+.spic{width:min(100%,56vh);margin:0 auto .8rem;border-radius:18px;box-shadow:0 4px 14px #0003}
+.stext.haspic .ico{display:none}
+.stext.haspic{font-size:clamp(1.2rem,2vw,1.7rem);line-height:1.6}
+.thumb{display:block;position:relative}
+.sthumb{width:100%;aspect-ratio:16/9;border-radius:14px}
+.thumb.haspic .ic{position:absolute;left:8px;bottom:8px;font-size:1.7rem;width:2.7rem;height:2.7rem;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px #0004}
+.ehead{width:100%;display:grid;justify-items:center}
+.sepic{width:min(100%,34rem,60vh);border-radius:22px;box-shadow:0 6px 20px #0003}
+.ehead.haspic .big{display:none}
 /* 視窗 */
 .dlg{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:200}
 .dlg .box{background:#fff;color:var(--ink);border-radius:22px;max-width:980px;width:100%;max-height:92vh;overflow:auto;padding:clamp(16px,2.4vw,28px)}

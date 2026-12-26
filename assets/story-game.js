@@ -22,6 +22,10 @@ var SAY=(function(){var ok=('speechSynthesis' in window),voice=null;
   function pick(){try{var vs=speechSynthesis.getVoices();voice=vs.filter(function(v){return /zh[-_]TW/i.test(v.lang)})[0]||vs.filter(function(v){return /^(zh|cmn)/i.test(v.lang)})[0]||null}catch(e){}}
   if(ok){pick();try{speechSynthesis.addEventListener('voiceschanged',pick)}catch(e){}}
   return function(t){if(!ok)return;try{speechSynthesis.cancel();if(!t)return;var u=new SpeechSynthesisUtterance(t);u.lang=voice?voice.lang:'zh-TW';if(voice)u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}})();
+/* 插圖：故事有 pics:true 時，每一關與每個結局各有一張 files/story/<故事id>/<關卡或結局id>.webp；讀不到圖時整塊拿掉，回到只有圖示和文字 */
+function pic(sp,id,cls){return sp.pics?'<img class="'+cls+'" src="../files/story/'+sp.id+'/'+id+'.webp" width="1200" height="900" alt="" decoding="async">':''}
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&/\bs(pic|thumb|epic)\b/.test(t.className)){var h=t.closest('.haspic');if(h)h.classList.remove('haspic');t.remove()}},true);
+function preload(sp,ids){if(sp.pics)ids.forEach(function(id){new Image().src='../files/story/'+sp.id+'/'+id+'.webp'})}
 function nodeText(nd){return nd.s+'。'+nd.q+'。'+nd.o.map(function(t,i){return L[i]+'，'+t}).join('。')}
 
 /* ---------- 選故事、設定 ---------- */
@@ -33,7 +37,7 @@ function paintSetup(){
   [].forEach.call($('gtabs').children,function(b){b.setAttribute('aria-pressed',String(FAM+b.dataset.g===GR))});
   $('pickH').textContent='選一個故事・'+D.label;
   var cur=storyOf();
-  $('picks').innerHTML=D.list.map(function(sp){return '<button type="button" class="pick" data-id="'+sp.id+'" aria-pressed="'+(sp===cur)+'"><span class="ic" aria-hidden="true">'+sp.icon+'</span><b>'+esc(sp.title)+'</b><small>'+esc(sp.intro)+'</small><small>'+(UNIT?'重點：':'對應教材：')+esc(sp.from)+'</small><span class="dots">'+dots(sp)+'</span></button>'}).join('');
+  $('picks').innerHTML=D.list.map(function(sp){return '<button type="button" class="pick" data-id="'+sp.id+'" aria-pressed="'+(sp===cur)+'">'+(sp.pics?'<span class="thumb haspic">'+pic(sp,sp.start,'sthumb')+'<span class="ic" aria-hidden="true">'+sp.icon+'</span></span>':'<span class="ic" aria-hidden="true">'+sp.icon+'</span>')+'<b>'+esc(sp.title)+'</b><small>'+esc(sp.intro)+'</small><small>'+(UNIT?'重點：':'對應教材：')+esc(sp.from)+'</small><span class="dots">'+dots(sp)+'</span></button>'}).join('');
   [].forEach.call(document.querySelectorAll('.seg[data-k]'),function(seg){[].forEach.call(seg.children,function(b){b.setAttribute('aria-pressed',String(+b.dataset.v===SET[seg.dataset.k]))})});
   $('h1').textContent='🧭 '+NAME()+(UNIT?'：'+D.short:'');document.title=NAME()+(UNIT?'：'+D.short:'');
 }
@@ -116,7 +120,8 @@ function enter(){
   G.votes=nd.o.map(function(){return 0});G.rev=false;
   $('h1').textContent=sp.icon+' '+sp.title;
   $('pTag').textContent='第 '+k+' 次選擇';$('pTitle').textContent=NAME()+'・'+D.label+(G.room?'・房號 '+G.room:'・舉手計票');
-  $('pText').innerHTML=(k===1?'<span class="ico" aria-hidden="true">'+sp.icon+'</span><span class="intro">'+esc(sp.intro)+'</span>':'')+esc(nd.s);
+  $('pText').className='stext'+(sp.pics?' haspic':'');preload(sp,nd.go);
+  $('pText').innerHTML=pic(sp,G.node,'spic')+(k===1?'<span class="ico" aria-hidden="true">'+sp.icon+'</span><span class="intro">'+esc(sp.intro)+'</span>':'')+esc(nd.s);
   $('pRoute').innerHTML=G.path.map(function(p,i){return '<span>第 '+(i+1)+' 次：'+L[p.pick]+'</span>'}).join('');
   $('pQ').textContent=nd.q;
   $('pOpts').className='opts'+(G.room?' live':'');
@@ -198,7 +203,7 @@ function finish(eid){
   }
   var left=Object.keys(sp.ends).length-g.length,hasGood=g.some(function(k){return sp.ends[k].type==='good'});
   $('h1').textContent=sp.icon+' '+sp.title+'・結局';
-  $('scrEnd').innerHTML='<div class="big" aria-hidden="true">'+e.icon+'</div><span class="kind k-'+e.type+'">'+KIND[e.type]+'</span><h2>'+esc(e.title)+'</h2><p class="txt">'+esc(e.text)+'</p><div class="tip">💡 '+esc(e.tip)+'</div>'+
+  $('scrEnd').innerHTML='<div class="ehead'+(sp.pics?' haspic':'')+'">'+pic(sp,eid,'sepic')+'<div class="big" aria-hidden="true">'+e.icon+'</div></div><span class="kind k-'+e.type+'">'+KIND[e.type]+'</span><h2>'+esc(e.title)+'</h2><p class="txt">'+esc(e.text)+'</p><div class="tip">💡 '+esc(e.tip)+'</div>'+
     '<div class="dots">'+dots(sp)+'</div><p class="note">'+(left?'還有 '+left+' 個結局沒看過'+(hasGood?'。':'，再試一次，看能不能走到 🌈 好結局！'):'這個故事的結局全部看過了！')+'</p>'+
     '<h3 style="margin:.4rem 0 0;color:var(--pur)">📖 這次全班走的路</h3><div class="sum">'+G.path.map(function(p,k){var nd=sp.nodes[p.node],ok=p.pick===nd.best;
       return '<div class="it"><b>第 '+(k+1)+' 次</b>　'+esc(nd.q)+'（'+p.votes[p.pick]+' / '+p.tot+' 票）<br>全班選：'+(ok?'<span class="g">🌟 ':'<em>')+L[p.pick]+'. '+esc(nd.o[p.pick])+(ok?'</span>':'</em>')+(ok?'':'<br><span class="g">🌟 最好的做法：'+L[nd.best]+'. '+esc(nd.o[nd.best])+'</span>')+'</div>'}).join('')+'</div>'+
