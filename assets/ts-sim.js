@@ -31,8 +31,8 @@
     if (!window.speechSynthesis) return; try { speechSynthesis.cancel(); } catch (e) {}
     if (!ttsOn() || !t) return; var u = new SpeechSynthesisUtterance(t); u.lang = "zh-TW"; u.rate = .92; try { speechSynthesis.speak(u); } catch (e) {}
   }
-  /* 一、二年級識字量少，預設自動唸 */
-  function ttsOn() { return set.tts == null ? gNo <= 2 : set.tts; }
+  /* 各年級預設都不唸（老師的要求，2026-12-26），按「🔊 唸題目」才唸 */
+  function ttsOn() { return !!set.tts; }
   var lastRead = "";
   function readNow(parts) { lastRead = parts.join("。").replace(/<[^>]+>/g, ""); speak(lastRead); }
 
