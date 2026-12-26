@@ -4,7 +4,7 @@
   grade: 'high', label: '高年級（五、六年級）',
   list: [
     {
-      id: 'high-comment', icon: '💬', title: '自拍下的留言', from: '上網的分寸、反霸凌案例',
+      id: 'high-comment', pics: true, icon: '💬', title: '自拍下的留言', from: '上網的分寸、反霸凌案例',
       intro: '同班的阿霖在社群上傳了一張自拍。沒多久，阿輝在下面留言：「那麼醜還敢自拍！」',
       start: 'n1',
       nodes: {

@@ -5,7 +5,7 @@
   grade: 'ge-high', game: 'ge-high', name: '性別平等情境挑戰', label: '高年級（五、六年級）',
   list: [
     {
-      id: 'geh-strap', icon: '👚', title: '肩帶事件', from: '是玩笑還是性騷擾？、青春期的我',
+      id: 'geh-strap', pics: true, icon: '👚', title: '肩帶事件', from: '是玩笑還是性騷擾？、青春期的我',
       intro: '體育課前，大家在教室準備換運動服……',
       start: 'n1',
       nodes: {
@@ -46,7 +46,7 @@
       }
     },
     {
-      id: 'geh-tease', icon: '💌', title: '被起鬨的兩個人', from: '是玩笑還是性騷擾？',
+      id: 'geh-tease', pics: true, icon: '💌', title: '被起鬨的兩個人', from: '是玩笑還是性騷擾？',
       intro: '班上有人傳說：小安喜歡阿明。這個消息很快就傳遍了全班……',
       start: 'n1',
       nodes: {

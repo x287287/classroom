@@ -50,7 +50,7 @@
       }
     },
     {
-      id: 'mid-photo', icon: '📱', title: '群組裡的糗照', from: '友善校園暨反霸凌宣導、網路安全小偵探',
+      id: 'mid-photo', pics: true, icon: '📱', title: '群組裡的糗照', from: '友善校園暨反霸凌宣導、網路安全小偵探',
       intro: '晚上，你們班的聊天群組突然很熱鬧，大家一直在傳訊息……',
       start: 'n1',
       nodes: {
@@ -91,7 +91,7 @@
       }
     },
     {
-      id: 'mid-joke', icon: '✋', title: '只是開玩笑？', from: '勇敢說不、積極同意',
+      id: 'mid-joke', pics: true, icon: '✋', title: '只是開玩笑？', from: '勇敢說不、積極同意',
       intro: '下課時，幾個同學在走廊玩，小安的帽子被拿走了……',
       start: 'n1',
       nodes: {

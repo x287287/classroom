@@ -5,7 +5,7 @@
   grade: 'ge-low', game: 'ge-low', name: '性別平等情境挑戰', label: '低年級（一、二年級）',
   list: [
     {
-      id: 'gel-pinkbag', icon: '🎒', title: '粉紅色的書包', from: '顏色、玩具、工作，不分男生女生',
+      id: 'gel-pinkbag', pics: true, icon: '🎒', title: '粉紅色的書包', from: '顏色、玩具、工作，不分男生女生',
       intro: '開學第一天，小宇背著一個粉紅色、有草莓圖案的新書包來上學……',
       start: 'n1',
       nodes: {
@@ -49,7 +49,7 @@
       }
     },
     {
-      id: 'gel-dishes', icon: '🍽️', title: '誰來洗碗？', from: '家事大家一起做',
+      id: 'gel-dishes', pics: true, icon: '🍽️', title: '誰來洗碗？', from: '家事大家一起做',
       intro: '晚餐吃完了，媽媽上了一整天班好累，揉著肩膀說：「誰來幫忙洗碗呢？」',
       start: 'n1',
       nodes: {

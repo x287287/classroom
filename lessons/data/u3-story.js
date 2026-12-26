@@ -51,7 +51,7 @@
       }
     },
     {
-      id: 'u3-living', icon: '🔌', title: '客廳冒煙了', from: '用電安全、小火快逃、119 報案',
+      id: 'u3-living', pics: true, icon: '🔌', title: '客廳冒煙了', from: '用電安全、小火快逃、119 報案',
       intro: '晚上你在房間寫功課，突然聞到一股燒焦的塑膠味……',
       start: 'n1',
       nodes: {
@@ -95,7 +95,7 @@
       }
     },
     {
-      id: 'u3-smoke', icon: '🚪', title: '濃煙中的逃生', from: '火災逃生、濃煙關門',
+      id: 'u3-smoke', pics: true, icon: '🚪', title: '濃煙中的逃生', from: '火災逃生、濃煙關門',
       intro: '半夜，你被「嗶嗶嗶」的住宅用火災警報器吵醒，房門底下飄進一點點煙……',
       start: 'n1',
       nodes: {
@@ -147,7 +147,7 @@
       }
     },
     {
-      id: 'u3-mall', icon: '🏬', title: '百貨公司的火警', from: '公共場所逃生、不推擠',
+      id: 'u3-mall', pics: true, icon: '🏬', title: '百貨公司的火警', from: '公共場所逃生、不推擠',
       intro: '週末和家人去逛百貨公司，突然廣播響起：「各位顧客請注意，本館發生火警……」',
       start: 'n1',
       nodes: {

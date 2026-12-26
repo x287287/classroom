@@ -51,7 +51,7 @@
       }
     },
     {
-      id: 'gem-ad', icon: '🎬', title: '我們來拍廣告', from: '廣告與卡通裡的性別',
+      id: 'gem-ad', pics: true, icon: '🎬', title: '我們來拍廣告', from: '廣告與卡通裡的性別',
       intro: '健康課要分組拍一支「健康早餐」廣告。你們這一組正在討論劇本……',
       start: 'n1',
       nodes: {

@@ -52,7 +52,7 @@
       }
     },
     {
-      id: 'u2-wedding', icon: '🎉', title: '喜宴上的那杯酒', from: '拒絕酒、酒駕、告知理由法',
+      id: 'u2-wedding', pics: true, icon: '🎉', title: '喜宴上的那杯酒', from: '拒絕酒、酒駕、告知理由法',
       intro: '星期六，全家去參加表姊的婚禮。喜宴上大家一桌一桌敬酒，好熱鬧……',
       start: 'n1',
       nodes: {
@@ -98,7 +98,7 @@
       }
     },
     {
-      id: 'u2-betel', icon: '🌿', title: '路口的檳榔攤', from: '拒絕檳榔、口腔癌、環境衛生',
+      id: 'u2-betel', pics: true, icon: '🌿', title: '路口的檳榔攤', from: '拒絕檳榔、口腔癌、環境衛生',
       intro: '放學回家的路上會經過一個檳榔攤，攤子前常常有人聊天……',
       start: 'n1',
       nodes: {
