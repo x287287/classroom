@@ -49,9 +49,15 @@ h1{margin:0;font:700 clamp(26px,6vw,34px)/1.3 'Huninn','Noto Sans TC',sans-serif
   var prev=sget("clsSeat"), pstu=sget("clsStu");
   /* 座號鎖定：這台平板今天在這個班選過座號，就直接用；要換（?re=1）要老師輸入密碼 */
   var lk=window.SEATLOCK?SEATLOCK.get(cls):0;
-  /* 學生角色（assets/avatar.js）：第一次要先做角色；之後選座號會先看到自己的角色 */
-  function enter(seat){$("box").hidden=true;if(window.AVATAR)AVATAR.gate(cls,seat,{greet:true}).then(go,go);else go()}
-  function useLock(){sset("clsStu",{cls:cls});sset("clsSeat",{seat:lk});sset("clsSess",sid);history.replaceState(null,"","?s="+sid+(cls?"&c="+encodeURIComponent(cls):""));enter(lk)}
+  /* 學生角色（assets/avatar.js）：第一次要先做角色；已經有角色的只確認號碼就進入。
+     按「不是」：剛剛才點的可以直接重選；之前就鎖定的座號（locked）要老師輸入密碼 */
+  function enter(seat,locked){$("box").hidden=true;if(!window.AVATAR){go();return}
+    AVATAR.gate(cls,seat,{greet:true}).then(function(r){
+      if(r!=="wrong"){go();return}
+      if(!locked){sset("clsSeat",null);if(window.SEATLOCK)SEATLOCK.clear(cls);$("box").hidden=false;return}
+      SEATLOCK.unlock(cls).then(function(ok){if(ok){lk=0;sset("clsSeat",null);$("box").hidden=false;start()}else enter(seat,true)});
+    },go)}
+  function useLock(){sset("clsStu",{cls:cls});sset("clsSeat",{seat:lk});sset("clsSess",sid);history.replaceState(null,"","?s="+sid+(cls?"&c="+encodeURIComponent(cls):""));enter(lk,true)}
   if(qs.get("re")==="1"&&lk){SEATLOCK.unlock(cls).then(function(ok){if(ok){lk=0;start()}else useLock()});return}
   if(lk){useLock();return}
   if(qs.get("re")!=="1"&&prev&&prev.seat&&pstu&&pstu.cls===cls&&sget("clsSess")===sid){sset("clsSess",sid);if(window.SEATLOCK)SEATLOCK.set(cls,prev.seat);go();return}
@@ -65,7 +71,7 @@ h1{margin:0;font:700 clamp(26px,6vw,34px)/1.3 'Huninn','Noto Sans TC',sans-serif
   fetch(SB_URL+"/rest/v1/class_list?select=name,seats&name=eq."+encodeURIComponent(cls),{headers:{apikey:SB_KEY},cache:"no-store"})
     .then(function(r){return r.ok?r.json():[]}).then(function(l){if(l[0]&&l[0].seats&&l[0].seats!==25)draw(l[0].seats)}).catch(function(){});
   $("grid").addEventListener("click",function(e){
-    var b=e.target.closest("button");if(!b)return;
+    var b=e.target.closest("button");if(!b||$("box").hidden)return;
     sset("clsStu",{cls:cls});sset("clsSeat",{seat:+b.dataset.s});sset("clsSess",sid);if(window.SEATLOCK)SEATLOCK.set(cls,+b.dataset.s);
     history.replaceState(null,"","?s="+sid+(cls?"&c="+encodeURIComponent(cls):""));
     enter(+b.dataset.s);

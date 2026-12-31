@@ -7,7 +7,8 @@
    學生端：
      AVATAR.gate(班級, 座號, {greet})  → Promise<cfg|null>
        這個座號還沒有角色：打開全畫面「做出你的角色」，一定要做好按「完成」才會繼續（存到雲端後就不能自己改）。
-       已經有角色：greet:true 時顯示「這是你的角色」卡片（會揮手），可按「想換造型？請老師幫忙」→ 老師輸入換座號密碼 → 編輯；
+       已經有角色：greet:true 時只確認號碼（「你是 N 號嗎？」，不載入 3D 角色），按「不是」回傳 "wrong"，由呼叫的頁面處理換座號；
+       卡片上可按「想換造型？請老師幫忙」→ 老師輸入換座號密碼 → 編輯；
        greet:false 時直接繼續。沒有網路時不擋住學生。
      這台平板做過或看過的座號記在 localStorage avDone:<班級>:<座號>，下次不用再問伺服器。
    大螢幕：
@@ -226,6 +227,7 @@
     ".av-greet{align-items:center;justify-content:center;padding:16px;background:linear-gradient(160deg,#1E3A34,#24524A)}.av-card{background:#fff;border-radius:26px;width:min(520px,100%);max-height:100%;overflow:auto;display:grid;gap:10px;padding:16px;text-align:center}" +
     ".av-card .st3{position:relative;height:min(52vh,420px);border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#e2f5ff,#8fd3ff 80%)}.av-card .st3 canvas{position:absolute;inset:0;width:100%;height:100%}" +
     ".av-card h2{margin:0;font-size:clamp(24px,6vw,32px);color:#1E3A34}.av-card p{margin:0;color:#4A5550}.av-card .lk{font-size:15px;color:#7A1520;font-weight:700}" +
+    ".av-num{font:700 clamp(110px,34vw,170px)/1.1 'Huninn','Noto Sans TC',sans-serif;color:#d9483b}.av-lnk{border:0;background:none;min-height:44px;font-size:15px!important;color:#5a6675!important;text-decoration:underline}" +
     ".av-pin .dots{display:flex;justify-content:center;gap:10px;min-height:28px}.av-pin .dots i{width:18px;height:18px;border-radius:50%;border:2px solid #7A2E8E}.av-pin .dots i.on{background:#7A2E8E}" +
     ".av-pin .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.av-pin .pad button{border:0;border-radius:16px;min-height:60px;font-weight:700;font-size:26px;background:#F1EDF6;color:#4A2B5E}.av-pin .msg{min-height:1.4em;font-weight:700;color:#C8414B}" +
     "@media (max-aspect-ratio:1/1){.av-ov:not(.av-greet){flex-direction:column}.av-stage{flex:0 0 46%}.av-panel{flex:1 1 auto;max-width:none}}";
@@ -364,7 +366,24 @@
     });
   }
 
-  /* 這是你的角色：回傳 Promise<cfg>（按「出發！」） */
+  /* 已經有角色：只確認號碼，不載入 3D。回傳 Promise<cfg | "wrong"> */
+  function confirmSeat(cls, seat, cfg) {
+    addCss();
+    return new Promise(function (resolve) {
+      var ov = document.createElement("div"); ov.className = "av-ov av-greet"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "確認座號");
+      ov.innerHTML = '<div class="av-card"><h2>你是 ' + seat + ' 號嗎？</h2>' + (cls ? "<p>" + esc(cls) + "</p>" : "") + '<div class="av-num" aria-hidden="true">' + seat + "</div>" +
+        '<button type="button" class="av-btn sun" data-x="go" style="font-size:22px;min-height:64px">對，進入</button><button type="button" class="av-btn" data-x="no">不是，選錯座號了</button><button type="button" class="av-lnk" data-x="chg">想換造型？請老師幫忙</button></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.x === "chg") { change(cls, seat, cfg).then(function (c) { if (c) cfg = c; }); return; }
+        ov.remove(); resolve(b.dataset.x === "go" ? cfg : "wrong");
+      });
+      ov.querySelector('[data-x="go"]').focus();
+    });
+  }
+
+  /* 剛做好角色：回傳 Promise<cfg>（按「出發！」） */
   function greet(cls, seat, cfg, o) {
     addCss(); o = o || {};
     return new Promise(function (resolve) {
@@ -426,7 +445,7 @@
     var key = "avDone:" + cls + ":" + seat;
     if (lget(key) && !o.greet) return Promise.resolve(null);
     return get(cls, seat).then(function (cfg) {
-      if (cfg) { lset(key, 1); return o.greet ? greet(cls, seat, cfg) : cfg; }
+      if (cfg) { lset(key, 1); return o.greet ? confirmSeat(cls, seat, cfg) : cfg; }
       return create(cls, seat).then(function (c) { return c && o.greet ? greet(cls, seat, c, { fresh: true }) : c; });
     }, function () { return null; });
   }

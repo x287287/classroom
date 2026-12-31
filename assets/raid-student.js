@@ -63,7 +63,7 @@ var DM=[
   for(var i=1;i<=25;i++){var b=document.createElement("button");b.type="button";b.textContent=i;b.dataset.s=i;b.setAttribute("aria-label",i+" 號");$("seats").appendChild(b)}
   $("seats").addEventListener("click",function(e){var b=e.target.closest("button[data-s]");if(!b)return;var s=+b.dataset.s,lk=SL().get(RCLS);
     if(lk&&lk!==s){SL().unlock(RCLS).then(function(ok){if(ok)join(s)});return}join(s)});
-  /* 學生角色（assets/avatar.js）：還沒有角色要先做一個；從課堂房間跟過來的已經在 join.html 看過自己的角色，不再顯示 */
+  /* 學生角色（assets/avatar.js）：還沒有角色要先做一個；從課堂房間跟過來的已經在 join.html 確認過號碼，不再顯示 */
   function avGate(s){
     if(!window.AVATAR||RMODE==="story")return Promise.resolve();
     var live=false;try{live=!!sessionStorage.getItem("clsSess")}catch(e){}
@@ -73,8 +73,11 @@ var DM=[
   function join(s){
     if(joining)return;joining=true; /* 輪詢可能同時呼叫 */
     $("seatMsg").textContent="加入中…";
-    avGate(s).then(function(){return rpc("raid_join",{p_room:room,p_seat:s,p_device:device})}).then(function(r){
+    avGate(s).then(function(g){return g==="wrong"?g:rpc("raid_join",{p_room:room,p_seat:s,p_device:device})}).then(function(r){
       joining=false;
+      if(r==="wrong"){ /* 確認號碼時按「不是」：已鎖定的座號要老師輸入密碼才能重選 */
+        seat=0;$("seatMsg").textContent="";var pick=function(){save("raidSeat:"+room,null);show("sSeat")};
+        if(SL().get(RCLS))SL().unlock(RCLS).then(function(ok){if(ok)pick();else join(s)});else pick();return}
       if(r==="ok"){seat=s;save("raidSeat:"+room,s);SL().set(RCLS,s);$("seatMsg").textContent="";sig="";drawMe();show("sGame");poll();return}
       seat=0;save("raidSeat:"+room,null);show("sSeat");
       $("seatMsg").textContent={seat_taken:s+" 號已經有人用別的平板加入了。請確認你的座號，或請老師幫忙。",ended:"這場遊戲已經結束了。",no_room:"找不到這個房間。",full:"人數已滿。"}[r]||"加入失敗，請再試一次。";
