@@ -28,9 +28,9 @@ var DM=[
   }
   function setTitle(){
     var m=st&&st.mode;
-    var t=m==="story"?(/^fc-/.test(st&&st.game||"")?"🧭 友善校園情境挑戰":/^ge-/.test(st&&st.game||"")?"🧭 性別平等情境挑戰":"🧭 情境闖關"):m==="team"?"👥 分隊競賽：打倒"+bossName:"⚔️ 全班共戰：打倒"+bossName;
+    var t=m==="story"?(/^fc-/.test(st&&st.game||"")?"🧭 友善校園情境挑戰":/^ge-/.test(st&&st.game||"")?"🧭 性別平等情境挑戰":"🧭 情境闖關"):m==="duel"?"⚔️🛡️ 兩組攻防對戰":m==="team"?"👥 分隊競賽：打倒"+bossName:"⚔️ 全班共戰：打倒"+bossName;
     if($("h1").textContent!==t){$("h1").textContent=t;document.title=t.replace(/^\S+\s/,"")}
-    var hud=document.querySelector(".hud");if(hud)hud.hidden=m==="story";
+    var hud=document.querySelector(".hud");if(hud)hud.hidden=m==="story"||m==="duel";
   }
   function tname(t){return ["","紅隊","藍隊","綠隊","橘隊"][t]||""}
   function dname(k){var d=DM.filter(function(x){return x.k===k})[0];return d?d.n:""}
@@ -69,13 +69,16 @@ var DM=[
     var live=false;try{live=!!sessionStorage.getItem("clsSess")}catch(e){}
     return AVATAR.gate(RCLS,s,{greet:!live}).catch(function(){});
   }
+  var joining=false;
   function join(s){
+    if(joining)return;joining=true; /* 輪詢可能同時呼叫 */
     $("seatMsg").textContent="加入中…";
     avGate(s).then(function(){return rpc("raid_join",{p_room:room,p_seat:s,p_device:device})}).then(function(r){
+      joining=false;
       if(r==="ok"){seat=s;save("raidSeat:"+room,s);SL().set(RCLS,s);$("seatMsg").textContent="";sig="";drawMe();show("sGame");poll();return}
       seat=0;save("raidSeat:"+room,null);show("sSeat");
       $("seatMsg").textContent={seat_taken:s+" 號已經有人用別的平板加入了。請確認你的座號，或請老師幫忙。",ended:"這場遊戲已經結束了。",no_room:"找不到這個房間。",full:"人數已滿。"}[r]||"加入失敗，請再試一次。";
-    }).catch(function(){$("seatMsg").textContent="連線失敗，請再試一次。"});
+    }).catch(function(){joining=false;$("seatMsg").textContent="連線失敗，請再試一次。"});
   }
   function drawMe(){
     $("me").innerHTML="<span>我是 "+seat+" 號</span>"+(st&&st.team?'<span class="tbadge tc'+st.team+'">'+tname(st.team)+'</span>':"");
@@ -117,10 +120,14 @@ var DM=[
   /* 狀態 */
   function poll(){
     if(!room)return;
-    rpc("raid_state",{p_room:room,p_seat:seat||0,p_device:device}).then(function(d){
+    var rm=room,DU=RMODE==="duel";
+    rpc(DU?"raid_duel_state":"raid_state",{p_room:room,p_seat:seat||0,p_device:device}).then(function(d){
+      if(rm!==room)return; /* 已經換到下一個房間 */
+      if(d&&d.mode==="duel"&&!DU){RMODE="duel";poll();return}
       if(!d){show("sCode");$("codeMsg").textContent="找不到這個房間，請再看一次房號。";return}
       var hadTeam=st&&st.team;d._at=Date.now();st=d;setGame(d.game);setTitle();
-      if(seat&&d.team&&d.team!==hadTeam)drawMe();
+      if(seat&&d.team!==hadTeam&&(d.team||d.mode==="duel"))drawMe();
+      if(d.mode==="duel"&&d.status==="end"&&d.next_room){nextRoom(d.next_room);return}
       if(seat&&!d.joined&&d.status!=="end"){ join(seat); return; }
       if(!seat){ if(d.status==="end"){show("sGame");$("me").innerHTML="";render()} return; }
       show("sGame");render();
@@ -155,6 +162,7 @@ var DM=[
     ordRedraw();
   });
   function render(){
+    if(st.mode==="duel"){duelRender();return}
     hp();
     var FR=st.mode==="free"||st.mode==="team";
     var ctr=st.counter;
@@ -364,6 +372,83 @@ var DM=[
       var am=$("ansMsg");if(am)am.textContent=m;optBtns().forEach(function(x){x.disabled=false});
       if(r==="not_joined")join(seat);
     }).catch(function(){C.busy=false;var am=$("ansMsg");if(am)am.textContent="網路不穩，請再按一次。";optBtns().forEach(function(x){x.disabled=false})});
+  }
+
+  /* ---------- 兩組攻防對戰：答對題數＝自己隊的攻擊或防禦；一題答一次，答錯看答案、停 3 秒再換題 ---------- */
+  var U={sig:"",turn:0,q:null,res:null,busy:false,timer:null,until:0};
+  /* 老師按「換兩組再打一場」：直接跟到新房間，座號不變 */
+  function nextRoom(r){save("raidSeat:"+r,seat||null);st=null;sig="";U.sig="";U.turn=0;U.q=null;RMODE="duel";goRoom(r)}
+  function duelBars(){
+    if(!st.team_hp)return "";
+    return '<div class="dhps">'+[1,2].map(function(t){var v=st.team_hp[t-1],m=st.team_max[t-1]||1;return '<div class="dh t'+t+(st.team===t?" mine":"")+'"><span>'+tname(t)+(st.team===t?"（我的隊）":"")+'</span><b>❤️ '+v+' / '+m+'</b><div class="hp"><i style="width:'+(v/m*100)+'%"></i></div></div>'}).join("")+'</div>'}
+  function duelRender(){
+    var b=$("body"),me=st.team,atk=me&&st.atk_team===me;
+    if(st.status==="play"&&me&&seat){
+      if(U.turn!==st.round){U.turn=st.round;U.sig="play";U.q=null;U.res=null;U.busy=false;clearTimeout(U.timer);
+        b.innerHTML='<div class="drole '+(atk?"atk":"def")+'"><b>'+(atk?"⚔️ 換你們攻擊！":"🛡️ 換你們防守！")+'</b><span id="duLeft"></span></div><div class="dmine"><span id="duMine"></span><span id="duTeam"></span></div><div id="duQ" class="duq"></div>';
+        duelHead();duelQ();return}
+      duelHead();return;
+    }
+    U.turn=0;clearTimeout(U.timer);
+    var k=[st.status,st.round,me,st.winner,st.result,st.first,st.status==="play"?st.atk+"-"+st.def:"",JSON.stringify(st.team_hp)].join("|");
+    if(k===U.sig)return;U.sig=k;stopSay();
+    var badge=function(t){return '<span class="tbadge tc'+t+'">'+tname(t)+'</span>'},h="";
+    if(st.status==="lobby"){
+      h=me?'<div class="big">'+(st.first===me?"⚔️":"🛡️")+'</div><div class="wait">你在 '+badge(me)+'！<br>第一次由'+(st.first===me?"你們攻擊":"你們防守")+'，等老師開始</div><p class="muted" style="text-align:center">時間內答對越多題，你們隊的攻擊和防禦就越高。一題只能答一次，看清楚再選！答錯會停 3 秒。</p>'
+        :'<div class="big">👀</div><div class="wait">加入成功！<br>老師正在選上場的隊員</div>';
+    }else if(st.status==="end"){
+      if(st.result==="cancel")h='<div class="big">👋</div><div class="wait">老師取消了這場對戰</div>';
+      else h='<div class="big">'+(!st.winner?"🤝":!me?"👏":me===st.winner?"🏆":"💪")+'</div><div class="wait">'+(st.winner?badge(st.winner)+" 獲勝！"+(me?(me===st.winner?"<br>恭喜你們！":"<br>你們也很努力，下次再拚！"):""):"平手！兩隊一樣強")+'</div>'+
+        (me?'<div class="rv na">你作答 '+st.my_total+' 題，答對 <b>'+st.my_right+'</b> 題。</div>':'');
+    }else if(st.status==="play"){
+      h='<div class="big">📣</div><div class="wait">'+badge(st.atk_team)+' 攻擊 '+st.atk+'：'+badge(3-st.atk_team)+' 防禦 '+st.def+'</div><p class="muted" style="text-align:center">你這一場沒有上場，看大螢幕幫同學加油！</p>';
+    }else{
+      var x=st.last||{};
+      h='<div class="big">'+(x.dmg?"💥":"🛡️")+'</div><div class="wait">'+badge(x.t)+' 攻擊 '+x.atk+'，'+badge(3-x.t)+' 防禦 '+x.def+'<br>'+(x.dmg?tname(3-x.t)+"扣 "+x.dmg+" 點血！":tname(3-x.t)+"擋下來了，不扣血！")+'</div>'+
+        (me?'<div class="rv na">你這一次答對 <b>'+st.my_turn+'</b> 題'+(!st.my_turn?"。下一次先看清楚題目再選！":x.t===me?"，幫隊伍增加了攻擊！":"，幫隊伍增加了防禦！")+'</div>':'')+'<p class="muted" style="text-align:center">看大螢幕，等老師開始下一次</p>';
+    }
+    b.innerHTML=(st.status!=="lobby"?duelBars():"")+h;
+  }
+  function duelHead(){
+    var a=$("duLeft");if(a){a.textContent="⏱ "+(st.left==null?"":st.left)+" 秒";a.className=st.left<=5?"hot":""}
+    if($("duMine"))$("duMine").textContent="我答對 "+st.my_turn+" 題";
+    if($("duTeam"))$("duTeam").textContent="攻擊 "+st.atk+"：防禦 "+st.def;
+  }
+  function duelQ(){
+    if(U.busy)return;U.busy=true;clearTimeout(U.timer);var n=U.turn;
+    rpc("raid_free_q",{p_room:room,p_seat:seat,p_device:device}).then(function(q){
+      if(U.turn!==n)return;U.busy=false;
+      if(q.err){if(q.err==="not_joined")join(seat);else if($("duQ"))$("duQ").innerHTML='<div class="wait">時間到！看大螢幕</div>';poll();return}
+      U.q=q;U.res=null;
+      /* 重新整理時還在停 3 秒 */
+      if(q.wait>0){$("duQ").innerHTML='<div class="wait">等一下，'+q.wait+' 秒後出下一題</div>';U.timer=setTimeout(duelDraw,q.wait*1000)}else duelDraw();
+    }).catch(function(){if(U.turn!==n)return;U.busy=false;U.timer=setTimeout(duelQ,1500)});
+  }
+  function duelDraw(){
+    var q=U.q,r=U.res,x=$("duQ");if(!q||!x)return;var opts=q.o||[];
+    cur={q:q.q,opts:opts,ox:q.ox,skip:[],e:r?(r.correct?"答對了！":"答案是："+(q.ox?(r.answer==="O"?"O，對":"X，錯"):r.answer)+"。")+(r.e||""):""};
+    var h='<div class="qt">'+esc(q.q)+'</div>'+(r?"":sayBar());
+    if(q.ord){if(!r)h+=ordHTML(opts,"u"+st.round+"-"+q.qid,U.busy,function(o){duelAnswer(null,o)})}
+    else h+=optsHTML(opts,q.ox,function(i){return r?(opts[i]===r.answer?" right":"")+(U.pick===i?" pick":""):""},function(){return !!r},r?" done2":"");
+    if(r)h+='<div class="rv '+(r.correct?"ok":"no")+'"><b>'+(r.correct?(st.atk_team===st.team?"⚔️ 攻擊 +1！":"🛡️ 防禦 +1！"):"答錯了")+'</b>'+(q.ord&&!r.correct?"<br>正確順序："+esc(r.answer):"")+'<br>'+esc(r.e)+'</div>'+
+      '<button type="button" class="nextbtn" id="duNext"'+(r.correct?"":" disabled")+'>'+(r.correct?"下一題 →":"3 秒後換下一題")+'</button>';
+    else h+='<div class="msg" id="ansMsg"></div>';
+    x.innerHTML=h;
+    var o=$("opts");if(o&&!r)o.addEventListener("click",function(e){var t=e.target.closest("button[data-i]");if(!t||t.disabled||U.busy)return;duelAnswer(+t.dataset.i)});
+    if($("duNext"))$("duNext").addEventListener("click",function(){stopSay();duelQ()});
+    if(!r&&auto&&spoken!=="u"+st.round+"-"+q.qid){spoken="u"+st.round+"-"+q.qid;setTimeout(readCur,200)}
+  }
+  function duelAnswer(i,order){
+    var n=U.turn;U.busy=true;U.pick=i;stopSay();optBtns().forEach(function(x){x.disabled=true});
+    var a={p_room:room,p_seat:seat,p_device:device,p_qid:U.q.qid};if(order)a.p_order=order;else a.p_choice=i;
+    rpc("raid_duel_answer",a).then(function(r){
+      if(U.turn!==n)return;U.busy=false;
+      if(r.err){if(r.err==="stale")return duelQ();if(r.err==="wait"||r.err==="bad_choice"){duelDraw();return}$("duQ").innerHTML='<div class="wait">時間到！看大螢幕</div>';poll();return}
+      U.res=r;if(r.correct){st.my_turn++;if(st.atk_team===st.team)st.atk++;else st.def++;duelHead()}
+      duelDraw();if(auto)speak(cur.e);
+      if(r.correct){if(!auto)U.timer=setTimeout(duelQ,1800)}
+      else{var L=r.wait||3,t=function(){var z=$("duNext");if(L<=0){duelQ();return}if(z)z.textContent=L+" 秒後換下一題";L--;U.timer=setTimeout(t,1000)};t()}
+    }).catch(function(){if(U.turn!==n)return;U.busy=false;ORD.dis=false;duelDraw();var m=$("ansMsg");if(m)m.textContent="網路不穩，請再按一次。"});
   }
 
   if(room.length===6)goRoom(room);else show("sCode");

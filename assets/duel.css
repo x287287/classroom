@@ -1,0 +1,66 @@
+/* 全班共戰「兩組攻防對戰」大螢幕的樣式（程式在 assets/duel-host.js）。.tc1 紅隊、.tc2 藍隊的顏色在 raid-host.css。 */
+/* 選隊員 */
+.dpick{display:grid;gap:12px}
+.dbrush{display:flex;gap:10px;flex-wrap:wrap}
+.dbrush button{appearance:none;border:3px solid var(--tc,#6B6478);background:#fff;color:var(--tc,#4A4458);border-radius:999px;min-height:3.4rem;padding:0 1.3rem;font-family:var(--font-display);font-size:clamp(1.15rem,1.8vw,1.45rem);cursor:pointer}
+.dbrush button[aria-checked=true]{background:var(--tc,#6B6478);color:#fff;box-shadow:0 0 0 4px var(--gold)}
+.dseats{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.dseats button{appearance:none;border:3px dashed #B9AFCB;background:#F7F5FA;color:#5F5870;border-radius:14px;min-height:62px;font-family:var(--font-display);font-size:1.45rem;cursor:pointer;touch-action:manipulation}
+.dseats button.in{border-style:solid;border-color:#7A2E8E;color:#4A2B5E;background:#F4ECF8}
+.dseats button.tc1,.dseats button.tc2{border-color:var(--tc);background:#fff;color:var(--tc)}
+.dseats button.in.tc1,.dseats button.in.tc2{background:var(--tc);color:#fff}
+.dkey{display:flex;gap:.3rem 1.2rem;flex-wrap:wrap;margin:0;font-size:1rem;color:#4A5550}
+.dlists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dlists>div{border:3px solid var(--tc);border-radius:18px;padding:.6rem .9rem}
+.dlists b{font-family:var(--font-display);font-weight:400;font-size:1.4rem;color:var(--tc)}
+.dlists p{margin:.1rem 0 0;font-size:1.1rem;line-height:1.5;color:var(--ink);overflow-wrap:anywhere}
+.dwarn{margin:0;border-radius:14px;padding:.5rem .9rem;background:#FFF3C4;color:#5B3F00;font-size:1.1rem;line-height:1.5}
+/* 對戰畫面 */
+.app:has(#scrDuel:not([hidden])){max-width:min(1700px,calc(100vw - 200px))}
+.duel{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;height:calc(100vh - 170px);min-height:560px}
+.dtop{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
+.dteam{border-radius:20px;border:4px solid var(--tc);background:#1B1430;padding:8px 16px 10px;display:grid;gap:4px;transition:box-shadow .3s}
+.dteam.act{box-shadow:0 0 0 4px var(--gold),0 0 26px #FFD54F77}
+.dteam h3{margin:0;display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-family:var(--font-display);font-weight:400;font-size:clamp(1.3rem,2.2vw,2rem);color:#fff}
+.dteam h3 i{font-style:normal;background:var(--tc);border-radius:999px;padding:0 1rem}
+.dteam .hp{height:34px}
+.dteam .hp i{background:linear-gradient(90deg,#7BE08A,#2FA866);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.dteam .hp.mid i{background:linear-gradient(90deg,#FFD977,#F0A21C)}.dteam .hp.low i{background:linear-gradient(90deg,#FF9A7A,#E2463F)}
+.dteam.t2 .hp i{margin-left:auto}
+.dteam .hv{font-size:clamp(1.3rem,2.2vw,2rem);color:var(--gold)}
+.dteam.hurt{animation:hit .6s}
+.dclk{text-align:center;min-width:9rem}
+.dclk b{display:block;font-family:var(--font-display);font-weight:400;font-size:clamp(3rem,6vw,5.4rem);line-height:1;color:#fff}
+.dclk b.hot{color:#FFB3A6}
+.dclk span{font-family:var(--font-display);font-size:clamp(1rem,1.5vw,1.3rem);color:#E6DDF3}
+.dstage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(90deg,#4A1F33 0 50%,#1C2F58 50%);min-height:220px}
+.dstage .d3{position:absolute;inset:0}
+.dchips{position:absolute;inset:35% 0 0;display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.dchips>div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px}
+.dchips span{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--tc);border:4px solid #fff;font-family:var(--font-display);font-size:1.7rem}
+.dchips span.pop{animation:dpop .5s}
+@keyframes dpop{40%{transform:scale(1.35)}}
+.dstage.on3d .dchips{display:none}
+.dscore{position:absolute;left:0;right:0;top:14px;display:flex;justify-content:center;align-items:center;gap:clamp(12px,2vw,28px);padding:0 12px;pointer-events:none}
+.dnum{background:#120C20D9;border:4px solid var(--tc);border-radius:22px;padding:4px 26px 8px;text-align:center;min-width:11rem}
+.dnum span{display:block;font-family:var(--font-display);font-size:clamp(1.1rem,1.7vw,1.5rem);color:#fff}
+.dnum b{display:block;font-family:var(--font-display);font-weight:400;font-size:clamp(3rem,6.4vw,5.6rem);line-height:1;color:var(--gold)}
+.dnum.bump b{animation:dpop .35s}
+.dvs{font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.6rem);color:#fff;text-shadow:0 3px 8px #000}
+.dbar{display:flex;align-items:center;gap:16px;background:#fff;color:var(--ink);border-radius:22px;padding:12px 20px}
+.dbar p{margin:0;flex:1;font-family:var(--font-display);font-size:clamp(1.3rem,2.3vw,2.1rem);line-height:1.35}
+.dbar p small{display:block;font-family:inherit;font-size:.62em;color:#4A5550}
+.dbar .r{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.dbar .rt{color:#B32A37}.dbar .bt{color:#1D5FBF}
+@media (max-width:900px){.app:has(#scrDuel:not([hidden])){max-width:none}.duel{height:auto}.dstage{min-height:46vh}.dbar{flex-wrap:wrap}.dbar p{flex-basis:100%}.dnum{min-width:0;padding:4px 14px 8px}.dclk{min-width:0}}
+/* 結果 */
+.dhist{width:100%;border-collapse:collapse;font-size:1.15rem;max-width:900px;margin:0 auto}
+.dhist th{font-weight:700;color:#4A5550;padding:.35rem .5rem;font-size:1rem}
+.dhist td{padding:.45rem .5rem;border-top:2px solid #E9E4F0;font-variant-numeric:tabular-nums}
+.dhist .tb{display:inline-block;background:var(--tc);color:#fff;border-radius:999px;padding:0 .8rem;font-weight:700}
+.dfinal{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.dfinal div{border:4px solid var(--tc);border-radius:20px;padding:.5rem 1.6rem;min-width:13rem}
+.dfinal div.w{box-shadow:0 0 0 5px var(--gold)}
+.dfinal span{font-family:var(--font-display);font-size:1.4rem;color:var(--tc)}
+.dfinal b{display:block;font-family:var(--font-display);font-weight:400;font-size:2.8rem;line-height:1.1;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.dteam.hurt,.dchips span.pop,.dnum.bump b{animation:none}}

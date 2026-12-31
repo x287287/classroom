@@ -7,6 +7,8 @@
    用法：
      R3D.init(容器, {teams, unit}) → Promise；R3D.players([{seat,team}], {座號:cfg})；R3D.attack(座號, 傷害, 隊)；
      R3D.volley([座號…], 總傷害, 暴擊, 隊)（同步作答公布答案）；R3D.hp(隊, 剩下比例)；R3D.counter(隊或 0)；R3D.heal(隊)；
+     兩組攻防對戰：init 時 {duel:true}，沒有魔王，紅隊（team 1）在左、藍隊（team 2）在右面對面站；
+     R3D.duel.strike(座號)（攻擊方答對）、R3D.duel.guard(座號)（防守方答對）、R3D.duel.resolve(攻擊隊, 扣血)、R3D.duel.end(獲勝隊)；
      R3D.end(結果, 獲勝隊)；R3D.rects() → 各戰場在容器裡的位置（比例）；R3D.destroy()。
    沒有 WebGL 或零件載入失敗時 init 會 reject，頁面繼續用原本的 2D 魔王。 */
 (function () {
@@ -215,6 +217,7 @@
     var A = { i: i, team: team, g: g, players: {}, order: [], hp: 1, shakeV: 0, cam: new T.PerspectiveCamera(34, 1.6, .1, 200), dead: false, auraT: 0 };
     var gr = new T.Mesh(new T.CylinderGeometry(14, 14.6, .5, 48), new T.MeshStandardMaterial({ color: U.ground, roughness: 1 })); gr.position.y = -.25; g.add(gr);
     var rim = new T.Mesh(new T.TorusGeometry(14.2, .25, 8, 64), new T.MeshStandardMaterial({ color: team ? TEAMC[team] : U.rim, roughness: .6 })); rim.rotation.x = Math.PI / 2; g.add(rim);
+    if (st.duel) return duelArena(A, g);
     var circle = new T.Mesh(new T.RingGeometry(3.2, 3.5, 48), new T.MeshBasicMaterial({ color: team ? TEAMC[team] : "#ffd54f", transparent: true, opacity: .35, side: T.DoubleSide })); circle.rotation.x = -Math.PI / 2; circle.position.set(BX, .02, 0); g.add(circle);
     var rockM = new T.MeshStandardMaterial({ color: U.rim, roughness: 1, flatShading: true });
     for (var k = 0; k < 14; k++) { var a = k / 14 * Math.PI * 2 + .2, r = 12 + Math.random() * 1.5, rk = new T.Mesh(geo("rock", function () { return new T.DodecahedronGeometry(1, 0); }), rockM);
@@ -235,16 +238,55 @@
   function ringR(n) { return Math.max(6, n * 1.7 / (Math.PI * 2)); }
   function slot(A, k, n) { var R = ringR(n), a = k / Math.max(1, n) * Math.PI * 2 + Math.PI / 2; return V(BX + Math.cos(a) * R, 0, Math.sin(a) * R); }
   function relayout(A) {
+    if (st.duel) return duelLayout(A);
     var seats = A.order = Object.keys(A.players).map(Number).sort(function (a, b) { return a - b; }), bp = A.boss.root.position; A.R = ringR(seats.length);
     seats.forEach(function (s, k) { var P = A.players[s], p = slot(A, k, seats.length); P.home = p; P.ch.root.position.copy(p); P.ch.root.rotation.y = Math.atan2(bp.x - p.x, bp.z - p.z); P.sh.position.set(p.x, .03, p.z); P.lb.position.set(p.x, 2.95, p.z); });
   }
-  function addPlayer(A, seat, cfg) {
+  function addPlayer(A, seat, cfg, team) {
     var old = A.players[seat]; if (old) { A.g.remove(old.ch.root, old.sh, old.lb); }
     var ch = AVATAR.make(cfg || AVATAR.standIn(seat), { prune: true, phase: true });
     var sh = new T.Mesh(geo("shp"), new T.MeshBasicMaterial({ map: shadowTex(), transparent: true, depthWrite: false })); sh.scale.setScalar(1.6);
-    var lb = new T.Sprite(new T.SpriteMaterial({ map: labelTex(seat, TEAMC[A.team || 0]), transparent: true, depthWrite: false })); lb.scale.setScalar(.72);
-    A.g.add(ch.root, sh, lb); A.players[seat] = { ch: ch, sh: sh, lb: lb, cfg: cfg || null, key: JSON.stringify(cfg || null) };
-    relayout(A); if (!old) { ch.once("Spawn_Ground"); sprite(A, ch.root.position.clone().add(V(0, 1, 0)), TEAMC[A.team || 0], 2.2, .6, { grow: 1.5 }); }
+    var lb = new T.Sprite(new T.SpriteMaterial({ map: labelTex(seat, TEAMC[team || A.team || 0]), transparent: true, depthWrite: false })); lb.scale.setScalar(.72);
+    A.g.add(ch.root, sh, lb); A.players[seat] = { ch: ch, sh: sh, lb: lb, cfg: cfg || null, key: JSON.stringify(cfg || null), team: team || 0 };
+    relayout(A); if (!old) { ch.once("Spawn_Ground"); sprite(A, ch.root.position.clone().add(V(0, 1, 0)), TEAMC[team || A.team || 0], 2.2, .6, { grow: 1.5 }); }
+  }
+
+  /* ---------- 兩組攻防對戰：紅隊在左、藍隊在右 ---------- */
+  function duelArena(A, g) {
+    /* 這兩個形狀平常是魔王的戰場先做好的 */
+    geo("shp", function () { var p = new T.PlaneGeometry(1, 1); p.rotateX(-Math.PI / 2); return p; }); geo("ring", function () { return new T.RingGeometry(.86, 1, 48); });
+    [1, 2].forEach(function (t) {
+      var h = new T.Mesh(new T.CircleGeometry(13.6, 48, t === 1 ? Math.PI / 2 : -Math.PI / 2, Math.PI), new T.MeshBasicMaterial({ color: TEAMC[t], transparent: true, opacity: .22, depthWrite: false }));
+      h.rotation.x = -Math.PI / 2; h.position.y = .015; g.add(h); });
+    var line = new T.Mesh(new T.PlaneGeometry(.22, 26), new T.MeshBasicMaterial({ color: "#ffd54f", transparent: true, opacity: .7 })); line.rotation.x = -Math.PI / 2; line.position.y = .02; g.add(line);
+    var noop = function () {};
+    A.boss = { root: new T.Object3D(), mats: [], update: noop, once: noop, play: noop }; A.flash = 0; A.hitCool = 0; A.duel = true;
+    A.lose = 0; return A;
+  }
+  function duelTeam(A, t) { return Object.keys(A.players).map(Number).filter(function (s) { return A.players[s].team === t; }).sort(function (a, b) { return a - b; }); }
+  /* 每隊前後 2～3 排、往外側排開，身體稍微轉向鏡頭，每個人都看得到 */
+  function duelLayout(A) {
+    A.wide = 6;
+    [1, 2].forEach(function (t) {
+      var L = duelTeam(A, t), rows = L.length <= 1 ? 1 : L.length <= 6 ? 2 : 3, dir = t === 1 ? -1 : 1;
+      L.forEach(function (s, k) {
+        var row = k % rows, col = Math.floor(k / rows), P = A.players[s], x = dir * (2.5 + col * 2.15 + row * .75), z = rows === 1 ? .6 : 2 - row * (rows === 2 ? 3 : 2.3);
+        P.home = V(x, 0, z); P.ch.root.position.copy(P.home); P.ch.root.rotation.y = -dir * 1.05; P.sh.position.set(x, .03, z); P.lb.position.set(x, 2.95, z);
+        A.wide = Math.max(A.wide, Math.abs(x) + 1.3); });
+    });
+  }
+  function duelStrike(A, seat, blocked) {
+    var P = A.players[seat]; if (!P) return; var foes = duelTeam(A, 3 - P.team); if (!foes.length) return;
+    var E = A.players[foes[Math.floor(Math.random() * foes.length)]], w = AVATAR.weapon(P.ch.cfg), d = P.team === 1 ? 1 : -1;
+    var src = P.home.clone().add(V(d * .6, 1.3, 0)), dst = E.home.clone().add(V(-d * .5, 1.2, 0));
+    P.ch.once(w.a); later(w.d, function () { (FX[w.fx] || FX.punch)(A, src, dst, w, function () {
+      if (blocked) { duelShield(A, E, .5); return; } E.ch.once("Hit_A"); burst(A, dst, [w.c, "#fff"], 6, 4, .3); }); });
+  }
+  function duelShield(A, P, life) {
+    var d = P.team === 1 ? 1 : -1, m = new T.Mesh(geo("hex", function () { return new T.RingGeometry(.6, 1, 6); }), addMat(TEAMC[P.team] === "#1D5FBF" ? "#64b5f6" : "#ff8a80"));
+    m.position.copy(P.home).add(V(d * .8, 1.2, 0)); m.rotation.y = Math.PI / 2;
+    fx(A, m, life || .8, function (k) { m.scale.setScalar(.7 + Math.min(1, k * 4) * .55); m.material.opacity = k < .6 ? 1 : (1 - k) / .4; });
+    sprite(A, m.position.clone(), "#ffffff", 1.6, .4, { grow: 1.4 });
   }
   function arenaFor(team) { return st.arenas.length > 1 ? st.arenas[Math.max(0, Math.min(st.arenas.length - 1, (team || 1) - 1))] : st.arenas[0]; }
   function bossPoint(A) { var p = A.boss.root.position, a = Math.random() * Math.PI * 2; return V(BX + Math.cos(a) * .6, (A.boss.hitY || 2.8) + (Math.random() - .5) * 1.4, p.z + Math.sin(a) * .6); }
@@ -278,7 +320,7 @@
       if (A.flash > 0) { A.flash = Math.max(0, A.flash - dt * 3); var fcol = A.flash * .35; A.boss.mats.forEach(function (m) { var e0 = m.userData.e0; m.emissive.setRGB((e0 ? e0.r : 0) + fcol, (e0 ? e0.g : 0) + fcol * .15, (e0 ? e0.b : 0) + fcol * .1); }); }
       var bp = A.boss.root.position; if (A.shakeB > 0) { A.shakeB -= dt; bp.x = BX + (Math.random() - .5) * .25 * A.shakeB * 4; } else bp.x = BX;
       A.auraT -= dt;
-      if (A.auraT <= 0 && !A.dead) { var U = st.U, low = A.hp < .3; A.auraT = low ? .08 : .18;
+      if (A.auraT <= 0 && !A.dead && !A.duel) { var U = st.U, low = A.hp < .3; A.auraT = low ? .08 : .18;
         var aa = Math.random() * Math.PI * 2, rr = 2.2 + Math.random() * 1.2, p = V(BX + Math.cos(aa) * rr, Math.random() * 1.2, Math.sin(aa) * rr), col = low ? "#ff5252" : U.aura[Math.floor(Math.random() * U.aura.length)];
         if (U.fire) sprite(A, p, col, .9 + Math.random() * .6, .9, { rise: 2.4, grow: .2 }); else sprite(A, p, col, 1.4 + Math.random(), 1.6, { rise: 1, grow: 2, tex: softTex(), add: false, op: .45, fadeIn: 1 }); }
     });
@@ -286,6 +328,11 @@
   }
   /* 鏡頭繞著魔王一直轉（st.ang），戰鬥結束（R3D.end）才停；魔王跟著轉身面向鏡頭 */
   function camFit(A, w, h) {
+    if (st.duel) { /* 從正前方看，左右輕輕擺動 */
+      var as = w / h, tn = Math.tan(17 * Math.PI / 180), dd = Math.max((A.wide + .4) / (tn * as) + 2, 4.8 / tn), tg = V(0, 2.5, 0).add(A.g.position), sw = Math.sin(st.now * .22) * .16;
+      A.cam.aspect = as; A.cam.position.copy(tg).addScaledVector(V(Math.sin(sw), .3, Math.cos(sw)).normalize(), dd);
+      if (A.shakeV > 0) A.cam.position.add(V(Math.random() - .5, Math.random() - .5, 0).multiplyScalar(A.shakeV));
+      A.cam.lookAt(tg); A.cam.updateProjectionMatrix(); return; }
     var asp = w / h, hw = (A.R || 6) + 2.4, t17 = Math.tan(17 * Math.PI / 180), d = Math.max(hw / (t17 * asp), (hw * .8 + 2) / t17), tgt = V(BX, 1.4, 0).add(A.g.position);
     var dir = V(Math.sin(st.ang), .62, Math.cos(st.ang)).normalize(); A.cam.aspect = asp; A.cam.position.copy(tgt).addScaledVector(dir, d);
     if (A.shakeV > 0) { A.cam.position.add(V((Math.random() - .5), (Math.random() - .5), 0).multiplyScalar(A.shakeV)); }
@@ -315,7 +362,7 @@
         var r = new T.WebGLRenderer({ canvas: canvas, antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); r.setClearColor(U.sky);
         var scene = new T.Scene(); scene.fog = new T.Fog(U.sky, 40, 90);
         scene.add(new T.HemisphereLight(0xffffff, 0x554466, .78)); var sun = new T.DirectionalLight(0xfff1dc, .7); sun.position.set(6, 12, 8); scene.add(sun);
-        st = { unit: o.unit, ang: 0, spin: true, el: el, canvas: canvas, r: r, scene: scene, U: U, arenas: [], fx: [], timers: [], q: [], now: 0, nextAt: 0, clock: new T.Clock(), alive: true, w: 0, h: 0, teams: o.teams || 0,
+        st = { duel: !!o.duel, unit: o.unit, ang: 0, spin: true, el: el, canvas: canvas, r: r, scene: scene, U: U, arenas: [], fx: [], timers: [], q: [], now: 0, nextAt: 0, clock: new T.Clock(), alive: true, w: 0, h: 0, teams: o.teams || 0,
           shake: function (A, v) { A.shakeV = Math.max(A.shakeV, v); }, camOf: function (A) { return A.cam; } };
         var n = o.teams > 1 ? o.teams : 1;
         for (var i = 0; i < n; i++) st.arenas.push(makeArena(i, o.teams > 1 ? i + 1 : 0));
@@ -329,7 +376,7 @@
       (list || []).forEach(function (x) {
         var seat = x.seat || x, A = arenaFor(x.team), cfg = cfgs[seat] || null, P = A.players[seat];
         if (st.arenas.length > 1) st.arenas.forEach(function (B) { if (B !== A && B.players[seat]) { var Q = B.players[seat]; B.g.remove(Q.ch.root, Q.sh, Q.lb); delete B.players[seat]; relayout(B); } });
-        if (!P || P.key !== JSON.stringify(cfg)) addPlayer(A, seat, cfg);
+        if (!P || P.key !== JSON.stringify(cfg)) addPlayer(A, seat, cfg, st.duel ? x.team : 0);
       });
     },
     attack: function (seat, dmg, team) { if (st) st.q.push({ seat: seat, dmg: dmg, team: team }); },
@@ -365,6 +412,25 @@
         A.boss.hold = true; A.boss.once("Cheer");
         if (st.arenas.length > 1 && A.team === winner) Object.keys(A.players).forEach(function (s) { cheerLoop(A.players[s].ch); });
       });
+    },
+    duel: {
+      strike: function (seat) { if (st) duelStrike(st.arenas[0], seat, true); },
+      guard: function (seat) { if (!st) return; var A = st.arenas[0], P = A.players[seat]; if (!P) return; P.ch.once("Block"); duelShield(A, P); },
+      /* 結算：攻擊隊全員出手；dmg 0＝全部擋下 */
+      resolve: function (atk, dmg) {
+        if (!st) return; var A = st.arenas[0], at = duelTeam(A, atk), df = duelTeam(A, 3 - atk), mid = V((atk === 1 ? 1 : -1) * 4.4, 0, 0);
+        if (!dmg) df.forEach(function (s) { later(.25, function () { R3D.duel.guard(s); }); });
+        at.forEach(function (s, i) { later(.35 + i * .09, function () { duelStrike(A, s, !dmg); }); });
+        later(.35 + at.length * .09 + .9, function () {
+          if (!dmg) { df.forEach(function (s) { duelShield(A, A.players[s], 1.2); }); text(A, mid.clone().add(V((atk === 1 ? 1 : -1) * .8, 1.2, 0)), "擋下！", "#9BE7FF", 2.6); return; }
+          st.shake(A, .6); ring(A, mid.clone().setY(.1), "#ffd54f", 1, 10, .8, true); sprite(A, mid.clone().setY(1.4), "#ffd54f", 6, .5, { grow: 1.6 });
+          df.forEach(function (s) { A.players[s].ch.once("Hit_A"); }); text(A, mid.clone().add(V((atk === 1 ? 1 : -1) * .8, 1.2, 0)), "-" + dmg, "#FFE27A", 3.2); });
+      },
+      end: function (w, ko) {
+        if (!st) return; var A = st.arenas[0]; Object.keys(A.players).forEach(function (s, i) { var P = A.players[s];
+          if (!w || P.team === w) later(i * .05, function () { cheerLoop(P.ch); }); else if (ko) { P.ch.hold = true; P.ch.once("Death_A"); } });
+        if (w) later(.6, function () { burst(A, V((w === 1 ? -1 : 1) * 4.4, 2.5, 0), ["#ffd54f", "#ffffff", TEAMC[w]], 30, 8, .7, { tex: starTex(), grav: 4 }); });
+      }
     },
     rects: function (n) { return layout(n || (st ? st.arenas.length : 1)); },
     destroy: function () { if (!st) return; st.alive = false; try { st.r.dispose(); st.r.forceContextLoss(); } catch (e) {} if (st.canvas.parentNode) st.canvas.parentNode.removeChild(st.canvas); st = null; }

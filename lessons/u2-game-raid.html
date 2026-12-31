@@ -26,8 +26,11 @@
        錯題復仇戰（opt_revenge）：最後 3 分鐘 raid_free_q 改從這一場第 1 次答對率最低的題目出（cur_rev），答對傷害 ×2。
        2026-11-18 再加：先看題目（question.pv 秒，raid_rooms.q_at 記出題時間，raid_answer 在 pv 內回 'early'，raid_state 回 q_age）、
        排序題（題庫 ord:1；同步作答 answer.a＝畫面編號依正確順序的陣列，學生 p_choice 送陣列；各自搶攻 raid_free_answer 的 p_order，錯了回 pos_ok）、
-       挑戰上一次的自己（raid_ghost：同單元、同模式、同班級的上一場，curve＝每 30 秒或每題累積打掉的百分比）、頒獎台與 WebAudio 音效（SFX，raidSet.sfx）。SQL 在 tools/sql/raid_kahoot.sql。 -->
+       挑戰上一次的自己（raid_ghost：同單元、同模式、同班級的上一場，curve＝每 30 秒或每題累積打掉的百分比）、頒獎台與 WebAudio 音效（SFX，raidSet.sfx）。SQL 在 tools/sql/raid_kahoot.sql。
+     2026-12-31 新增：兩組攻防對戰（duel）：老師點座號選紅隊、藍隊，輪流攻擊與防守，攻擊答對題數 − 防禦答對題數＝扣血。
+       大螢幕程式 assets/duel-host.js、樣式 assets/duel.css，SQL tools/sql/duel.sql。統計代號 u2-duel／u3-duel。 -->
 <link rel="stylesheet" href="../assets/raid-host.css">
+<link rel="stylesheet" href="../assets/duel.css">
 </head>
 <body>
 <div class="app">
@@ -45,6 +48,7 @@
       <button type="button" class="mode" data-mode="sync" role="radio"><b>🖥️ 同步作答</b><span>大螢幕出同一題，全班一起答、一起看答案。答對的人數就是傷害，全班 8 成答對還會暴擊。適合邊玩邊講解。</span></button>
       <button type="button" class="mode" data-mode="free" role="radio"><b>⚡ 各自搶攻</b><span>每個人在平板上用自己的速度一直答題，題目會自動換、題庫用完重新出。一次就答對打 2 點、第 2 次答對打 1 點；答錯不換題，定身 3 秒再選。大螢幕有即時戰力排行榜。</span></button>
       <button type="button" class="mode" data-mode="team" role="radio"><b>👥 分隊競賽</b><span>依座號自動分成 2～4 隊，每隊有自己的魔王。玩法和各自搶攻一樣，自己答題打自己隊的魔王，最先打倒魔王的隊伍獲勝；時間到就比誰的魔王剩下的血最少。</span></button>
+      <button type="button" class="mode" data-mode="duel" role="radio"><b>⚔️🛡️ 兩組攻防對戰</b><span>老師自己選兩組學生上場，兩隊輪流攻擊和防守。作答時間內答對幾題，攻擊或防禦就有幾點；攻擊比防禦多幾點，對方就扣幾點血。</span></button>
       <a class="mode" id="storyLink" href="fc-game-story.html?g=u2"><b>🧭 情境闖關 →</b><span>生活故事「選擇你的路」：每關全班在平板上投票（也可以舉手計票），票數最多的做法決定故事往哪裡走，每個故事有好幾種結局。會打開另一個頁面。</span></a>
     </div>
     <div class="setgrid" data-for="sync">
@@ -62,6 +66,12 @@
     </div>
     <div class="setgrid" data-for="team">
       <fieldset><legend>隊數（依座號輪流分隊：1、3、5… 號一隊）</legend><div class="seg" data-k="teams"><button type="button" data-v="2">2 隊</button><button type="button" data-v="3">3 隊</button><button type="button" data-v="4">4 隊</button></div></fieldset>
+    </div>
+    <div class="setgrid" data-for="duel">
+      <fieldset><legend>每隊血量</legend><div class="seg" data-k="dhp"><button type="button" data-v="10">10 點</button><button type="button" data-v="20">20 點</button><button type="button" data-v="30">30 點</button><button type="button" data-v="50">50 點</button></div></fieldset>
+      <fieldset><legend>每次攻防的作答時間</legend><div class="seg" data-k="dsecs"><button type="button" data-v="30">30 秒</button><button type="button" data-v="45">45 秒</button><button type="button" data-v="60">60 秒</button><button type="button" data-v="90">90 秒</button></div></fieldset>
+      <fieldset><legend>每隊攻擊幾次</legend><div class="seg" data-k="dturns"><button type="button" data-v="2">2 次</button><button type="button" data-v="3">3 次</button><button type="button" data-v="4">4 次</button><button type="button" data-v="5">5 次</button></div></fieldset>
+      <p class="note" style="grid-column:1/-1;margin:0;font-size:1.05rem">一隊的血量先歸零就結束；攻擊次數都用完還沒分出勝負，就比誰剩下的血多。開房間後再點座號分組，沒有上場的同學看大螢幕幫忙加油。</p>
     </div>
     <div class="setgrid opts2" data-for="free team">
       <button type="button" class="opt" data-o="counter" aria-pressed="false"><b>🛡️ 魔王反擊</b><span>每 3 分鐘，魔王出一題「反擊題」，大螢幕和平板同時出現、限時 30 秒。全班（分隊時每隊分開算）9 成以上答對才擋下；5～9 成答對魔王回 5% 血，不到 5 成回 10% 血。</span></button>
@@ -86,6 +96,35 @@
       </div>
     </div>
   </section>
+
+  <section class="card" id="scrDuelLobby" hidden>
+    <div class="lobby">
+      <div class="qrbox"><b style="font-size:1.4rem">用平板掃描加入</b><div class="code" id="dQr"></div><div>房號</div><div class="rc" id="dRoom"></div><div class="url" id="dUrl"></div></div>
+      <div class="dpick">
+        <h2>選兩組學生上場</h2>
+        <div class="dbrush" id="dBrush" role="radiogroup" aria-label="把點到的座號放進哪一隊"><button type="button" class="tc1" data-t="1" role="radio">放進紅隊</button><button type="button" class="tc2" data-t="2" role="radio">放進藍隊</button></div>
+        <p class="dkey">先選隊伍，再點座號；再點一次就拿掉。實線框是平板已加入，虛線框是還沒加入。</p>
+        <div class="dseats" id="dSeats"></div>
+        <div class="dlists"><div class="tc1"><b id="dN1"></b><p id="dL1"></p></div><div class="tc2"><b id="dN2"></b><p id="dL2"></p></div></div>
+        <div class="row"><b>誰先攻擊</b><div class="seg" id="dFirst"><button type="button" data-v="1">紅隊</button><button type="button" data-v="2">藍隊</button></div><button type="button" class="sec" id="dClear" style="margin-left:auto">全部清掉</button></div>
+        <p class="dwarn" id="dWarn" hidden></p>
+        <div class="row"><button type="button" class="bigbtn" id="dStart" disabled>開始對戰！</button><button type="button" class="sec" id="dCancel">取消</button><span class="joined" id="dJoined" style="font-size:1.2rem"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="scrDuel" hidden>
+    <div class="duel">
+      <div class="dtop">
+        <div class="dteam t1 tc1" id="dT1"><h3><i>紅隊</i><span class="hv" id="dHv1"></span></h3><div class="hp" id="dHp1" role="progressbar" aria-label="紅隊血量" aria-valuemin="0"><i></i></div></div>
+        <div class="dclk"><b id="dClk"></b><span id="dRound"></span></div>
+        <div class="dteam t2 tc2" id="dT2"><h3><span class="hv" id="dHv2"></span><i>藍隊</i></h3><div class="hp" id="dHp2" role="progressbar" aria-label="藍隊血量" aria-valuemin="0"><i></i></div></div>
+      </div>
+      <div class="dstage" id="dStage"><div class="dchips" id="dChips"></div><div class="d3" id="d3"></div>
+        <div class="dscore"><div class="dnum tc1"><span id="dNl1"></span><b id="dNv1">0</b></div><div class="dvs">VS</div><div class="dnum tc2"><span id="dNl2"></span><b id="dNv2">0</b></div></div></div>
+      <div class="dbar"><p id="dMsg" aria-live="polite"></p><div class="r" id="dBtns"></div></div>
+    </div>
+  </div>
 
   <div id="scrBattle" hidden>
     <div class="battle">
@@ -148,11 +187,18 @@
   <h2 id="tT">老師說明：全班共戰打倒大魔王</h2>
   <h3>這是什麼</h3>
   <ul><li id="tUnit">第二單元〈拒菸拒酒拒檳榔〉統整遊戲的全班合作版（課本 p.30–53）。題庫和「趕走三惡魔」兩個版本相同。</li>
-  <li>有四種模式：</li></ul>
+  <li>有五種模式：</li></ul>
   <ul><li><b>同步作答</b>：大螢幕出同一題，全班同時作答，時間到或全班答完就公布答案和每個選項的人數。答對的人數就是傷害，全班 8 成以上答對再多打 50%（暴擊）。題目出完前把魔王打到 0 就獲勝。魔王血量＝人數 × 題數 × 強度（簡單 0.8、普通 1.0、困難 1.25）。例如 25 人、12 題、普通，魔王有 300 點血，全班平均要答對約 8 成並常常暴擊才打得倒。</li>
   <li><b>各自搶攻</b>：每個人在自己的平板上一直答題，答對才換下一題（題庫用完會重新洗牌出題）。第 1 次就答對打 2 點、第 2 次才答對打 1 點、第 3 次以後答對 0 點（O／X 題答錯後只剩一個選項，所以第 2 次答對也是 0 點）；連續「一次就答對」第 5、10、15…題多打 1 點。答錯不會公布答案，被定身 3 秒後從剩下的選項再選一次。學生平板上每題都有「🔊 唸題目和選項」與每個選項旁的 🔊，也可以開「自動唸」（建議戴耳機）。限時內打倒魔王就獲勝。魔王血量＝人數 × 分鐘 × 強度（簡單 11、普通 15、困難 19），例如 25 人、20 分鐘、普通＝7500 點；開房間前畫面上會顯示預估血量。強度是依實際上課的紀錄調整的：四年級學生熟練後每分鐘可以作答 10 次以上、每人每分鐘約打 20 點，所以困難大約要打滿整節遊戲時間，普通約 15～18 分鐘、簡單約 11～13 分鐘打倒。<span id="tCount">題庫 155 題</span>，作答很快的學生在後段可能會遇到看過的題目。大螢幕即時顯示血量、時間、作答數、一次答對率、「🏆 戰力排行榜」（前 5 名，只顯示座號；依 2 次內答對的題數排名，同分比傷害）和「🎯 正確率排行榜」（前 5 名，第 1 次就答對的比率，作答滿 10 題才上榜，避免只答 1 題就 100%）。正確率榜讓答得慢但很認真的同學也有機會上榜。如果不想讓排行榜造成壓力，可以提醒學生「排行是比誰認真讀題，不是比誰按得快」。</li>
   <li><b>分隊競賽</b>：玩法和各自搶攻相同，但依座號輪流分成 2～4 隊（例如 2 隊時單號一隊、雙號一隊），每隊有自己的魔王，血量＝該隊人數 × 分鐘 × 強度。最先打倒自己魔王的隊伍獲勝；時間到就比哪一隊的魔王剩下的血（比例）最少。大螢幕顯示各隊血量、一次答對率，排行榜的座號旁有隊伍顏色。</li>
   <li><b>情境闖關</b>：設定畫面的「🧭 情境闖關 →」會打開情境闖關頁（分支劇情，全班投票、多數決、好幾種結局，也可以舉手計票）。</li></ul>
+  <h3>兩組攻防對戰（2026-12-31 新增）</h3>
+  <ul><li><b>選人</b>：開房間後，在大螢幕上先按「放進紅隊」或「放進藍隊」，再點座號。兩隊人數由老師決定，建議一樣多；不一樣時畫面會提醒，但還是可以開始。沒有上場的學生平板會顯示「看大螢幕，幫忙加油」。</li>
+  <li><b>攻擊和防守</b>：每一次攻防，兩隊同時在平板上作答。攻擊方答對的題數是「攻擊」，防守方答對的題數是「防禦」。攻擊大於防禦，防守方扣掉相差的點數（攻擊 12、防禦 9，扣 3 點血）；攻擊沒有超過防禦就不扣血。接著兩隊交換。</li>
+  <li><b>作答</b>：每個人用自己的速度答題，題目由伺服器隨機出。這個模式一題只能答一次：答對馬上可以換下一題；答錯會看到正確答案和說明，停 3 秒才換下一題，所以亂猜會比較慢。</li>
+  <li><b>輸贏</b>：血量先歸零的隊伍輸。每隊的攻擊次數都用完，就比剩下的血量；一樣多時可以選「平手結束」或「加賽一輪」（兩隊各再攻擊一次）。</li>
+  <li><b>再打一場</b>：結束後按「換兩組再打一場」，學生的平板會自動跟到新房間，不用重新掃描。上場學生的作答會存到老師後台「🎮 遊戲與測驗」。</li>
+  <li><b>時間</b>：每次 60 秒、每隊攻擊 3 次，大約 8～10 分鐘。</li></ul>
   <h3>可以加開的挑戰（各自搶攻、分隊競賽）</h3>
   <ul><li><b>🛡️ 魔王反擊</b>：每 3 分鐘（第 3、6、9、12…分鐘）魔王出一題反擊題，大螢幕和每台平板同時出現，限時 30 秒（全部作答完會提早結算）。9 成以上答對才擋下；5～9 成答對魔王回 5% 血；不到 5 成回 10% 血。分隊競賽時每隊分開算，只回自己隊的魔王。反擊時遊戲時間照算。</li>
   <li><b>🔁 錯題復仇戰</b>：最後 3 分鐘，伺服器改從這一場「第 1 次作答答對率最低」的題目出題（至少 2 人次作答、答對率低於 85%，最多挑 12 題），答對的傷害 ×2；這些題目不夠時照常出題。</li></ul>
@@ -189,6 +235,7 @@
 <script src="../assets/boss3d.js"></script>
 <script src="../assets/raid3d.js"></script>
 <script src="../assets/raid-host.js"></script>
+<script src="../assets/duel-host.js"></script>
 <script src="../assets/home-fab.js"></script>
 </body>
 </html>

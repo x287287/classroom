@@ -3,7 +3,7 @@
 var PK=window.GAME_PACK||{};
 var DM=PK.monsters||[];
 var Q=window.GAME_QUESTIONS||[];
-var SET={mode:'sync',rounds:12,secs:20,lv:2,mins:20,teams:2,counter:false,revenge:false,pv:-1,htts:1,ghost:false,sfx:true};
+var SET={mode:'sync',rounds:12,secs:20,lv:2,mins:20,teams:2,counter:false,revenge:false,pv:-1,htts:1,ghost:false,sfx:true,dhp:30,dsecs:60,dturns:3};
 var TN=['全班','紅隊','藍隊','綠隊','橘隊'];
 var SYNC_K=[0.8,1.0,1.25], FREE_K=[11,15,19]; /* 2026-11-18 依實際上課調整：20 人困難（舊 8）只花約 8 分鐘就打倒，平均每人每分鐘打約 20 點 */
 try{var _s=JSON.parse(localStorage.getItem('raidSet')||'null');if(_s)SET=Object.assign(SET,_s)}catch(e){}
@@ -11,7 +11,7 @@ var G=null; /* {room, rounds, list:[問題], stats:[], seats:[], lastSeats, poll
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function show(id){['scrLogin','scrSetup','scrLobby','scrBattle','scrFree','scrEnd'].forEach(function(k){$(k).hidden=(k!==id)});window.scrollTo(0,0)}
+function show(id){['scrLogin','scrSetup','scrLobby','scrBattle','scrFree','scrDuelLobby','scrDuel','scrEnd'].forEach(function(k){$(k).hidden=(k!==id)});window.scrollTo(0,0)}
 function api(path,body,method){
   return window.CLS.api(path,{method:method||'POST',headers:{'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body)})
     .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t||('HTTP '+r.status))});return r.text().then(function(t){return t?JSON.parse(t):null})});
@@ -117,7 +117,7 @@ function paintSegs(){paintEst();[].forEach.call(document.querySelectorAll('.seg[
   seg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;SET[seg.dataset.k]=+b.dataset.v;saveSet();paintSegs()});
 });
 function paintMode(){
-  if(['free','team'].indexOf(SET.mode)<0)SET.mode='sync';paintEst();
+  if(['free','team','duel'].indexOf(SET.mode)<0)SET.mode='sync';paintEst();
   [].forEach.call(document.querySelectorAll('.mode[data-mode]'),function(b){b.setAttribute('aria-checked',String(b.dataset.mode===SET.mode))});
   [].forEach.call(document.querySelectorAll('.setgrid[data-for]'),function(g){g.hidden=g.dataset.for.split(' ').indexOf(SET.mode)<0});
 }
@@ -127,6 +127,9 @@ if([10,15,20].indexOf(SET.mins)<0)SET.mins=20;
 if([2,3,4].indexOf(SET.teams)<0)SET.teams=2;
 if([-1,0,3,5,8].indexOf(SET.pv)<0)SET.pv=-1;
 if([0,1].indexOf(SET.htts)<0)SET.htts=1;
+if([10,20,30,50].indexOf(SET.dhp)<0)SET.dhp=30;
+if([30,45,60,90].indexOf(SET.dsecs)<0)SET.dsecs=60;
+if([2,3,4,5].indexOf(SET.dturns)<0)SET.dturns=3;
 paintSegs();paintOpts();paintMode();
 
 /* 等 sync.js 載入、確認老師帳號 */
@@ -161,6 +164,7 @@ function pick(n){
 }
 
 $('bCreate').addEventListener('click',function(){
+  if(SET.mode==='duel'){DUEL.create().catch(function(){});return} /* 兩組攻防對戰：assets/duel-host.js */
   var b=this;b.disabled=true;$('setMsg').textContent='建立中…';
   var m=SET.mode,free=m==='free'||m==='team';
   var body={game:PK.code||'u2',rounds:free?40:SET.rounds,mode:m,class_name:CLASS||null,
