@@ -9,6 +9,9 @@
      ・<meta name="live" content="screen">（兩隊對戰、全班共戰老師頁）或 "none"（書櫃首頁）→ 看大螢幕
      ・打開的站有小挑戰（kit.js 的 KIT.track）時，每個座號只能作答一次：送出後平板跳回「專心上課」，大螢幕右下角顯示「完成 N／M 人」
        （資料表 live_done，學生用 RPC live_done(p_id,p_act,p_device,p_seat)；同一個課堂、同一站、同一個座號只記一次，開新的課堂就能再做一次）
+     ・學生把畫面切走（別的分頁、別的 App、關螢幕）滿 5 秒，老師每一頁大螢幕的右下角列出「N 號・離開多久」，回來就消失；
+       沒有回報但 20 秒沒連線的列成「沒有連線」。平板跟著老師時會保持螢幕亮著（Wake Lock），才不會因為自動休眠被算成離開
+       （RPC live_away(p_id,p_device)，live_seen.away_at；SQL 在 tools/sql/live_away.sql）
    老師結束課堂，或 6 小時沒有換頁，學生平板就停止跟隨。
    資料表 live_sessions（id、class_name、url、title、open；只有老師能讀寫）、live_seen（哪些平板在跟）；
    學生只用 RPC live_state(p_id,p_device,p_seat)，老師用 live_host(p_id) 看幾台平板在跟。
@@ -61,7 +64,19 @@
     ".cls-live-done b{font:700 56px/1.15 'Huninn','Noto Sans TC',sans-serif;color:#1E7A4F}" +
     ".cls-live-done .pb{height:14px;border-radius:99px;background:#DDE7E1;overflow:hidden;margin-top:8px}.cls-live-done .pb i{display:block;height:100%;background:#1E7A4F;border-radius:99px;transition:width .4s}" +
     ".cls-live-done.all{background:#1E7A4F;color:#fff}.cls-live-done.all b{color:#FFD54F}.cls-live-done.all .pb i{background:#FFD54F}" +
-    "@media print{.cls-live-done,.cls-live-pill,.cls-live-stu,.cls-live-screen{display:none}}";
+    /* 離開畫面的座號：要蓋過全螢幕想法牆（2147483100） */
+    ".cls-live-away{position:fixed;z-index:2147483200;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box;width:max-content;max-width:min(440px,calc(100vw - 32px));background:#FFF6E5;color:#4A2A00;border:3px solid #B45309;border-radius:22px;padding:10px 14px 12px;font:700 18px/1.4 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28)}" +
+    ".cls-live-away button{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font:inherit;font-size:20px;cursor:pointer}" +
+    ".cls-live-away button:focus-visible{outline:3px solid #F5B521;outline-offset:2px;border-radius:12px}" +
+    ".cls-live-away small{font-size:15px;font-weight:700;text-decoration:underline}" +
+    ".cls-live-away ul{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-height:40vh;overflow:auto}" +
+    ".cls-live-away li{background:#B45309;color:#fff;border-radius:14px;padding:4px 12px;font-size:16px}" +
+    ".cls-live-away li b{font:700 26px/1.2 'Huninn','Noto Sans TC',sans-serif;margin-right:.3em}" +
+    ".cls-live-away li.lost{background:#5B6663}" +
+    /* 超過 8 人時只列座號，不要蓋住太多教材 */
+    ".cls-live-away.many li span{display:none}.cls-live-away.many li b{margin:0;font-size:22px}" +
+    ".cls-live-away.min{padding:2px 12px}.cls-live-away.min ul{display:none}" +
+    "@media print{.cls-live-away,.cls-live-done,.cls-live-pill,.cls-live-stu,.cls-live-screen{display:none}}";
   function addCss() { if (document.getElementById("cls-live-css")) return; var s = document.createElement("style"); s.id = "cls-live-css"; s.textContent = css; (document.head || document.documentElement).appendChild(s); }
   function onReady(fn) { if (document.body) fn(); else document.addEventListener("DOMContentLoaded", fn); }
   function toast(t) { onReady(function () { var d = document.createElement("div"); d.className = "cls-live-toast"; d.setAttribute("role", "status"); d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4000); }); }
@@ -101,12 +116,36 @@
         screenOv.hidden = false;
       });
     }
-    function stop(msg) { clearInterval(timer); timer = null; sset("clsSess", null); L.id = null; if (screenOv) screenOv.hidden = true; var p = document.querySelector(".cls-live-stu"); if (p) p.remove(); if (msg) toast(msg); }
+    function stop(msg) { clearInterval(timer); timer = null; sset("clsSess", null); L.id = null; if (wake) wake.release(); if (screenOv) screenOv.hidden = true; var p = document.querySelector(".cls-live-stu"); if (p) p.remove(); if (msg) toast(msg); }
     /* 小挑戰送出：記錄這個座號完成了，平板跳回專心上課（沒網路時，下一次輪詢會再補送） */
     var openUrl = "", openTitle = "";
     function sentHere() { return !!openUrl && noHash(openUrl) === noHash(rel(location.href)) && hashOf(openUrl) === location.hash && !!(window.KIT && window.KIT.once && window.KIT.once.done()); }
     function sendDone() { rpc("live_done", { p_id: sid, p_act: openUrl, p_device: device, p_seat: seat() || null }).catch(function () {}); }
     window.addEventListener("kit-submit", function () { if (!L.id || !sentHere()) return; sendDone(); showScreen(openTitle, true); });
+    /* 畫面被切到背景 → 告訴老師；回來時下面的 poll() 會讓伺服器清掉。
+       隔一下再送兩次：避免離開前送出的那次輪詢比較晚到，把「離開」清掉 */
+    function away() {
+      if (!L.id || moving || !document.hidden) return;
+      try {
+        fetch(SB_URL + "/rest/v1/rpc/live_away", { method: "POST", keepalive: true, headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: sid, p_device: device }) }).catch(function () {});
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) { awake(); return; }
+      away(); setTimeout(away, 1500); setTimeout(away, 5000);
+    });
+    /* 跟著老師時保持螢幕亮著（切走時瀏覽器會自動放掉，回來再要一次；不支援或省電模式就算了） */
+    var wake = null, waking = false;
+    function awake() {
+      if (!L.id || wake || waking || document.hidden || !navigator.wakeLock) return;
+      waking = true;
+      navigator.wakeLock.request("screen").then(function (w) {
+        waking = false;
+        if (!L.id) { w.release(); return; }
+        wake = w; w.addEventListener("release", function () { wake = null; });
+      }).catch(function () { waking = false; });
+    }
+    awake(); document.addEventListener("pointerdown", awake);
     function poll() {
       if (moving || document.hidden) return;
       rpc("live_state", { p_id: sid, p_device: device, p_seat: seat() || null }).then(function (d) {
@@ -270,6 +309,33 @@
   }
   window.addEventListener("cls-live", drawPill);
   window.addEventListener("cls-live", drawDone);
+  /* 離開畫面的座號（老師要求直接顯示座號）：每一頁大螢幕都有，點標題可以收成一小條，記在 clsAwayMin */
+  var awayBox = null;
+  function ago(s) { return s < 60 ? s + " 秒" : Math.floor(s / 60) + " 分鐘"; }
+  function drawAway() {
+    onReady(function () {
+      var list = L.id && L.host && L.host.away || [];
+      if (!list.length) { if (awayBox) { awayBox.remove(); awayBox = null; } return; }
+      addCss();
+      if (!awayBox) {
+        awayBox = document.createElement("div"); awayBox.className = "cls-live-away";
+        awayBox.innerHTML = "<button type='button'><span role='status'></span><small></small></button><ul></ul>";
+        awayBox.querySelector("button").addEventListener("click", function () { lset("clsAwayMin", lget("clsAwayMin", 0) ? null : 1); drawAway(); });
+        document.body.appendChild(awayBox);
+      }
+      var min = !!lget("clsAwayMin", 0), btn = awayBox.querySelector("button"), head = "👋 " + list.length + " 人離開畫面", st = btn.firstChild;
+      awayBox.classList.toggle("min", min); awayBox.classList.toggle("many", list.length > 8);
+      btn.setAttribute("aria-expanded", String(!min));
+      if (st.textContent !== head) st.textContent = head;
+      btn.lastChild.textContent = min ? "看座號" : "收起";
+      awayBox.querySelector("ul").innerHTML = list.map(function (x) {
+        return "<li" + (x.lost ? " class='lost'" : "") + "><b>" + (+x.seat) + " 號</b>" + "<span>" + (x.lost ? "沒有連線 " : "") + ago(+x.secs || 0) + "</span></li>";
+      }).join("");
+      /* 小挑戰完成人數也在右下角，疊在它上面 */
+      awayBox.style.bottom = doneBox && doneBox.isConnected ? (innerHeight - doneBox.getBoundingClientRect().top + 12) + "px" : "";
+    });
+  }
+  window.addEventListener("cls-live", drawAway);
 
   /* ---------- 書櫃首頁的「📡 課堂 QR」視窗：選班級 → 開課堂 → 顯示加入用的 QR ---------- */
   var SITE = /github\.io$/.test(location.hostname) ? ROOT : "https://x287287.github.io/classroom/";
