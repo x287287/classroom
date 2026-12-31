@@ -190,15 +190,21 @@ function finish(eid){
   var sp=G.sp,e=sp.ends[eid];SAY('');
   var g=got[sp.id]||(got[sp.id]=[]);if(g.indexOf(eid)<0){g.push(eid);save('fcStoryGot',got)}
   var ending={id:eid,sid:sp.id,st:sp.title,type:e.type,icon:e.icon,title:e.title,path:G.path.map(function(p){var nd=sp.nodes[p.node];return {q:nd.q,pick:L[p.pick],ok:p.pick===nd.best,n:p.votes[p.pick],tot:p.tot}})};
-  var rec='';
-  if(G.room){stopPoll();G.phase='end';var rm=G.room;
-    (G.norec?Promise.resolve():rpc('raid_story_end',{p_room:rm,p_end:ending}).catch(function(){}))
-      .then(function(){return rpc('raid_finish',{p_room:rm,p_result:G.norec?'norec':'win'})}).catch(function(){});
+  var rec='',saving=null;
+  if(G.room){stopPoll();G.phase='end';var rm=G.room,norec=G.norec;
+    if(norec)rpc('raid_finish',{p_room:rm,p_result:'norec'}).catch(function(){});
+    else saving=window.CLS.keep(function(){return rpc('raid_story_end',{p_room:rm,p_end:ending}).then(function(){return rpc('raid_finish',{p_room:rm,p_result:'win'})})});
     rec=G.norec?'這場不記錄作答。':'每位同學的作答和全班走到的結局，已經記到老師後台的「🎮 遊戲作答統計」。';
   }else if(!G.norec&&window.CLS&&window.CLS.isTeacher){
     var ok=ending.path.filter(function(x){return x.ok}).length;
-    window.CLS.api('rest/v1/game_results',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({game:(D.game||('fc-'+GR))+'-story',title:NAME()+'（舉手計票）',class_name:G.cls||null,seat:null,session:'hand:'+Date.now(),
-      data:{mode:'hand',story:sp.id,ending:ending,right:ok,total:ending.path.length,items:ending.path.map(function(x){return {q:x.q,ok:x.ok}})}})}).catch(function(){});
+    var row={game:(D.game||('fc-'+GR))+'-story',title:NAME()+'（舉手計票）',class_name:G.cls||null,seat:null,session:'hand:'+Date.now(),
+      data:{mode:'hand',story:sp.id,ending:ending,right:ok,total:ending.path.length,items:ending.path.map(function(x){return {q:x.q,ok:x.ok}})}},tried=false;
+    saving=window.CLS.keep(function(){
+      /* 重試前先查上一次是不是其實已經寫進去，避免同一場記兩筆 */
+      var had=tried?window.CLS.api('rest/v1/game_results?select=id&session=eq.'+encodeURIComponent(row.session)).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}):Promise.resolve([]);
+      tried=true;
+      return had.then(function(d){if(!d.length)return window.CLS.api('rest/v1/game_results',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status)})});
+    });
     rec='全班走到的結局已經記到老師後台的「結局紀錄」（舉手計票不記錄個人作答）。';
   }
   var left=Object.keys(sp.ends).length-g.length,hasGood=g.some(function(k){return sp.ends[k].type==='good'});
@@ -207,9 +213,10 @@ function finish(eid){
     '<div class="dots">'+dots(sp)+'</div><p class="note">'+(left?'還有 '+left+' 個結局沒看過'+(hasGood?'。':'，再試一次，看能不能走到 🌈 好結局！'):'這個故事的結局全部看過了！')+'</p>'+
     '<h3 style="margin:.4rem 0 0;color:var(--pur)">📖 這次全班走的路</h3><div class="sum">'+G.path.map(function(p,k){var nd=sp.nodes[p.node],ok=p.pick===nd.best;
       return '<div class="it"><b>第 '+(k+1)+' 次</b>　'+esc(nd.q)+'（'+p.votes[p.pick]+' / '+p.tot+' 票）<br>全班選：'+(ok?'<span class="g">🌟 ':'<em>')+L[p.pick]+'. '+esc(nd.o[p.pick])+(ok?'</span>':'</em>')+(ok?'':'<br><span class="g">🌟 最好的做法：'+L[nd.best]+'. '+esc(nd.o[nd.best])+'</span>')+'</div>'}).join('')+'</div>'+
-    (rec?'<p class="note">'+rec+'</p>':'')+
+    (rec?'<p class="note" id="recMsg">'+(saving?'正在記錄這場的結果…':rec)+'</p>':'')+
     '<div class="row" style="justify-content:center">'+(G.room?'':'<button type="button" class="sec" id="eBack">↩ 回到最後一次選擇</button>')+'<button type="button" class="bigbtn" id="eAgain">'+(G.room?'再開一場':'從頭再玩一次')+'</button><button type="button" class="sec" id="eHome">換一個故事</button></div>';
   show('scrEnd');
+  if(saving){var recEl=$('recMsg');saving.then(function(){recEl.textContent=rec})}
   if($('eBack'))$('eBack').onclick=function(){G.node=G.path.pop().node;enter()};
   $('eAgain').onclick=function(){if(G.room){G=null;paintSetup();show('scrSetup');$('bCreate').click()}else{G={room:null,sp:sp,path:[],node:sp.start,norec:G.norec,cls:G.cls};enter()}};
   $('eHome').onclick=function(){G=null;paintSetup();show('scrSetup')};

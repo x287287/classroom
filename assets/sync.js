@@ -12,6 +12,7 @@
      CLS.login(email, pw)、CLS.logout()、CLS.changePassword(pw)
      CLS.api(path, opts)：帶登入憑證呼叫 Supabase REST / Storage
      CLS.syncNow()
+     CLS.keep(run)：一定要存到的紀錄。run() 回傳 Promise，失敗就顯示提示並每 5 秒重試到成功（所以 run 重做一次不能造成重複紀錄）
    事件："cls-sync"（資料更新）、"cls-status"（登入或連線狀態改變） */
 (function () {
   if (window.CLS) return;
@@ -122,6 +123,35 @@
       var o = opts.headers || {};
       for (var k in o) h[k] = o[k];
       return fetch(SB_URL + "/" + path, { method: opts.method || "GET", headers: h, body: opts.body, cache: "no-store" });
+    });
+  };
+  var unsaved = 0, keepBar = null;
+  function warnLeave(e) { e.preventDefault(); e.returnValue = ""; }
+  function drawKeep(done) {
+    if (!keepBar) {
+      keepBar = document.createElement("div");
+      keepBar.setAttribute("role", "status");
+      keepBar.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:2147483200;max-width:92vw;box-sizing:border-box;padding:12px 20px;border-radius:14px;color:#fff;font:700 20px/1.5 'Noto Sans TC','Microsoft JhengHei',sans-serif;pointer-events:none";
+      document.body.appendChild(keepBar);
+    }
+    keepBar.hidden = false;
+    keepBar.style.background = done ? "#1E7A4F" : "#B3261E";
+    keepBar.textContent = done ? "✓ 成績已經存好了" : "成績還沒存到，正在自動重試。請先不要關掉這一頁，並確認網路和老師登入。";
+    if (done) setTimeout(function () { if (!unsaved) keepBar.hidden = true; }, 4000);
+  }
+  CLS.keep = function (run) {
+    var failed = false;
+    return new Promise(function (resolve) {
+      (function go() {
+        Promise.resolve().then(run).then(function (v) {
+          if (failed && !--unsaved) { window.removeEventListener("beforeunload", warnLeave); drawKeep(true); }
+          resolve(v);
+        }, function () {
+          if (!failed) { failed = true; if (!unsaved++) window.addEventListener("beforeunload", warnLeave); }
+          drawKeep(false);
+          setTimeout(go, 5000);
+        });
+      })();
     });
   };
   function json(r) {

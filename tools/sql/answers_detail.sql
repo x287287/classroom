@@ -37,7 +37,7 @@ begin
     from public.raid_rounds rr left join public.raid_answers a on a.room_id = rr.room_id and a.round = rr.round and a.seat = p_seat
     where rr.room_id = p_room);
 end $function$;
-revoke all on function public.raid_items(text, integer) from public, anon;
+revoke all on function public.raid_items(text, integer) from public, anon, authenticated; -- 只給 raid_finish 等函式內部使用
 
 create or replace function public.raid_free_answer(p_room text, p_seat integer, p_device text, p_qid integer, p_choice integer default null, p_order integer[] default null)
 returns jsonb language plpgsql security definer set search_path to '' as $function$

@@ -68,8 +68,8 @@
       p_class: stu.on ? (stu.cls || null) : (lget("clsClass", "") || null),
       p_seat: stu.on ? stu.seat : null, p_device: device(), p_data: data
     };
-    post(item).then(function () {
-      if (stu.on && !o.quiet) toast("✓ 作答結果已經傳給老師");
+    post(item).then(function (res) {
+      if (stu.on && !o.quiet) toast(res === "ok" ? "✓ 作答結果已經傳給老師" : "⚠️ 這次的作答沒有存到，請告訴老師");
       flush();
     }).catch(function () {
       var q = lget(QK, []); q.push(item); lset(QK, q.slice(-30));

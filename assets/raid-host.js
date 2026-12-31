@@ -377,7 +377,7 @@ function ghostEnd(win,winSec,acc){
 }
 function finish(result){
   stopPoll();
-  rpc('raid_finish',{p_room:G.room,p_result:result}).catch(function(){});
+  var room=G.room;window.CLS.keep(function(){return rpc('raid_finish',{p_room:room,p_result:result})});
   var tot=G.stats.reduce(function(s,x){return s+x.n},0),ok=G.stats.reduce(function(s,x){return s+x.ok},0);
   var pct=tot?Math.round(ok/tot*100):0;
   var hard=G.stats.map(function(s,i){return {i:i,p:s.n?s.ok/s.n:1,s:s}}).filter(function(x){return x.p<0.7}).sort(function(a,b){return a.p-b.p}).slice(0,5);
@@ -595,7 +595,7 @@ function teamHead(result){
 function finishFree(result){
   if(!G||G.phase==='done')return;
   G.phase='done';stopPoll();hideCounter();
-  rpc('raid_finish',{p_room:G.room,p_result:result}).catch(function(){});
+  var room=G.room;window.CLS.keep(function(){return rpc('raid_finish',{p_room:room,p_result:result})});
   var ans=+$('fAns').textContent||0,pct=$('fPct').textContent;
   rpc('raid_free_summary',{p_room:G.room}).catch(function(){return []}).then(function(list){
     list=list||[];
