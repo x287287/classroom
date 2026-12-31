@@ -80,6 +80,7 @@
     <div class="setgrid opts2" data-for="sync free team">
       <button type="button" class="opt" data-o="ghost" aria-pressed="false"><b>👻 挑戰上一次的自己</b><span>找出這個班上一次玩同一個單元、同一個模式的成績，遊戲中在血條上顯示「上一次這時候打到哪裡」，結束時比一比有沒有進步。要先選班級。</span></button>
     </div>
+    <fieldset class="clsset bankset"><legend>題目範圍（可以複選，也可以跨單元）</legend><div id="bankPick"></div><p class="note" id="bankNote"></p></fieldset>
     <fieldset class="clsset" style="margin-top:12px;border:2px solid #E3DDEB;border-radius:16px;padding:.6rem .8rem"><legend style="font-weight:700;padding:0 .3rem">班級（作答統計會記在這個班）</legend><div class="seg" id="clsSeg"><span class="note">讀取班級中…</span></div></fieldset>
     <div class="row" style="margin-top:16px"><button type="button" class="bigbtn" id="bCreate">開房間</button><span class="note" id="setMsg" style="margin:0"></span></div>
   </section>
@@ -99,7 +100,7 @@
 
   <section class="card" id="scrDuelLobby" hidden>
     <div class="lobby">
-      <div class="qrbox"><b style="font-size:1.4rem">用平板掃描加入</b><div class="code" id="dQr"></div><div>房號</div><div class="rc" id="dRoom"></div><div class="url" id="dUrl"></div></div>
+      <div class="qrbox"><b style="font-size:1.4rem">用平板掃描加入</b><div class="code" id="dQr"></div><div>房號</div><div class="rc" id="dRoom"></div><div class="url" id="dUrl"></div><p class="note" id="dBank"></p></div>
       <div class="dpick">
         <h2>選兩組學生上場</h2>
         <div class="dbrush" id="dBrush" role="radiogroup" aria-label="把點到的座號放進哪一隊"><button type="button" class="tc1" data-t="1" role="radio">放進紅隊</button><button type="button" class="tc2" data-t="2" role="radio">放進藍隊</button></div>
@@ -225,11 +226,15 @@
   <li>同一個座號只能在一台平板加入。如果學生選錯座號，請他按「換座號」重選。</li>
   <li>網路斷線的平板，重新連上後會自動回到目前的題目。</li>
   <li>開房間前可以選班級；遊戲結束時，每個座號的作答結果（答對幾題、每一題對錯）會自動存到老師後台「🎮 遊戲作答統計」。</li>
+  <li>每種模式開房間前都可以選「題目範圍」：點單元名稱選整個單元，或只選其中的主題，也可以兩個單元一起選。題目換了範圍，魔王和戰場還是這一頁單元的樣子。</li>
   <li id="tBank">題庫共 155 題（菸 52、酒 51、檳榔 52），選項順序每次隨機。想新增或修改題目，跟 Claude 說要改哪一題就好（題庫在 lessons/data/u2-game-questions.js，各自搶攻模式另外存在資料庫，Claude 會一起更新）。</li></ul>
   <button type="button" class="close">關閉</button>
 </div></div>
 
-<script>var UNIT=/[?&]u=3(&|$)/.test(location.search)?'u3':'u2';document.write('<script src="data/'+UNIT+'-game-questions.js"><\/script>')</script>
+<script>var UNIT=/[?&]u=3(&|$)/.test(location.search)?'u3':'u2',BANKS={};
+/* 兩個單元的題庫都載入（開房間前可以跨單元選題），最後載入的是這一頁的單元，怪物與標題用它的 */
+function keepBank(){if(window.GAME_PACK)BANKS[GAME_PACK.code||'u2']={q:window.GAME_QUESTIONS||[],p:GAME_PACK}}
+['u2','u3'].filter(function(u){return u!==UNIT}).concat(UNIT).forEach(function(u){document.write('<script src="data/'+u+'-game-questions.js"><\/script><script>keepBank()<\/script>')})</script>
 <script src="../assets/vendor/qrcode.js"></script>
 <script src="../assets/avatar.js"></script>
 <script src="../assets/boss3d.js"></script>

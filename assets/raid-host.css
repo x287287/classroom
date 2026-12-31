@@ -237,3 +237,10 @@ body{color:#fff;background:radial-gradient(1200px 700px at 50% -10%,#4A2B5E 0%,#
 .sum .it{background:#F7F5FA;border-radius:14px;padding:.6rem .9rem;font-size:1.1rem;line-height:1.6}
 .sum .it .p{float:right;font-family:var(--font-display);color:#7A2E8E;font-size:1.3rem;margin-left:.6rem}
 a.mode{text-decoration:none}
+/* 題目範圍（開房間前選題庫） */
+.bankset{margin-top:12px;border:2px solid #E3DDEB;border-radius:16px;padding:.6rem .8rem}.bankset legend{font-weight:700;padding:0 .3rem}
+.bkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bkrow+.bkrow{margin-top:8px;padding-top:8px;border-top:1px solid #E3DDEB}
+.bkrow button{appearance:none;border:2px solid #CFC6DD;background:#F7F4FB;color:var(--ink);border-radius:999px;min-height:2.9rem;padding:0 .8rem;font:inherit;font-size:1.05rem;cursor:pointer}
+.bkrow .bku{border-radius:12px;font-weight:700;min-width:16rem;text-align:left}
+.bkrow button[aria-pressed=true]{background:#7A2E8E;border-color:#7A2E8E;color:#fff}
+#bankNote{margin:.6rem 0 0}#bankNote.er{color:#B3261E;font-weight:700}

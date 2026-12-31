@@ -33,7 +33,7 @@ var DM=[
     var hud=document.querySelector(".hud");if(hud)hud.hidden=m==="story"||m==="duel";
   }
   function tname(t){return ["","紅隊","藍隊","綠隊","橘隊"][t]||""}
-  function dname(k){var d=DM.filter(function(x){return x.k===k})[0];return d?d.n:""}
+  function dname(k){var d=DM.filter(function(x){return x.k===k})[0];return d?d.n:({smoke:"菸惡魔",wine:"酒惡魔",betel:"檳榔惡魔",burn:"燙燙壺怪",fire:"火焰怪",escape:"濃煙怪"}[k]||"")}
   function drawBoss(){
   var art=function(i){var d=DM[i];return d?d.art(d.c):""};
   $("miniBoss").innerHTML='<g transform="translate(10 40) scale(1.25)">'+art(0)+'</g><g transform="translate(165 40) scale(1.25)">'+art(2)+'</g><g transform="translate(80 18) scale(1.45)">'+art(1)+'</g><path d="M110 22 h80 l-10 -22 l-15 12 l-15 -18 l-15 18 l-15 -12 z" fill="#FFD54F" stroke="#C79100" stroke-width="3"/>';

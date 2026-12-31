@@ -17,14 +17,14 @@ function joinedOf(t){return list(t).filter(function(s){return G.seats.indexOf(s)
 function create(keep){
   var b=$('bCreate');b.disabled=true;$('setMsg').textContent='建立中…';
   var red=keep?keep.red:[],blue=keep?keep.blue:[],first=keep?keep.first:1;
-  return api('rest/v1/raid_rooms',{game:PK.code||'u2',rounds:12,mode:'duel',class_name:CLASS||null,teams:0,
+  return api('rest/v1/raid_rooms',{game:PK.code||'u2',rounds:12,mode:'duel',class_name:CLASS||null,teams:0,banks:bankVal(),
     duel:{hp:SET.dhp,secs:SET.dsecs,turns:SET.dturns,red:red,blue:blue,first:first}}).then(function(d){
     var room=d[0];
     G={room:room.id,mode:'duel',list:[],stats:[],seats:[],phase:'lobby',lastId:0};
     D={red:red.slice(),blue:blue.slice(),first:first,brush:1,max:Math.max(SEATS[CLASS]||25,1),h:null,anim:false,busy:false,lastId:0};
     reset3d();if(window.AVATAR){AVATAR.lib().catch(function(){});AV.t=0}
     var url=new URL('../raid.html?r='+room.id,location.href).href;
-    $('dRoom').textContent=room.id;$('dUrl').textContent=url;
+    $('dRoom').textContent=room.id;$('dUrl').textContent=url;$('dBank').textContent='題目範圍：'+bankText();
     try{var q=qrcode(0,'M');q.addData(url);q.make();$('dQr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){$('dQr').textContent='QR Code 產生失敗，請學生輸入網址。'}
     if(window.CLS_LIVE&&window.CLS_LIVE.push&&window.CLS_LIVE.id)window.CLS_LIVE.push('raid.html?r='+room.id,document.title);
     fetchSeats();drawPick();show('scrDuelLobby');poll();SFX.show();

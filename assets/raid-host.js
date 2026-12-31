@@ -83,6 +83,31 @@ function podium(list){ /* list：最多 3 個 {who,sub}，依名次 */
 }
 var DNAME={};DM.forEach(function(d){DNAME[d.k]=d.n});
 
+/* 題目範圍：開房間前勾選，可以跨單元；key 是「單元:題目的 d」。每個單元的頁面各記自己的選擇（SET.banks.u2／u3） */
+var BK=window.BANKS||{},UC=PK.code||'u2';
+var BNAME={smoke:'菸',wine:'酒',betel:'檳榔',burn:'第 1 課・小心灼燙傷',fire:'第 2 課・防火安全檢查',escape:'第 3 課・火場應變'};
+var BUNIT={u2:'第二單元・拒菸拒酒拒檳榔',u3:'第三單元・熱與火的危機'};
+var BALL=[]; /* [{id,u,d,n}] */
+['u2','u3'].forEach(function(u){if(BK[u])BK[u].p.monsters.forEach(function(m){DNAME[m.k]=m.n;BALL.push({id:u+':'+m.k,u:u,d:m.k,n:BK[u].q.filter(function(q){return q.d===m.k}).length})})});
+function ofUnit(u){return BALL.filter(function(b){return b.u===u}).map(function(b){return b.id})}
+if(!SET.banks||typeof SET.banks!=='object')SET.banks={};
+function picked(){var s=SET.banks[UC];return Array.isArray(s)?BALL.filter(function(b){return s.indexOf(b.id)>=0}).map(function(b){return b.id}):ofUnit(UC)}
+/* 送到資料庫的值：剛好是這個單元全部時送 null，和以前的房間一樣 */
+function bankVal(){var p=picked();return p.join()===ofUnit(UC).join()?null:p}
+function bankQs(){var p=picked(),out=[];['u2','u3'].forEach(function(u){if(BK[u])BK[u].q.forEach(function(q){if(p.indexOf(u+':'+q.d)>=0)out.push(q)})});return out}
+function bankText(){var p=picked();return ['u2','u3'].map(function(u){var a=ofUnit(u),h=a.filter(function(x){return p.indexOf(x)>=0});if(!h.length)return '';
+  var un=u==='u2'?'第二單元':'第三單元';return un+(h.length===a.length?'（全部）':'（'+h.map(function(x){return BNAME[x.slice(3)]}).join('、')+'）')}).filter(Boolean).join('＋')}
+function drawBanks(){
+  var p=picked(),box=$('bankPick');box.innerHTML='';
+  ['u2','u3'].forEach(function(u){var a=ofUnit(u);if(!a.length)return;var row=document.createElement('div');row.className='bkrow';row.setAttribute('role','group');row.setAttribute('aria-label',BUNIT[u]);
+    var all=a.every(function(x){return p.indexOf(x)>=0});
+    function btn(t,on,cls,f){var b=document.createElement('button');b.type='button';b.className=cls;b.textContent=(on?'✓ ':'')+t;b.setAttribute('aria-pressed',String(on));b.addEventListener('click',function(){SET.banks[UC]=f();saveSet();drawBanks()});row.appendChild(b)}
+    btn(BUNIT[u],all,'bku',function(){return all?p.filter(function(x){return a.indexOf(x)<0}):p.concat(a.filter(function(x){return p.indexOf(x)<0}))});
+    BALL.forEach(function(b){if(b.u!==u)return;var on=p.indexOf(b.id)>=0;btn(BNAME[b.d]+'（'+b.n+' 題）',on,'bkd',function(){return on?p.filter(function(x){return x!==b.id}):p.concat(b.id)})});
+    box.appendChild(row)});
+  var n=bankQs().length;$('bankNote').textContent=n?'目前選了 '+n+' 題：'+bankText():'請至少選一個範圍，才能開房間。';$('bankNote').classList.toggle('er',!n);$('bCreate').disabled=!n;
+}
+
 /* 依單元換標題與說明（?u=3 是第三單元） */
 (function(){
   if(PK.code!=='u3')return;
@@ -130,7 +155,7 @@ if([0,1].indexOf(SET.htts)<0)SET.htts=1;
 if([10,20,30,50].indexOf(SET.dhp)<0)SET.dhp=30;
 if([30,45,60,90].indexOf(SET.dsecs)<0)SET.dsecs=60;
 if([2,3,4,5].indexOf(SET.dturns)<0)SET.dturns=3;
-paintSegs();paintOpts();paintMode();
+paintSegs();paintOpts();paintMode();drawBanks();
 
 /* 等 sync.js 載入、確認老師帳號 */
 var authTries=0;
@@ -154,10 +179,10 @@ function loadCls(){
   }).catch(function(){$('clsSeg').innerHTML='<span class="note">班級讀取失敗，會記成「不指定」。</span>'});
 }
 
-/* 選題：三隻惡魔平均出題 */
+/* 選題：選到的主題平均出題 */
 function pick(n){
-  var keys=DM.map(function(d){return d.k}),by={},out=[],i=0;
-  keys.forEach(function(k){by[k]=shuf(Q.filter(function(q){return q.d===k}))});
+  var qs=bankQs(),keys=shuf(picked().map(function(x){return x.slice(3)})),by={},out=[],i=0;
+  keys.forEach(function(k){by[k]=shuf(qs.filter(function(q){return q.d===k}))});
   function left(){return keys.some(function(k){return by[k].length})}
   while(out.length<n&&left()){var k=keys[i%keys.length];if(by[k].length)out.push(by[k].shift());i++}
   return out;
@@ -168,13 +193,14 @@ $('bCreate').addEventListener('click',function(){
   var b=this;b.disabled=true;$('setMsg').textContent='建立中…';
   var m=SET.mode,free=m==='free'||m==='team';
   var body={game:PK.code||'u2',rounds:free?40:SET.rounds,mode:m,class_name:CLASS||null,
-    teams:m==='team'?SET.teams:0,opt_counter:free&&!!SET.counter,opt_revenge:free&&!!SET.revenge};
+    teams:m==='team'?SET.teams:0,opt_counter:free&&!!SET.counter,opt_revenge:free&&!!SET.revenge,banks:bankVal()};
   api('rest/v1/raid_rooms',body).then(function(d){
     var room=d[0];
     G={room:room.id,mode:m,rounds:SET.rounds,secs:SET.secs,mins:SET.mins,lv:SET.lv,list:m==='sync'?pick(SET.rounds):[],stats:[],seats:[],tseats:[],cur:null,phase:'lobby',hp:0,max:0,lastId:0,
-      teams:body.teams,optC:body.opt_counter,optR:body.opt_revenge,cFired:0,pv:SET.pv,htts:!!SET.htts,ghost:null,wantGhost:!!SET.ghost};
+      teams:body.teams,bankQ:bankQs(),optC:body.opt_counter,optR:body.opt_revenge,cFired:0,pv:SET.pv,htts:!!SET.htts,ghost:null,wantGhost:!!SET.ghost};
     $('lobbyNote').textContent=m==='team'?'依座號輪流分成 '+G.teams+' 隊（座號旁的顏色就是隊伍）。每隊魔王的血量依該隊加入的人數決定。開始後才加入的同學會自動分到自己的隊伍。'
       :'魔王血量會依加入人數決定。開始後還沒加入的同學也可以掃描加入，馬上開始作答。';
+    $('lobbyNote').textContent='題目範圍：'+bankText()+'。'+$('lobbyNote').textContent;
     $('lobbyNote').textContent+=CLASS?' 學生第一次加入時會先做自己的角色，戰鬥時用自己的角色攻擊魔王。':' （沒有選班級：學生的角色會存在「不指定班級」裡，和班級課堂做的角色不同。建議先選班級。）';
     reset3d();if(window.AVATAR){AVATAR.lib().catch(function(){});AV.t=0}
     $('fTeams').innerHTML='';$('fTeams').hidden=true;$('fBoss').hidden=false;$('fModeTag').textContent='⚡ 各自搶攻';$('fRev').hidden=true;hideCounter();$('gCard').hidden=true;$('gmF').hidden=true;$('gmB').hidden=true;
@@ -476,7 +502,7 @@ function maybeCounter(h,L){
   if(G.cFired<pts.length&&el>=pts[G.cFired]&&L>25){G.cFired++;startCounter()}
 }
 function startCounter(){
-  var CQ=Q.filter(function(x){return !x.ord});if(!CQ.length)return;
+  var CQ=(G.bankQ||Q).filter(function(x){return !x.ord});if(!CQ.length)return;
   var q=CQ[Math.floor(Math.random()*CQ.length)],payload,ans;
   if(q.ox){payload={q:q.q,o:['O','X'],ox:true,d:q.d};ans=q.a?0:1}
   else{var ord=shuf(q.o.map(function(t,i){return i}));payload={q:q.q,o:ord.map(function(i){return q.o[i]}),ox:false,d:q.d};ans=ord.indexOf(q.a)}
