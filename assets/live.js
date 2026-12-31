@@ -7,7 +7,7 @@
      ・老師在任何一站按左下角「📱 給平板練習」→ 平板打開同一站自己練習（配對、分一分、小測驗…）；按「👀 收回平板」或換站就回到看大螢幕
      ・<meta name="live" content="play"> 的頁面（平板遊戲：個人挑戰、小豬消防隊）→ 平板打開同一份一起玩
      ・<meta name="live" content="screen">（兩隊對戰、全班共戰老師頁）或 "none"（書櫃首頁）→ 看大螢幕
-     ・打開的站有小挑戰（kit.js 的 KIT.track）時，每個座號只能作答一次：送出後平板跳回「專心上課」，大螢幕右下角顯示「完成 N／M 人」
+     ・打開的站有小挑戰（kit.js 的 KIT.track）時，每個座號只能作答一次：送出後平板跳回「專心上課」，大螢幕右下角顯示「完成 N／M 人」，點一下列出尚未完成的座號
        （資料表 live_done，學生用 RPC live_done(p_id,p_act,p_device,p_seat)；同一個課堂、同一站、同一個座號只記一次，開新的課堂就能再做一次）
      ・學生把畫面切走（別的分頁、別的 App、關螢幕）滿 5 秒，老師每一頁大螢幕的右下角列出「N 號・離開多久」，回來就消失；
        沒有回報但 20 秒沒連線的列成「沒有連線」。平板跟著老師時會保持螢幕亮著（Wake Lock），才不會因為自動休眠被算成離開
@@ -63,6 +63,15 @@
     ".cls-live-done{position:fixed;z-index:2147483000;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box;min-width:270px;background:#fff;color:#1F2A27;border:3px solid #1E7A4F;border-radius:22px;padding:12px 20px 16px;text-align:center;font:700 20px/1.4 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28)}" +
     ".cls-live-done b{font:700 56px/1.15 'Huninn','Noto Sans TC',sans-serif;color:#1E7A4F}" +
     ".cls-live-done .pb{height:14px;border-radius:99px;background:#DDE7E1;overflow:hidden;margin-top:8px}.cls-live-done .pb i{display:block;height:100%;background:#1E7A4F;border-radius:99px;transition:width .4s}" +
+    ".cls-live-done{max-width:min(440px,calc(100vw - 32px));width:max-content}" +
+    ".cls-live-done button{appearance:none;display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.cls-live-done button:disabled{cursor:default}" +
+    ".cls-live-done button:focus-visible{outline:3px solid #F5B521;outline-offset:4px;border-radius:12px}" +
+    ".cls-live-done small{display:block;margin-top:8px;font-size:17px;text-decoration:underline}" +
+    ".cls-live-done .who{margin-top:10px;padding-top:10px;border-top:2px solid #DDE7E1;max-height:36vh;overflow:auto;font-size:17px}" +
+    ".cls-live-done ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}" +
+    ".cls-live-done li{background:#1D4E89;color:#fff;border-radius:14px;padding:4px 12px;font:700 24px/1.3 'Huninn','Noto Sans TC',sans-serif}" +
+    ".cls-live-done .off{margin-top:12px}.cls-live-done .off li{background:#5B6663;font-size:18px;padding:3px 10px}" +
+    ".cls-live-done [hidden]{display:none}" +
     ".cls-live-done.all{background:#1E7A4F;color:#fff}.cls-live-done.all b{color:#FFD54F}.cls-live-done.all .pb i{background:#FFD54F}" +
     /* 離開畫面的座號：要蓋過全螢幕想法牆（2147483100） */
     ".cls-live-away{position:fixed;z-index:2147483200;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box;width:max-content;max-width:min(440px,calc(100vw - 32px));background:#FFF6E5;color:#4A2A00;border:3px solid #B45309;border-radius:22px;padding:10px 14px 12px;font:700 18px/1.4 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28)}" +
@@ -291,21 +300,35 @@
     if (shareBtn.parentNode !== bar) bar.appendChild(shareBtn);
     drawDone();
   }
-  /* 平板正在做小挑戰時，大螢幕右下角顯示完成人數（只有人數，不顯示座號） */
-  var doneBox = null, doneTimer = null;
+  /* 平板正在做小挑戰時，大螢幕右下角顯示完成人數；平常只有人數，老師點一下才列出尚未完成的座號（換站就收起） */
+  var doneBox = null, doneTimer = null, doneOpen = false;
+  function seatList(a) { return "<ul>" + a.map(function (s) { return "<li>" + (+s) + " 號</li>"; }).join("") + "</ul>"; }
   function drawDone() {
     var url = L.id ? hereUrl() : "screen:", bar = document.querySelector(".cls-fabs");
     var on = !!bar && url.indexOf("screen:") !== 0 && !!(window.KIT && window.KIT.once && window.KIT.once.has());
-    if (!on) { if (doneBox) { doneBox.remove(); doneBox = null; } clearInterval(doneTimer); doneTimer = null; return; }
-    if (!doneBox) { doneBox = document.createElement("div"); doneBox.className = "cls-live-done"; doneBox.setAttribute("role", "status"); }
+    if (!on) { if (doneBox) { doneBox.remove(); doneBox = null; } clearInterval(doneTimer); doneTimer = null; doneOpen = false; return; }
+    if (!doneBox) {
+      doneBox = document.createElement("div"); doneBox.className = "cls-live-done";
+      doneBox.innerHTML = "<button type='button'><span role='status'></span><small></small></button><div class='who' hidden></div>";
+      doneBox.querySelector("button").addEventListener("click", function () { doneOpen = !doneOpen; drawDone(); drawAway(); });
+    }
+    if (doneBox.dataset.u !== url) { doneBox.dataset.u = url; doneOpen = false; }
     if (doneBox.parentNode !== bar.parentNode) bar.parentNode.appendChild(doneBox);
     if (!doneTimer) doneTimer = setInterval(hostTick, 2000);
     /* 剛換站時，伺服器回的可能還是上一站的人數 */
     var h = L.host || {}, n = h.act === url ? h.done || 0 : 0, all = Math.max(n, (h.act === url ? h.total : h.count) || 0);
-    var full = all > 0 && n >= all, key = url + n + "/" + all;
+    var full = all > 0 && n >= all;
+    var todo = h.act === url && h.todo || [], off = h.act === url && h.off || [], some = todo.length + off.length > 0;
+    var key = [url, n, all, doneOpen, todo, off].join("|");
     if (doneBox.dataset.k === key) return;
     doneBox.dataset.k = key; doneBox.classList.toggle("all", full);
-    doneBox.innerHTML = "<div>" + (full ? "🎉 全部完成了！" : "✅ 小挑戰完成人數") + "</div><b>" + n + "</b> ／ " + all + " 人<div class='pb'><i style='width:" + (all ? Math.round(n / all * 100) : 0) + "%'></i></div>";
+    var btn = doneBox.firstChild, who = doneBox.lastChild, open = doneOpen && some;
+    btn.firstChild.innerHTML = (full ? "🎉 全部完成了！" : "✅ 小挑戰完成人數") + "<br><b>" + n + "</b> ／ " + all + " 人<div class='pb'><i style='width:" + (all ? Math.round(n / all * 100) : 0) + "%'></i></div>";
+    btn.disabled = !some; btn.setAttribute("aria-expanded", String(open));
+    btn.lastChild.hidden = !some; btn.lastChild.textContent = open ? "收起座號" : "看誰還沒完成";
+    who.hidden = !open;
+    who.innerHTML = !open ? "" : (todo.length ? "<div>尚未完成 " + todo.length + " 人</div>" + seatList(todo) : "") +
+      (off.length ? "<div class='off'>不在課堂畫面 " + off.length + " 人<br>（離開、沒連線或沒加入）" + seatList(off) + "</div>" : "");
   }
   window.addEventListener("cls-live", drawPill);
   window.addEventListener("cls-live", drawDone);
@@ -332,7 +355,9 @@
         return "<li" + (x.lost ? " class='lost'" : "") + "><b>" + (+x.seat) + " 號</b>" + "<span>" + (x.lost ? "沒有連線 " : "") + ago(+x.secs || 0) + "</span></li>";
       }).join("");
       /* 小挑戰完成人數也在右下角，疊在它上面 */
-      awayBox.style.bottom = doneBox && doneBox.isConnected ? (innerHeight - doneBox.getBoundingClientRect().top + 12) + "px" : "";
+      var top = doneBox && doneBox.isConnected ? doneBox.getBoundingClientRect().top : 0;
+      awayBox.style.bottom = top ? (innerHeight - top + 12) + "px" : "";
+      awayBox.querySelector("ul").style.maxHeight = top ? Math.max(44, Math.min(innerHeight * .4, top - 100)) + "px" : "";
     });
   }
   window.addEventListener("cls-live", drawAway);
